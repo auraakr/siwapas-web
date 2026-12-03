@@ -24,7 +24,7 @@ class SiteSettingsPage extends Page implements HasForms
 
     protected static ?string $navigationIcon = 'heroicon-o-adjustments-horizontal';
 
-    protected static ?string $navigationGroup = 'Situs Publik';
+    protected static ?string $navigationGroup = 'Pengaturan';
 
     protected static ?string $navigationLabel = 'Pengaturan Situs';
 
@@ -32,7 +32,7 @@ class SiteSettingsPage extends Page implements HasForms
 
     protected static ?string $slug = 'pengaturan-situs';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
     protected static string $view = 'filament.pages.site-settings';
 

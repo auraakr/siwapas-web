@@ -22,7 +22,7 @@ class PaymentSettingsPage extends Page implements HasForms
 
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static ?string $navigationGroup = 'Transaksi';
+    protected static ?string $navigationGroup = 'Pengaturan';
 
     protected static ?string $navigationLabel = 'Pengaturan Pembayaran';
 
@@ -30,7 +30,7 @@ class PaymentSettingsPage extends Page implements HasForms
 
     protected static ?string $slug = 'pengaturan-pembayaran';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 2;
 
     protected static string $view = 'filament.pages.payment-settings';
 

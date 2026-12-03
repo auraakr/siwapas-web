@@ -74,9 +74,29 @@ it('shows the signed-in account with its menu at the bottom of the sidebar', fun
         ->assertSee('action="'.url('/admin/logout').'"', false);
 });
 
-it('applies the compact admin theme and the SIWAPAS brand', function () {
+it('applies the village theme, brand logos and favicon', function () {
     $this->get('/admin')
         ->assertOk()
-        ->assertSee('.fi-sidebar-item-button', false)
-        ->assertSee('Panel Admin');
+        ->assertSee('css/siwapas-admin.css?v=', false)
+        ->assertSee('images/brand/logo-navbar.png', false)
+        ->assertSee('images/brand/logo-light-navbar.png', false)
+        ->assertSee('favicon-32.png', false)
+        ->assertSee('--primary-600:47, 122, 82', false);
+});
+
+it('greets the admin under the village name', function () {
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('Desa Wisata Pasirnanjung Geulis')
+        ->assertSee('Selamat datang, '.auth()->user()->name);
+});
+
+it('lists the navigation groups in their order, in Indonesian even after the visitor chose English', function () {
+    $this->withSession(['locale' => 'en'])
+        ->get('/admin')
+        ->assertOk()
+        ->assertSeeInOrder(['Konten', 'Layanan', 'Acara', 'Transaksi', 'Pengaturan', 'Situs Publik'])
+        ->assertSee('Dasbor');
+
+    expect(app()->getLocale())->toBe('id');
 });

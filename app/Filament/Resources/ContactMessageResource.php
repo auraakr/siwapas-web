@@ -24,7 +24,7 @@ class ContactMessageResource extends Resource
 
     protected static ?string $pluralModelLabel = 'pesan masuk';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 9;
 
     public static function canCreate(): bool
     {

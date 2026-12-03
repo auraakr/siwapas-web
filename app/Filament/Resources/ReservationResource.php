@@ -34,7 +34,7 @@ class ReservationResource extends Resource
 
     protected static ?string $navigationGroup = 'Transaksi';
 
-    protected static ?string $navigationLabel = 'Booking / Reservasi';
+    protected static ?string $navigationLabel = 'Reservasi';
 
     protected static ?string $modelLabel = 'reservasi';
 

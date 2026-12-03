@@ -2,26 +2,29 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\PaymentSettingsPage;
 use App\Filament\Pages\SiteSettingsPage;
+use App\Filament\Support\Palette;
 use App\Http\Middleware\AuthenticateAdminPanel;
+use App\Http\Middleware\SetAdminLocale;
+use Filament\FontProviders\BunnyFontProvider;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\SpatieLaravelTranslatablePlugin;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -32,20 +35,27 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('SIWAPAS')
+            ->brandName('SIWAPAS · Desa Wisata Pasirnanjung Geulis')
+            ->brandLogo(fn (): string => asset('images/brand/logo-navbar.png'))
+            ->darkModeBrandLogo(fn (): string => asset('images/brand/logo-light-navbar.png'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(fn (): string => asset('favicon-32.png'))
             ->colors([
-                'primary' => Color::hex('#2f7a52'),
+                'primary' => Palette::FOREST,
+                'warning' => Palette::CLAY,
+                'danger' => Color::Red,
+                'success' => Color::Emerald,
+                'info' => Color::Sky,
                 'gray' => Color::Stone,
             ])
-            ->font('Instrument Sans')
+            ->font('Instrument Sans', provider: BunnyFontProvider::class)
             ->maxContentWidth(MaxWidth::Full)
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('16rem')
             ->collapsedSidebarWidth('3.5rem')
-            ->brandLogo(fn () => view('filament.brand'))
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.admin-theme'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->themeStyles())
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-user'))
-            ->navigationGroups(['Konten', 'Layanan', 'Acara', 'Transaksi', 'Situs Publik'])
+            ->navigationGroups(['Konten', 'Layanan', 'Acara', 'Transaksi', 'Pengaturan', 'Situs Publik'])
             ->navigationItems([
                 NavigationItem::make('Beranda')
                     ->group('Situs Publik')
@@ -66,14 +76,11 @@ class AdminPanelProvider extends PanelProvider
             ->plugin(SpatieLaravelTranslatablePlugin::make()->defaultLocales(['id', 'en']))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->pages([
-                Pages\Dashboard::class,
+                Dashboard::class,
                 PaymentSettingsPage::class,
                 SiteSettingsPage::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                Widgets\AccountWidget::class,
-            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -85,8 +92,23 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->middleware([SetAdminLocale::class], isPersistent: true)
             ->authMiddleware([
                 AuthenticateAdminPanel::class,
             ]);
+    }
+
+    /**
+     * Fraunces for headings and the village stylesheet, versioned so browsers pick up changes.
+     */
+    private function themeStyles(): HtmlString
+    {
+        $path = public_path('css/siwapas-admin.css');
+        $stylesheet = asset('css/siwapas-admin.css').'?v='.filemtime($path);
+
+        return new HtmlString(
+            '<link rel="stylesheet" href="https://fonts.bunny.net/css?family=fraunces:500,600,700&display=swap">'
+            .'<link rel="stylesheet" href="'.e($stylesheet).'">'
+        );
     }
 }

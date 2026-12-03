@@ -30,7 +30,7 @@ class GalleryItemResource extends Resource
 
     protected static ?string $pluralModelLabel = 'galeri';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     /**
      * The public gallery decides photo or video from the YouTube link, so the admin never picks a
