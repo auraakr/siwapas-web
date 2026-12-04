@@ -36,6 +36,7 @@ use App\Filament\Resources\PosterResource\Pages\ListPosters;
 use App\Filament\Resources\PricingRuleResource\Pages\CreatePricingRule;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -60,6 +61,27 @@ describe('destinasi dan aktivitas', function () {
         $destination = Destination::sole();
         expect($destination->type)->toBe(DestinationType::Destination)
             ->and($destination->getTranslation('name', 'id'))->toBe('Curug Cantik');
+    });
+
+    it('stores destination photos on the disk MEDIA_DISK points to', function () {
+        config(['media-library.disk_name' => 'supabase_public']);
+        Storage::fake('supabase_public');
+
+        Livewire::test(CreateDestination::class)
+            ->fillForm([
+                'name' => 'Curug Cantik',
+                'slug' => 'curug-cantik',
+                'type' => 'destination',
+                'status' => 'published',
+                'sort_order' => 1,
+                'images' => [UploadedFile::fake()->image('curug.jpg')],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $media = Destination::sole()->getFirstMedia('default');
+        expect($media->disk)->toBe('supabase_public');
+        Storage::disk('supabase_public')->assertExists($media->getPathRelativeToRoot());
     });
 
     it('creates an activity and validates coordinates', function () {

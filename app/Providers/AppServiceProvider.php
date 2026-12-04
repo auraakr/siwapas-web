@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Responses\AdminLogoutResponse;
 use Carbon\CarbonImmutable;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Http\Responses\Auth\Contracts\LogoutResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -48,6 +49,19 @@ class AppServiceProvider extends ServiceProvider
         $this->configureTrustedProxies();
         $this->configureRateLimiting();
         $this->configureTranslationFallback();
+        $this->configureMediaUploads();
+    }
+
+    /**
+     * Filament's media upload falls back to its own default disk ("public") when a model does not
+     * register its media collections, which silently bypasses MEDIA_DISK. Pin every upload field to
+     * the media library disk so all admin uploads land where MEDIA_DISK points (e.g. Supabase).
+     */
+    protected function configureMediaUploads(): void
+    {
+        SpatieMediaLibraryFileUpload::configureUsing(function (SpatieMediaLibraryFileUpload $upload): void {
+            $upload->disk(config('media-library.disk_name'));
+        });
     }
 
     /**
