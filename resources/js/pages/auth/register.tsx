@@ -1,11 +1,9 @@
-import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { Lock, Mail, User } from 'lucide-react';
+import AuthField from '@/components/auth/auth-field';
+import AuthSubmit from '@/components/auth/auth-submit';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -14,111 +12,85 @@ type Props = {
 };
 
 export default function Register({ passwordRules }: Props) {
+    const { t } = useTranslation();
+
+    setLayoutProps({
+        title: t('auth.register.title'),
+        description: t('auth.register.description'),
+    });
+
     return (
         <>
-            <Head title="Daftar" />
+            <Head title={t('auth.register.link')} />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
-                className="flex flex-col gap-6"
+                noValidate
+                className="grid gap-5"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Nama lengkap</Label>
-                                <Input
-                                    id="name"
-                                    type="text"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="name"
-                                    name="name"
-                                    placeholder="Nama lengkap"
-                                />
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
-                            </div>
+                        <AuthField
+                            id="name"
+                            label={t('auth.name')}
+                            icon={User}
+                            error={errors.name}
+                            required
+                            autoFocus
+                            autoComplete="name"
+                        />
+                        <AuthField
+                            id="email"
+                            type="email"
+                            label={t('auth.email')}
+                            icon={Mail}
+                            error={errors.email}
+                            required
+                            autoComplete="email"
+                            inputMode="email"
+                            placeholder="nama@email.com"
+                        />
+                        <AuthField
+                            id="password"
+                            type="password"
+                            label={t('auth.password')}
+                            icon={Lock}
+                            error={errors.password}
+                            required
+                            autoComplete="new-password"
+                            passwordrules={passwordRules}
+                        />
+                        <AuthField
+                            id="password_confirmation"
+                            type="password"
+                            label={t('auth.passwordConfirmation')}
+                            icon={Lock}
+                            error={errors.password_confirmation}
+                            required
+                            autoComplete="new-password"
+                            passwordrules={passwordRules}
+                        />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Alamat email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="email"
-                                    name="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
+                        <AuthSubmit
+                            processing={processing}
+                            data-test="register-user-button"
+                        >
+                            {t('auth.register.submit')}
+                        </AuthSubmit>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Kata sandi</Label>
-                                <PasswordInput
-                                    id="password"
-                                    required
-                                    tabIndex={3}
-                                    autoComplete="new-password"
-                                    name="password"
-                                    placeholder="Kata sandi"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Konfirmasi kata sandi
-                                </Label>
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    required
-                                    tabIndex={4}
-                                    autoComplete="new-password"
-                                    name="password_confirmation"
-                                    placeholder="Ulangi kata sandi"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-2 w-full"
-                                tabIndex={5}
-                                data-test="register-user-button"
-                            >
-                                {processing && <Spinner />}
-                                Buat akun
-                            </Button>
-                        </div>
-
-                        <div className="text-center text-sm text-muted-foreground">
-                            Sudah punya akun?{' '}
+                        <p className="text-center text-sm text-muted-foreground">
+                            {t('auth.haveAccount')}{' '}
                             <TextLink
                                 href={login()}
-                                tabIndex={6}
-                                className="text-clay decoration-clay/40 hover:decoration-clay!"
+                                className="inline-flex min-h-11 items-center font-semibold text-clay-dark decoration-clay/40"
                             >
-                                Masuk
+                                {t('auth.login.submit')}
                             </TextLink>
-                        </div>
+                        </p>
                     </>
                 )}
             </Form>
         </>
     );
 }
-
-Register.layout = {
-    title: 'Buat akun baru',
-    description: 'Isi data di bawah ini untuk mendaftar.',
-};

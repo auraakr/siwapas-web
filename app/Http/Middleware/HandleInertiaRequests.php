@@ -2,12 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Content\Models\SiteSetting;
 use App\Domain\Content\Services\SiteContact;
+use App\Domain\Content\Services\SiteSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    private const AUTH_ROUTES = ['login', 'register', 'password.request', 'password.reset', 'password.confirm', 'verification.notice', 'two-factor.login'];
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -46,6 +50,10 @@ class HandleInertiaRequests extends Middleware
             'site' => [
                 'contact' => fn (): array => app(SiteContact::class)->get(),
             ],
+            // The photo beside the sign-in forms; only looked up on those pages.
+            'authImage' => fn (): ?string => $request->routeIs(...self::AUTH_ROUTES)
+                ? rescue(fn (): ?string => app(SiteSettings::class)->imageUrl(SiteSetting::HERO_IMAGE), null)
+                : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

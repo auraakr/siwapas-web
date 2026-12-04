@@ -1,0 +1,8 @@
+{
+    "The provided password was incorrect.": "Kata sandi yang kamu masukkan salah.",
+    "The provided two factor authentication code was invalid.": "Kode autentikasi salah atau sudah kedaluwarsa.",
+    "The provided two factor recovery code was invalid.": "Kode pemulihan salah atau sudah pernah dipakai.",
+    "Invalid credential format.": "Format passkey tidak dikenali.",
+    "Passkey registration session expired. Please try again.": "Sesi pendaftaran passkey habis. Coba lagi.",
+    "Passkey verification session expired. Please try again.": "Sesi verifikasi passkey habis. Coba lagi."
+}

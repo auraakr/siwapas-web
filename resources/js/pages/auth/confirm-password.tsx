@@ -1,66 +1,64 @@
-import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/routes/password/confirm';
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { Lock } from 'lucide-react';
 import {
     index as confirmOptions,
     store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
+import AuthField from '@/components/auth/auth-field';
+import AuthSubmit from '@/components/auth/auth-submit';
 import PasskeyVerify from '@/components/passkey-verify';
+import { useTranslation } from '@/lib/i18n';
+import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
+    const { t } = useTranslation();
+
+    setLayoutProps({
+        title: t('auth.confirm.title'),
+        description: t('auth.confirm.description'),
+    });
+
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title={t('auth.confirm.title')} />
 
             <PasskeyVerify
                 routes={{
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label="Confirm with passkey"
-                loadingLabel="Confirming..."
-                separator="Or confirm with password"
+                label={t('auth.passkey.confirm')}
+                loadingLabel={t('auth.passkey.verifying')}
+                separator={t('auth.or')}
             />
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form
+                {...store.form()}
+                resetOnSuccess={['password']}
+                noValidate
+                className="grid gap-5"
+            >
                 {({ processing, errors }) => (
-                    <div className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                placeholder="Password"
-                                autoComplete="current-password"
-                                autoFocus
-                            />
-
-                            <InputError message={errors.password} />
-                        </div>
-
-                        <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
-                                {processing && <Spinner />}
-                                Confirm password
-                            </Button>
-                        </div>
-                    </div>
+                    <>
+                        <AuthField
+                            id="password"
+                            type="password"
+                            label={t('auth.password')}
+                            icon={Lock}
+                            error={errors.password}
+                            required
+                            autoFocus
+                            autoComplete="current-password"
+                        />
+                        <AuthSubmit
+                            processing={processing}
+                            data-test="confirm-password-button"
+                        >
+                            {t('auth.confirm.submit')}
+                        </AuthSubmit>
+                    </>
                 )}
             </Form>
         </>
     );
 }
-
-ConfirmPassword.layout = {
-    title: 'Confirm password',
-    description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
-};

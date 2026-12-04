@@ -202,3 +202,34 @@
     --color-input: #c2dbc7;
     --color-ring: #2f7a52;
 }
+
+/* Auth pages: pattern for the panel without a photo, and a gentle shake for new errors. */
+.auth-pattern {
+    background-image:
+        radial-gradient(circle at 20% 25%, rgb(255 255 255 / 0.1), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgb(196 98 45 / 0.3), transparent 45%),
+        radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.5px);
+    background-size:
+        100% 100%,
+        100% 100%,
+        22px 22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-shake {
+        animation: auth-shake 0.35s ease-in-out;
+    }
+}
+
+@keyframes auth-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}

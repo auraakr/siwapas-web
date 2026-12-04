@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             locale: 'id' | 'en';
             site: { contact: Contact };
+            authImage: string | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

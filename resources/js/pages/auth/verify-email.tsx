@@ -1,36 +1,48 @@
-// Components
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { MailCheck } from 'lucide-react';
+import AuthAlert from '@/components/auth/auth-alert';
+import AuthSubmit from '@/components/auth/auth-submit';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useTranslation();
+
+    setLayoutProps({
+        title: t('auth.verify.title'),
+        description: t('auth.verify.description'),
+    });
+
     return (
         <>
-            <Head title="Email verification" />
+            <Head title={t('auth.verify.title')} />
 
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
-                </div>
-            )}
+            <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-forest-50 text-forest-600">
+                <MailCheck className="size-8" aria-hidden="true" />
+            </div>
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form {...send.form()} className="grid gap-4 text-center">
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            Resend verification email
-                        </Button>
-
+                        <AuthAlert
+                            tone="success"
+                            message={
+                                status === 'verification-link-sent'
+                                    ? t('auth.verify.sent')
+                                    : undefined
+                            }
+                        />
+                        <AuthSubmit processing={processing}>
+                            {t('auth.verify.resend')}
+                        </AuthSubmit>
                         <TextLink
                             href={logout()}
-                            className="mx-auto block text-sm"
+                            as="button"
+                            className="mx-auto inline-flex min-h-11 cursor-pointer items-center text-sm text-clay-dark decoration-clay/40"
                         >
-                            Log out
+                            {t('auth.logout')}
                         </TextLink>
                     </>
                 )}
@@ -38,9 +50,3 @@ export default function VerifyEmail({ status }: { status?: string }) {
         </>
     );
 }
-
-VerifyEmail.layout = {
-    title: 'Email verification',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
-};

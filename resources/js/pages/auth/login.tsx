@@ -1,16 +1,16 @@
-import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { Lock, Mail } from 'lucide-react';
+import AuthAlert from '@/components/auth/auth-alert';
+import AuthField from '@/components/auth/auth-field';
+import AuthSubmit from '@/components/auth/auth-submit';
+import PasskeyVerify from '@/components/passkey-verify';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/passkey-verify';
 
 type Props = {
     status?: string;
@@ -23,110 +23,108 @@ export default function Login({
     canResetPassword,
     canRegister,
 }: Props) {
+    const { t } = useTranslation();
+
+    setLayoutProps({
+        title: t('auth.login.title'),
+        description: t('auth.login.description'),
+    });
+
     return (
         <>
-            <Head title="Masuk" />
+            <Head title={t('auth.login.submit')} />
 
             <PasskeyVerify
-                label="Masuk dengan passkey"
-                loadingLabel="Memverifikasi..."
-                separator="atau"
+                label={t('auth.passkey.login')}
+                loadingLabel={t('auth.passkey.verifying')}
+                separator={t('auth.or')}
             />
 
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
+                noValidate
+                className="grid gap-5"
             >
-                {({ processing, errors }) => (
-                    <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Alamat email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
+                {({ processing, errors }) => {
+                    // Wrong credentials come back on "email" alone: show them as a summary.
+                    const summary = errors.password ? undefined : errors.email;
 
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Kata sandi</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm text-clay decoration-clay/40 hover:decoration-clay!"
-                                            tabIndex={5}
-                                        >
-                                            Lupa kata sandi?
-                                        </TextLink>
-                                    )}
+                    return (
+                        <>
+                            <AuthAlert tone="success" message={status} />
+                            <AuthAlert tone="error" message={summary} />
+
+                            <AuthField
+                                id="email"
+                                type="email"
+                                label={t('auth.email')}
+                                icon={Mail}
+                                error={summary ? undefined : errors.email}
+                                invalid={Boolean(summary)}
+                                required
+                                autoFocus
+                                autoComplete="email"
+                                inputMode="email"
+                                placeholder="nama@email.com"
+                            />
+                            <AuthField
+                                id="password"
+                                type="password"
+                                label={t('auth.password')}
+                                icon={Lock}
+                                error={errors.password}
+                                invalid={Boolean(summary)}
+                                required
+                                autoComplete="current-password"
+                            />
+
+                            <div className="flex flex-wrap items-center justify-between gap-x-4">
+                                <div className="flex min-h-11 items-center gap-2.5">
+                                    <Checkbox
+                                        id="remember"
+                                        name="remember"
+                                        className="size-5"
+                                    />
+                                    <Label
+                                        htmlFor="remember"
+                                        className="flex min-h-11 items-center"
+                                    >
+                                        {t('auth.remember')}
+                                    </Label>
                                 </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Kata sandi"
-                                />
-                                <InputError message={errors.password} />
+                                {canResetPassword && (
+                                    <TextLink
+                                        href={request()}
+                                        className="inline-flex min-h-11 items-center text-sm text-clay-dark decoration-clay/40"
+                                    >
+                                        {t('auth.forgotLink')}
+                                    </TextLink>
+                                )}
                             </div>
 
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">Ingat saya</Label>
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
-                                disabled={processing}
+                            <AuthSubmit
+                                processing={processing}
                                 data-test="login-button"
                             >
-                                {processing && <Spinner />}
-                                Masuk
-                            </Button>
-                        </div>
+                                {t('auth.login.submit')}
+                            </AuthSubmit>
 
-                        {canRegister && (
-                            <div className="text-center text-sm text-muted-foreground">
-                                Belum punya akun?{' '}
-                                <TextLink
-                                    href={register()}
-                                    tabIndex={5}
-                                    className="text-clay decoration-clay/40 hover:decoration-clay!"
-                                >
-                                    Daftar
-                                </TextLink>
-                            </div>
-                        )}
-                    </>
-                )}
+                            {canRegister && (
+                                <p className="text-center text-sm text-muted-foreground">
+                                    {t('auth.noAccount')}{' '}
+                                    <TextLink
+                                        href={register()}
+                                        className="inline-flex min-h-11 items-center font-semibold text-clay-dark decoration-clay/40"
+                                    >
+                                        {t('auth.register.link')}
+                                    </TextLink>
+                                </p>
+                            )}
+                        </>
+                    );
+                }}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-forest-700">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
-
-Login.layout = {
-    title: 'Masuk ke akunmu',
-    description: 'Masukkan email dan kata sandi untuk melanjutkan.',
-};
