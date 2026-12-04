@@ -105,8 +105,8 @@ repo.
 | `FILESYSTEM_DISK` | `local` (unggahan sementara Filament) | ya |
 | `MEDIA_DISK` | `supabase_public` | ya |
 | `PAYMENT_PROOF_DISK` | `supabase_private` | ya |
-| `SUPABASE_S3_KEY` | 84177075a83828faf49d393a31a50ea9 | ya |
-| `SUPABASE_S3_SECRET` | ddadd0b3a2df723058f4013465c2e155ecff7b050838965c2334ddd6a89beb52 | ya |
+| `SUPABASE_S3_KEY` | CHANGE_TO_S3_KEY | ya |
+| `SUPABASE_S3_SECRET` | CHANGE_TO_S3_SECRET_KEY | ya |
 | `SUPABASE_S3_REGION` | ap-northeast-1, mis. `ap-northeast-1` | ya |
 | `SUPABASE_S3_ENDPOINT` | `https://ktrbzjseaqawfxwlmxjw.storage.supabase.co/storage/v1/s3` | ya |
 | `SUPABASE_PUBLIC_BUCKET` | `media` | ya |
