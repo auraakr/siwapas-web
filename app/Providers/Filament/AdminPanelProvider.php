@@ -35,18 +35,18 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->darkMode(false)
             ->brandName('SIWAPAS · Desa Wisata Pasirnanjung Geulis')
             ->brandLogo(fn (): string => asset('images/brand/logo-navbar.png'))
-            ->darkModeBrandLogo(fn (): string => asset('images/brand/logo-light-navbar.png'))
             ->brandLogoHeight('2.5rem')
             ->favicon(fn (): string => asset('favicon-32.png'))
             ->colors([
                 'primary' => Palette::FOREST,
                 'warning' => Palette::CLAY,
-                'danger' => Color::Red,
-                'success' => Color::Emerald,
-                'info' => Color::Sky,
-                'gray' => Color::Stone,
+                'danger' => Palette::readable(Color::Red),
+                'success' => Palette::readable(Color::Emerald),
+                'info' => Palette::readable(Color::Sky),
+                'gray' => Palette::INK,
             ])
             ->font('Instrument Sans', provider: BunnyFontProvider::class)
             ->maxContentWidth(MaxWidth::Full)

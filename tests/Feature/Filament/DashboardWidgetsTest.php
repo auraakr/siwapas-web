@@ -74,12 +74,13 @@ it('shows the signed-in account with its menu at the bottom of the sidebar', fun
         ->assertSee('action="'.url('/admin/logout').'"', false);
 });
 
-it('applies the village theme, brand logos and favicon', function () {
+it('applies the light village theme, brand logo and favicon', function () {
     $this->get('/admin')
         ->assertOk()
         ->assertSee('css/siwapas-admin.css?v=', false)
         ->assertSee('images/brand/logo-navbar.png', false)
-        ->assertSee('images/brand/logo-light-navbar.png', false)
+        ->assertDontSee('images/brand/logo-light-navbar.png', false)
+        ->assertDontSee("localStorage.getItem('theme')", false)
         ->assertSee('favicon-32.png', false)
         ->assertSee('--primary-600:47, 122, 82', false);
 });

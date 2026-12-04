@@ -178,23 +178,27 @@
 }
 
 /* Login and register pages follow the landing page palette (forest green, cream, clay). */
+/*
+ * Login and the other account pages are always light. Tailwind v4 utilities read the --color-*
+ * tokens, so those are the ones to override.
+ */
 .auth-theme {
     color-scheme: light;
-    --background: #faf6ec;
-    --foreground: #0e2a1b;
-    --card: #ffffff;
-    --card-foreground: #0e2a1b;
-    --popover: #ffffff;
-    --popover-foreground: #0e2a1b;
-    --primary: #c4622d;
-    --primary-foreground: #ffffff;
-    --secondary: #f1ead8;
-    --secondary-foreground: #153b27;
-    --muted: #f1ead8;
-    --muted-foreground: #4b6b57;
-    --accent: #e1ede3;
-    --accent-foreground: #153b27;
-    --border: #c2dbc7;
-    --input: #c2dbc7;
-    --ring: #c4622d;
+    --color-background: #faf6ec;
+    --color-foreground: #0e2a1b;
+    --color-card: #ffffff;
+    --color-card-foreground: #0e2a1b;
+    --color-popover: #ffffff;
+    --color-popover-foreground: #0e2a1b;
+    --color-primary: #2f7a52;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #f1ead8;
+    --color-secondary-foreground: #153b27;
+    --color-muted: #f1ead8;
+    --color-muted-foreground: #4b6b57;
+    --color-accent: #f1f6f1;
+    --color-accent-foreground: #153b27;
+    --color-border: #c2dbc7;
+    --color-input: #c2dbc7;
+    --color-ring: #2f7a52;
 }

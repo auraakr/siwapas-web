@@ -23,6 +23,34 @@ class Palette
         950 => '14, 42, 27',
     ];
 
+    /** Green-tinted neutrals: 950, the main text colour, is the site's forest-950 instead of black. */
+    public const INK = [
+        50 => '248, 249, 247',
+        100 => '241, 243, 240',
+        200 => '227, 232, 227',
+        300 => '207, 215, 208',
+        400 => '139, 154, 143',
+        500 => '90, 108, 96',
+        600 => '71, 88, 77',
+        700 => '54, 70, 60',
+        800 => '34, 52, 42',
+        900 => '21, 46, 32',
+        950 => '14, 42, 27',
+    ];
+
+    /**
+     * Badges and links use shade 600 on a very light tint; take the darker 700 for readable contrast.
+     *
+     * @param  array{50: string, 100: string, 200: string, 300: string, 400: string, 500: string, 600: string, 700: string, 800: string, 900: string, 950: string}  $shades
+     * @return array{50: string, 100: string, 200: string, 300: string, 400: string, 500: string, 600: string, 700: string, 800: string, 900: string, 950: string}
+     */
+    public static function readable(array $shades): array
+    {
+        $shades[600] = $shades[700];
+
+        return $shades;
+    }
+
     /** Clay accent, used for warnings: #c4622d is 500 and the site's clay-dark #a54f21 is 600. */
     public const CLAY = [
         50 => '251, 243, 238',

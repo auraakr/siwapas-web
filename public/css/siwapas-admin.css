@@ -5,14 +5,15 @@
 
 :root {
     --sw-cream: #faf6ec;
-    --sw-cream-dark: #f1ead8;
     --sw-forest-900: #153b27;
-    --sw-forest-950: #0e2a1b;
+    --sw-forest-600: #2f7a52;
+    --sw-mist: #f1f6f1;
+    --sw-line: #e3e8e3;
     --sw-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
 }
 
-/* Page background: landing page cream (light mode only). */
-html:not(.dark) .fi-body {
+/* Page background: landing page cream. */
+.fi-body {
     background-color: #faf6ec;
 }
 
@@ -24,7 +25,7 @@ html:not(.dark) .fi-body {
     box-shadow: none;
 }
 
-html:not(.dark) .fi-sidebar-header {
+.fi-sidebar-header {
     --tw-ring-shadow: 0 0 #0000;
 }
 
@@ -61,10 +62,6 @@ html:not(.dark) .fi-sidebar-header {
     background-color: rgb(var(--primary-100));
 }
 
-.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-button {
-    background-color: rgb(255 255 255 / 0.08);
-}
-
 /* Group labels: small and quiet. */
 .fi-sidebar-group-button {
     padding: 0.25rem 0.5rem !important;
@@ -89,10 +86,6 @@ html:not(.dark) .fi-sidebar-header {
     border-bottom: 1px solid rgb(var(--gray-200));
 }
 
-.dark .fi-topbar > nav {
-    border-bottom-color: rgb(255 255 255 / 0.1);
-}
-
 .fi-topbar .fi-user-menu {
     display: none;
 }
@@ -104,10 +97,6 @@ html:not(.dark) .fi-sidebar-header {
 .sw-account {
     border-top: 1px solid rgb(var(--gray-200));
     padding: 0.5rem;
-}
-
-.dark .sw-account {
-    border-top-color: rgb(255 255 255 / 0.1);
 }
 
 .sw-account .fi-dropdown {
@@ -132,11 +121,6 @@ html:not(.dark) .fi-sidebar-header {
     outline: none;
 }
 
-.dark .sw-account-trigger:hover,
-.dark .sw-account-trigger:focus-visible {
-    background-color: rgb(255 255 255 / 0.08);
-}
-
 .sw-avatar {
     display: flex;
     flex-shrink: 0;
@@ -149,11 +133,6 @@ html:not(.dark) .fi-sidebar-header {
     color: rgb(var(--primary-800));
     font-size: 0.75rem;
     font-weight: 600;
-}
-
-.dark .sw-avatar {
-    background-color: rgb(var(--primary-800));
-    color: #fff;
 }
 
 .sw-account-meta {
@@ -182,14 +161,6 @@ html:not(.dark) .fi-sidebar-header {
     color: rgb(var(--gray-500));
 }
 
-.dark .sw-account-name {
-    color: #fff;
-}
-
-.dark .sw-account-email {
-    color: rgb(var(--gray-400));
-}
-
 .sw-account-chevron {
     flex-shrink: 0;
     width: 1rem;
@@ -203,7 +174,6 @@ html:not(.dark) .fi-sidebar-header {
     line-height: 1.25;
 }
 
-
 /* Headings in the site's serif. */
 .fi-header-heading,
 .fi-simple-header-heading,
@@ -212,7 +182,7 @@ html:not(.dark) .fi-sidebar-header {
     letter-spacing: -0.01em;
 }
 
-html:not(.dark) .fi-header-heading {
+.fi-header-heading {
     color: var(--sw-forest-900);
 }
 
@@ -224,15 +194,15 @@ html:not(.dark) .fi-header-heading {
     border-radius: 1rem !important;
 }
 
-html:not(.dark) .fi-section,
-html:not(.dark) .fi-ta-ctn,
-html:not(.dark) .fi-wi-stats-overview-stat {
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
     box-shadow:
         0 0 0 1px rgb(var(--primary-200) / 0.7),
         0 1px 2px rgb(14 42 27 / 0.06);
 }
 
-html:not(.dark) .fi-ta-header-cell {
+.fi-ta-header-cell {
     background-color: rgb(var(--primary-50));
 }
 
@@ -240,66 +210,68 @@ html:not(.dark) .fi-ta-header-cell {
     font-family: var(--sw-serif);
 }
 
-/* Sidebar and top bar over the cream page; opaque when the sidebar slides over the page. */
-@media (max-width: 1023px) {
-    .fi-sidebar {
-        background-color: var(--sw-cream) !important;
-    }
-
-    .dark .fi-sidebar {
-        background-color: var(--sw-forest-950) !important;
-    }
-
-    .fi-topbar > nav {
-        background-color: var(--sw-cream);
-    }
-
-    .dark .fi-topbar > nav {
-        background-color: var(--sw-forest-950);
-    }
-}
-
 .fi-sidebar-item.fi-active .fi-sidebar-item-label,
 .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
     color: rgb(var(--primary-800)) !important;
 }
 
-.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
-.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
-    color: rgb(var(--primary-300)) !important;
-}
-
-/* Dark mode: a deep forest page instead of neutral black. */
-.dark .fi-body {
-    background-color: #0b1710;
-}
-
-/* Dark mode surfaces: forest tones instead of the warm grey of the "gray" palette. */
-.dark .fi-topbar > nav,
-.dark .fi-sidebar-header {
-    background-color: transparent !important;
-    box-shadow: none;
-}
-
-.dark .fi-sidebar-header {
-    --tw-ring-shadow: 0 0 #0000;
-}
-
-.dark .fi-section,
-.dark .fi-ta-ctn,
-.dark .fi-wi-stats-overview-stat,
-.dark .fi-fo-tabs,
-.dark .fi-modal-window,
-.dark .fi-dropdown-panel {
-    background-color: #12251a;
-}
-
-.dark .fi-ta-header-cell,
-.dark .fi-ta-header-toolbar {
-    background-color: transparent;
-}
-
-html:not(.dark) .fi-ta-actions-header-cell,
-html:not(.dark) .fi-ta-table thead th:empty {
+.fi-ta-actions-header-cell,
+.fi-ta-table thead th:empty {
     background-color: rgb(var(--primary-50));
+}
+
+/*
+ * Light surfaces, as on the public site: white cards, tables and sidebar with thin borders on cream.
+ */
+:root {
+    color-scheme: light;
+}
+
+.fi-body {
+    color: rgb(var(--gray-950));
+}
+
+.fi-sidebar {
+    background-color: #fff !important;
+    border-inline-end: 1px solid var(--sw-line);
+}
+
+.fi-sidebar-header {
+    background-color: #fff !important;
+    border-bottom: 1px solid var(--sw-line);
+}
+
+.fi-topbar > nav {
+    background-color: var(--sw-cream);
+    border-bottom: 1px solid var(--sw-line);
+}
+
+.sw-account {
+    border-top-color: var(--sw-line);
+}
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fo-tabs {
+    background-color: #fff;
+    box-shadow:
+        0 0 0 1px var(--sw-line),
+        0 1px 2px rgb(14 42 27 / 0.05) !important;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-button {
+    background-color: var(--sw-mist) !important;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--sw-forest-600) !important;
+    font-weight: 600;
+}
+
+.fi-ta-header-cell,
+.fi-ta-actions-header-cell,
+.fi-ta-table thead th:empty {
+    background-color: var(--sw-mist);
 }
