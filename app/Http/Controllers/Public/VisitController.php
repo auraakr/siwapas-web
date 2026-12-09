@@ -41,6 +41,8 @@ class VisitController extends Controller
                     'summary' => $facility->description ? Str::limit(trim(strip_tags($facility->description)), 140) : null,
                     'image' => $facility->getFirstMediaUrl('default') ?: null,
                     'base_price' => $facility->base_price,
+                    'price_label' => $facility->price_label ?: null,
+                    'contact_only' => $facility->contact_only,
                     'unit' => $facility->unit->value,
                     'capacity' => $facility->capacity,
                 ])

@@ -23,13 +23,15 @@ use Spatie\Translatable\HasTranslations;
  * @property int|null $capacity
  * @property RentalUnit $unit
  * @property int $base_price
+ * @property string|null $price_label
  * @property array<int, string>|null $rules
  * @property bool $is_active
+ * @property bool $contact_only
  * @property int $sort_order
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['slug', 'name', 'description', 'capacity', 'unit', 'base_price', 'rules', 'is_active', 'sort_order'])]
+#[Fillable(['slug', 'name', 'description', 'capacity', 'unit', 'base_price', 'price_label', 'rules', 'is_active', 'contact_only', 'sort_order'])]
 #[UseFactory(FacilityFactory::class)]
 
 class Facility extends Model implements HasMedia
@@ -40,7 +42,7 @@ class Facility extends Model implements HasMedia
     /**
      * @var list<string>
      */
-    public array $translatable = ['name', 'description', 'rules'];
+    public array $translatable = ['name', 'description', 'price_label', 'rules'];
 
     /**
      * @return array<string, string>
@@ -50,6 +52,7 @@ class Facility extends Model implements HasMedia
         return [
             'unit' => RentalUnit::class,
             'is_active' => 'boolean',
+            'contact_only' => 'boolean',
         ];
     }
 

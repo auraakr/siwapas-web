@@ -15,7 +15,7 @@ class AvailabilityChecker
      */
     public function isAvailable(Facility $facility, CarbonInterface $checkIn, CarbonInterface $checkOut): bool
     {
-        if (! $facility->is_active) {
+        if (! $facility->is_active || $facility->contact_only) {
             return false;
         }
 

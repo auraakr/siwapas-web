@@ -46,12 +46,25 @@ class FacilityResource extends Resource
                     ->columnSpanFull(),
             ]),
             Forms\Components\Section::make('Harga & kapasitas')->columns(4)->schema([
+                Forms\Components\Toggle::make('contact_only')
+                    ->label('Hubungi admin untuk booking')
+                    ->helperText('Tanpa formulir booking online: pengunjung diarahkan ke WhatsApp admin. Dipakai untuk fasilitas dengan harga per jam, per orang, atau paket.')
+                    ->live()
+                    ->columnSpanFull(),
+                Forms\Components\TextInput::make('price_label')
+                    ->label('Teks harga')
+                    ->helperText('Tampil di kartu fasilitas, contoh: "Rp100.000 / 4 jam". Kosongkan untuk menampilkan "Hubungi admin".')
+                    ->visible(fn (Forms\Get $get): bool => (bool) $get('contact_only'))
+                    ->maxLength(120)
+                    ->columnSpan(2),
                 Forms\Components\TextInput::make('base_price')
                     ->label('Harga dasar per hari')
                     ->numeric()
                     ->prefix('Rp')
                     ->minValue(0)
-                    ->required(),
+                    ->default(0)
+                    ->required(fn (Forms\Get $get): bool => ! $get('contact_only'))
+                    ->dehydrateStateUsing(fn (mixed $state): int => (int) $state),
                 Forms\Components\TextInput::make('capacity')->label('Kapasitas (orang)')->numeric()->minValue(1),
                 Forms\Components\Select::make('unit')->label('Satuan')->options(['day' => 'Hari'])->default('day')->required(),
                 Forms\Components\TextInput::make('sort_order')->label('Urutan')->numeric()->default(0)->required(),
@@ -68,6 +81,7 @@ class FacilityResource extends Resource
                 Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
                 Tables\Columns\TextColumn::make('capacity')->label('Kapasitas'),
                 Tables\Columns\TextColumn::make('base_price')->label('Harga dasar')->money('IDR', locale: 'id'),
+                Tables\Columns\IconColumn::make('contact_only')->label('Via WhatsApp')->boolean(),
                 Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
             ])
             ->defaultSort('sort_order')

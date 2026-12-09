@@ -120,6 +120,8 @@ class GetLandingPageContent
                 'name' => $facility->name,
                 'capacity' => $facility->capacity,
                 'base_price' => $facility->base_price,
+                'price_label' => $facility->price_label ?: null,
+                'contact_only' => $facility->contact_only,
             ])
             ->values()
             ->all();

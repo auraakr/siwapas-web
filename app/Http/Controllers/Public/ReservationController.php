@@ -19,7 +19,7 @@ class ReservationController extends Controller
 {
     public function store(StoreReservationRequest $request, Facility $facility, CreateReservation $createReservation): RedirectResponse
     {
-        abort_unless($facility->is_active, 404);
+        abort_unless($facility->is_active && ! $facility->contact_only, 404);
 
         $english = app()->getLocale() === 'en';
 

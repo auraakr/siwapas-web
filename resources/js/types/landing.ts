@@ -26,6 +26,8 @@ export type FacilitySummary = {
     name: string;
     capacity: number | null;
     base_price: number;
+    price_label: string | null;
+    contact_only: boolean;
 };
 
 export type Product = {

@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Users } from 'lucide-react';
 import SectionHeading from '@/components/landing/section-heading';
-import { formatRupiah } from '@/lib/format';
+import { facilityPrice } from '@/lib/facility-price';
 import { useTranslation } from '@/lib/i18n';
 import facilities from '@/routes/facilities';
 import type { FacilitySummary } from '@/types/landing';
@@ -75,15 +75,21 @@ export default function FacilitiesBanner({
                                         </p>
                                     )}
                                     <p className="mt-auto pt-6">
-                                        <span className="block text-xs text-forest-200">
-                                            {t('facilities.priceFrom')}
-                                        </span>
+                                        {facilityPrice(facility, t)
+                                            .showFrom && (
+                                            <span className="block text-xs text-forest-200">
+                                                {t('facilities.priceFrom')}
+                                            </span>
+                                        )}
                                         <span className="font-serif text-2xl font-semibold text-brand-yellow">
-                                            {formatRupiah(facility.base_price)}
+                                            {facilityPrice(facility, t).text}
                                         </span>{' '}
-                                        <span className="text-sm text-forest-200">
-                                            {t('facilities.perDay')}
-                                        </span>
+                                        {facilityPrice(facility, t)
+                                            .showUnit && (
+                                            <span className="text-sm text-forest-200">
+                                                {t('facilities.perDay')}
+                                            </span>
+                                        )}
                                     </p>
                                     <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-cream transition group-hover:gap-2.5">
                                         {t('facilities.cta')}

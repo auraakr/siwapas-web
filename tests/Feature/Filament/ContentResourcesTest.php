@@ -148,6 +148,25 @@ describe('fasilitas sewa', function () {
         expect(Facility::sole()->base_price)->toBe(1500000);
     });
 
+    it('creates a contact-only facility without a price', function () {
+        Livewire::test(CreateFacility::class)
+            ->fillForm(['name' => 'Wedding Venue', 'slug' => 'wedding-venue', 'contact_only' => true, 'unit' => 'day', 'sort_order' => 0, 'is_active' => true])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $facility = Facility::sole();
+
+        expect($facility->contact_only)->toBeTrue()
+            ->and($facility->base_price)->toBe(0);
+    });
+
+    it('still requires a price when the facility is bookable online', function () {
+        Livewire::test(CreateFacility::class)
+            ->fillForm(['name' => 'Aula', 'slug' => 'aula', 'contact_only' => false, 'base_price' => null, 'unit' => 'day', 'sort_order' => 0, 'is_active' => true])
+            ->call('create')
+            ->assertHasFormErrors(['base_price' => 'required']);
+    });
+
     it('hides delete for a facility that already has reservations', function () {
         $used = Reservation::factory()->create()->facility;
         $unused = Facility::factory()->create();

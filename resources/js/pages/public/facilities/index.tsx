@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, Users } from 'lucide-react';
 import PageTitle from '@/components/site/page-title';
-import { formatRupiah } from '@/lib/format';
+import { facilityPrice } from '@/lib/facility-price';
 import { useTranslation } from '@/lib/i18n';
 import { show } from '@/routes/facilities';
 
@@ -11,6 +11,8 @@ type Facility = {
     description: string | null;
     capacity: number | null;
     base_price: number;
+    price_label: string | null;
+    contact_only: boolean;
 };
 
 export default function FacilitiesIndex({
@@ -68,15 +70,21 @@ export default function FacilitiesIndex({
                                 )}
                                 <div className="mt-auto flex items-end justify-between gap-3 pt-6">
                                     <p>
-                                        <span className="block text-xs text-muted-foreground">
-                                            {t('facilities.priceFrom')}
-                                        </span>
+                                        {facilityPrice(facility, t)
+                                            .showFrom && (
+                                            <span className="block text-xs text-muted-foreground">
+                                                {t('facilities.priceFrom')}
+                                            </span>
+                                        )}
                                         <span className="font-serif text-xl font-semibold text-forest-900">
-                                            {formatRupiah(facility.base_price)}
+                                            {facilityPrice(facility, t).text}
                                         </span>{' '}
-                                        <span className="text-sm text-muted-foreground">
-                                            {t('facilities.perDay')}
-                                        </span>
+                                        {facilityPrice(facility, t)
+                                            .showUnit && (
+                                            <span className="text-sm text-muted-foreground">
+                                                {t('facilities.perDay')}
+                                            </span>
+                                        )}
                                     </p>
                                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-clay-dark transition group-hover:gap-2.5">
                                         {t('facilities.cta')}

@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import Media from '@/components/landing/media';
 import PageHeader from '@/components/site/page-header';
-import { formatRupiah } from '@/lib/format';
+import { facilityPrice } from '@/lib/facility-price';
 import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { withWhatsappText } from '@/lib/whatsapp';
 import facilitiesRoutes from '@/routes/facilities';
@@ -21,6 +21,8 @@ type VisitFacility = {
     summary: string | null;
     image: string | null;
     base_price: number;
+    price_label: string | null;
+    contact_only: boolean;
     unit: string;
     capacity: number | null;
 };
@@ -63,15 +65,19 @@ function FacilityCard({ facility }: { facility: VisitFacility }) {
                 )}
                 <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-5">
                     <p>
-                        <span className="block text-xs text-muted-foreground">
-                            {t('facilities.priceFrom')}
-                        </span>
+                        {facilityPrice(facility, t).showFrom && (
+                            <span className="block text-xs text-muted-foreground">
+                                {t('facilities.priceFrom')}
+                            </span>
+                        )}
                         <span className="font-serif text-xl font-semibold text-forest-900">
-                            {formatRupiah(facility.base_price)}
+                            {facilityPrice(facility, t).text}
                         </span>
-                        <span className="ml-1 text-sm text-muted-foreground">
-                            {t(unitKeys[facility.unit] ?? 'visit.perDay')}
-                        </span>
+                        {facilityPrice(facility, t).showUnit && (
+                            <span className="ml-1 text-sm text-muted-foreground">
+                                {t(unitKeys[facility.unit] ?? 'visit.perDay')}
+                            </span>
+                        )}
                     </p>
                     <Link
                         href={facilitiesRoutes.show(facility.slug)}

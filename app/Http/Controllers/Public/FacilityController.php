@@ -31,6 +31,8 @@ class FacilityController extends Controller
                     'description' => $facility->description,
                     'capacity' => $facility->capacity,
                     'base_price' => $facility->base_price,
+                    'price_label' => $facility->price_label ?: null,
+                    'contact_only' => $facility->contact_only,
                 ]),
         ]);
     }
@@ -48,6 +50,8 @@ class FacilityController extends Controller
                 'description' => $facility->description,
                 'capacity' => $facility->capacity,
                 'base_price' => $facility->base_price,
+                'price_label' => $facility->price_label ?: null,
+                'contact_only' => $facility->contact_only,
                 'rules' => $facility->rules,
             ],
             'dp_percentage' => $paymentSettings->downPaymentPercentage(),
