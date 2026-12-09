@@ -87,7 +87,10 @@ export default function FacilitiesBanner({
                                         {facilityPrice(facility, t)
                                             .showUnit && (
                                             <span className="text-sm text-forest-200">
-                                                {t('facilities.perDay')}
+                                                {
+                                                    facilityPrice(facility, t)
+                                                        .unitLabel
+                                                }
                                             </span>
                                         )}
                                     </p>

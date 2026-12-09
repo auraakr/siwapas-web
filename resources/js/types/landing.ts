@@ -28,6 +28,7 @@ export type FacilitySummary = {
     base_price: number;
     price_label: string | null;
     contact_only: boolean;
+    unit: string;
 };
 
 export type Product = {

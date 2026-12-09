@@ -21,15 +21,28 @@ type Props = {
         base_price: number;
         price_label: string | null;
         contact_only: boolean;
+        unit: string;
         rules: string[] | null;
     };
+    block: BlockSettings | null;
     unavailable: { from: string; to: string }[];
+    unavailable_slots: { from: string; to: string }[];
     dp_percentage: number;
     quote?: Quote | null;
 };
 
+type BlockSettings = {
+    hours: number;
+    max_blocks: number;
+    open_hour: number;
+    close_hour: number;
+};
+
+type Slot = { from: string; to: string };
+
 type Quote = {
     nights: number;
+    hours: number | null;
     total: number;
     dp_percentage: number;
     dp_amount: number;
@@ -37,6 +50,40 @@ type Quote = {
     available: boolean;
     too_soon: boolean;
 };
+
+const pad = (value: number): string => String(value).padStart(2, '0');
+
+/**
+ * The start times (on the hour) that fit the chosen number of blocks before closing, each marked
+ * taken when it would run into a booked time range of that date.
+ */
+function startOptions(
+    block: BlockSettings,
+    slots: Slot[],
+    date: string,
+    blocks: number,
+): { time: string; hour: number; taken: boolean }[] {
+    const options = [];
+    const last = block.close_hour - blocks * block.hours;
+
+    for (let hour = block.open_hour; hour <= last; hour++) {
+        const from = `${date} ${pad(hour)}:00`;
+        const to = `${date} ${pad(hour + blocks * block.hours)}:00`;
+
+        options.push({
+            time: `${pad(hour)}:00`,
+            hour,
+            taken:
+                date !== '' &&
+                slots.some((slot) => slot.from < to && slot.to > from),
+        });
+    }
+
+    return options;
+}
+
+const selectClass =
+    'border-input flex h-11 w-full rounded-md border bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm';
 
 /**
  * Total, the down payment due now and the rest, priced by the server (weekend and season rules
@@ -47,11 +94,13 @@ function PriceSummary({
     loading,
     dpPercentage,
     facilityName,
+    isBlock,
 }: {
     quote: Quote | null | undefined;
     loading: boolean;
     dpPercentage: number;
     facilityName: string;
+    isBlock: boolean;
 }) {
     const { t } = useTranslation();
     const { site } = usePage().props;
@@ -82,7 +131,9 @@ function PriceSummary({
             <dl className="space-y-1.5">
                 <div className="flex justify-between gap-4">
                     <dt className="text-forest-800/80">
-                        {t('booking.totalFor', { nights: quote.nights })}
+                        {quote.hours
+                            ? t('booking.totalForHours', { hours: quote.hours })
+                            : t('booking.totalFor', { nights: quote.nights })}
                     </dt>
                     <dd className="font-medium text-forest-900">
                         {formatRupiah(quote.total)}
@@ -113,8 +164,16 @@ function PriceSummary({
                 <div className="mt-3 rounded-md bg-clay/10 p-3 text-xs text-clay-dark">
                     <p className="font-semibold">
                         {quote.available
-                            ? t('booking.tooSoon')
-                            : t('booking.datesTaken')}
+                            ? t(
+                                  isBlock
+                                      ? 'booking.tooSoonBlock'
+                                      : 'booking.tooSoon',
+                              )
+                            : t(
+                                  isBlock
+                                      ? 'booking.timeTaken'
+                                      : 'booking.datesTaken',
+                              )}
                     </p>
                     {whatsapp && (
                         <a
@@ -136,13 +195,19 @@ function PriceSummary({
 
 export default function FacilityShow({
     facility,
+    block,
     unavailable,
+    unavailable_slots,
     dp_percentage,
     quote,
 }: Props) {
     const { t } = useTranslation();
+    const isBlock = facility.unit === 'block' && block !== null;
     const [checkIn, setCheckIn] = useState('');
     const [checkOut, setCheckOut] = useState('');
+    const [date, setDate] = useState('');
+    const [startTime, setStartTime] = useState('');
+    const [blocks, setBlocks] = useState(1);
     const [quoting, setQuoting] = useState(false);
     const { site } = usePage().props;
     const price = facilityPrice(facility, t);
@@ -153,21 +218,44 @@ export default function FacilityShow({
           )
         : null;
 
-    // Price the stay on the server as soon as both dates are valid.
+    const options =
+        isBlock && block
+            ? startOptions(block, unavailable_slots, date, blocks)
+            : [];
+    const chosen = options.find((option) => option.time === startTime);
+
+    // A chosen start time that no longer fits (other duration or date) is cleared.
     useEffect(() => {
-        if (!checkIn || !checkOut || checkOut <= checkIn) {
+        if (startTime && (!chosen || chosen.taken)) {
+            setStartTime('');
+        }
+    }, [startTime, chosen]);
+
+    // Price the booking on the server as soon as the schedule is complete.
+    useEffect(() => {
+        const data = isBlock
+            ? date && startTime
+                ? { date, start_time: startTime, blocks }
+                : null
+            : checkIn && checkOut && checkOut > checkIn
+              ? { check_in: checkIn, check_out: checkOut }
+              : null;
+
+        if (!data) {
             return;
         }
 
         router.reload({
             only: ['quote'],
-            data: { check_in: checkIn, check_out: checkOut },
+            data,
             onStart: () => setQuoting(true),
             onFinish: () => setQuoting(false),
         });
-    }, [checkIn, checkOut]);
+    }, [isBlock, date, startTime, blocks, checkIn, checkOut]);
 
-    const hasValidDates = Boolean(checkIn && checkOut && checkOut > checkIn);
+    const hasValidDates = isBlock
+        ? Boolean(date && startTime)
+        : Boolean(checkIn && checkOut && checkOut > checkIn);
 
     return (
         <>
@@ -198,7 +286,7 @@ export default function FacilityShow({
                                 {price.text}
                                 {price.showUnit && (
                                     <span className="ml-1 text-sm font-normal text-muted-foreground">
-                                        {t('facilities.perDay')}
+                                        {price.unitLabel}
                                     </span>
                                 )}
                             </p>
@@ -259,7 +347,31 @@ export default function FacilityShow({
                             {t('booking.formTitle')}
                         </h2>
 
-                        {unavailable.length > 0 && (
+                        {isBlock && unavailable_slots.length > 0 && (
+                            <div className="mb-5 rounded-lg bg-cream p-4 text-sm">
+                                <h3 className="mb-2 flex items-center gap-2 font-semibold text-forest-900">
+                                    <CalendarX2
+                                        className="size-4 text-clay-dark"
+                                        aria-hidden="true"
+                                    />
+                                    {t('booking.slotsTitle')}
+                                </h3>
+                                <ul className="max-h-32 space-y-1 overflow-y-auto text-forest-800/90">
+                                    {unavailable_slots.map((slot) => (
+                                        <li key={`${slot.from}-${slot.to}`}>
+                                            {formatDate(slot.from.slice(0, 10))}{' '}
+                                            · {slot.from.slice(11)}–
+                                            {slot.to.slice(11)}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                    {t('booking.slotsNote')}
+                                </p>
+                            </div>
+                        )}
+
+                        {!isBlock && unavailable.length > 0 && (
                             <div className="mb-5 rounded-lg bg-cream p-4 text-sm">
                                 <h3 className="mb-2 flex items-center gap-2 font-semibold text-forest-900">
                                     <CalendarX2
@@ -288,60 +400,184 @@ export default function FacilityShow({
                         >
                             {({ processing, errors }) => (
                                 <>
-                                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                                        <FormField
-                                            id="check_in"
-                                            label={t('booking.checkIn')}
-                                            error={errors.check_in}
-                                        >
-                                            <Input
+                                    {isBlock ? (
+                                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                                            <FormField
+                                                id="date"
+                                                label={t('booking.date')}
+                                                error={errors.date}
+                                            >
+                                                <Input
+                                                    id="date"
+                                                    name="date"
+                                                    type="date"
+                                                    required
+                                                    className="h-11"
+                                                    aria-invalid={
+                                                        errors.date
+                                                            ? true
+                                                            : undefined
+                                                    }
+                                                    onChange={(event) =>
+                                                        setDate(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </FormField>
+                                            <FormField
+                                                id="blocks"
+                                                label={t('booking.duration')}
+                                                error={errors.blocks}
+                                            >
+                                                <select
+                                                    id="blocks"
+                                                    name="blocks"
+                                                    required
+                                                    className={selectClass}
+                                                    value={blocks}
+                                                    onChange={(event) =>
+                                                        setBlocks(
+                                                            Number(
+                                                                event.target
+                                                                    .value,
+                                                            ),
+                                                        )
+                                                    }
+                                                >
+                                                    {Array.from(
+                                                        {
+                                                            length:
+                                                                block?.max_blocks ??
+                                                                1,
+                                                        },
+                                                        (_, index) => index + 1,
+                                                    ).map((count) => (
+                                                        <option
+                                                            key={count}
+                                                            value={count}
+                                                        >
+                                                            {t(
+                                                                'booking.hours',
+                                                                {
+                                                                    hours:
+                                                                        count *
+                                                                        (block?.hours ??
+                                                                            4),
+                                                                },
+                                                            )}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </FormField>
+                                            <FormField
+                                                id="start_time"
+                                                label={t('booking.startTime')}
+                                                error={errors.start_time}
+                                                hint={
+                                                    chosen && block
+                                                        ? t('booking.endsAt', {
+                                                              time: `${pad(chosen.hour + blocks * block.hours)}:00`,
+                                                          })
+                                                        : undefined
+                                                }
+                                            >
+                                                <select
+                                                    id="start_time"
+                                                    name="start_time"
+                                                    required
+                                                    className={selectClass}
+                                                    value={startTime}
+                                                    disabled={!date}
+                                                    onChange={(event) =>
+                                                        setStartTime(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                >
+                                                    <option value="">
+                                                        {date
+                                                            ? t(
+                                                                  'booking.pickStart',
+                                                              )
+                                                            : t(
+                                                                  'booking.pickDateFirst',
+                                                              )}
+                                                    </option>
+                                                    {options.map((option) => (
+                                                        <option
+                                                            key={option.time}
+                                                            value={option.time}
+                                                            disabled={
+                                                                option.taken
+                                                            }
+                                                        >
+                                                            {option.time}
+                                                            {option.taken
+                                                                ? ` (${t('booking.taken')})`
+                                                                : ''}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </FormField>
+                                        </div>
+                                    ) : (
+                                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                                            <FormField
                                                 id="check_in"
-                                                name="check_in"
-                                                type="date"
-                                                required
-                                                className="h-11"
-                                                aria-invalid={
-                                                    errors.check_in
-                                                        ? true
-                                                        : undefined
-                                                }
-                                                onChange={(event) =>
-                                                    setCheckIn(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </FormField>
-                                        <FormField
-                                            id="check_out"
-                                            label={t('booking.checkOut')}
-                                            error={errors.check_out}
-                                        >
-                                            <Input
+                                                label={t('booking.checkIn')}
+                                                error={errors.check_in}
+                                            >
+                                                <Input
+                                                    id="check_in"
+                                                    name="check_in"
+                                                    type="date"
+                                                    required
+                                                    className="h-11"
+                                                    aria-invalid={
+                                                        errors.check_in
+                                                            ? true
+                                                            : undefined
+                                                    }
+                                                    onChange={(event) =>
+                                                        setCheckIn(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </FormField>
+                                            <FormField
                                                 id="check_out"
-                                                name="check_out"
-                                                type="date"
-                                                required
-                                                min={checkIn || undefined}
-                                                className="h-11"
-                                                aria-invalid={
-                                                    errors.check_out
-                                                        ? true
-                                                        : undefined
-                                                }
-                                                onChange={(event) =>
-                                                    setCheckOut(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </FormField>
-                                    </div>
+                                                label={t('booking.checkOut')}
+                                                error={errors.check_out}
+                                            >
+                                                <Input
+                                                    id="check_out"
+                                                    name="check_out"
+                                                    type="date"
+                                                    required
+                                                    min={checkIn || undefined}
+                                                    className="h-11"
+                                                    aria-invalid={
+                                                        errors.check_out
+                                                            ? true
+                                                            : undefined
+                                                    }
+                                                    onChange={(event) =>
+                                                        setCheckOut(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </FormField>
+                                        </div>
+                                    )}
                                     <PriceSummary
                                         quote={hasValidDates ? quote : null}
                                         loading={quoting}
                                         dpPercentage={dp_percentage}
                                         facilityName={facility.name}
+                                        isBlock={isBlock}
                                     />
                                     <FormField
                                         id="guests"

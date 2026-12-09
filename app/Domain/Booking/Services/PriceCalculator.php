@@ -41,6 +41,39 @@ class PriceCalculator
         return ['total' => $total, 'breakdown' => $breakdown];
     }
 
+    /**
+     * Price each block of a block rental. The matching rule of the day a block starts on applies to that
+     * block; without a matching rule the facility base price (the price of one block) applies.
+     *
+     * @return array{total: int, breakdown: list<array{date: string, from: string, to: string, price: int, rule: string|null}>}
+     */
+    public function calculateBlocks(Facility $facility, CarbonInterface $startsLocal, int $blocks): array
+    {
+        /** @var Collection<int, PricingRule> $rules */
+        $rules = $facility->pricingRules()->orderByDesc('priority')->orderBy('id')->get();
+        $hours = (int) config('siwapas.block_rental.block_hours');
+
+        $breakdown = [];
+        $total = 0;
+
+        for ($index = 0; $index < $blocks; $index++) {
+            $from = $startsLocal->toImmutable()->addHours($index * $hours);
+            $rule = $rules->first(fn (PricingRule $candidate): bool => $this->matches($candidate, $from->startOfDay()));
+            $price = $rule->price ?? $facility->base_price;
+
+            $breakdown[] = [
+                'date' => $from->toDateString(),
+                'from' => $from->format('H:i'),
+                'to' => $from->addHours($hours)->format('H:i'),
+                'price' => $price,
+                'rule' => $rule?->getTranslation('name', 'id'),
+            ];
+            $total += $price;
+        }
+
+        return ['total' => $total, 'breakdown' => $breakdown];
+    }
+
     private function matches(PricingRule $rule, CarbonInterface $night): bool
     {
         if ($rule->date_from !== null && $night->lt($rule->date_from->startOfDay())) {

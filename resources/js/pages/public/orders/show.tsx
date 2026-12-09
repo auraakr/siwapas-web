@@ -7,7 +7,12 @@ import FormField from '@/components/site/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { formatDate, formatDateTime, formatRupiah } from '@/lib/format';
+import {
+    formatDate,
+    formatDateTime,
+    formatRupiah,
+    formatTime,
+} from '@/lib/format';
 import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { withWhatsappText } from '@/lib/whatsapp';
@@ -38,6 +43,8 @@ type Order = {
         title: string;
         check_in?: string;
         check_out?: string;
+        starts_at?: string | null;
+        ends_at?: string | null;
         guests?: number;
     } | null;
 };
@@ -552,8 +559,10 @@ export default function OrderShow({
                             </p>
                             {order.item.check_in && order.item.check_out && (
                                 <p className="mt-1 text-muted-foreground">
-                                    {formatDate(order.item.check_in)} –{' '}
-                                    {formatDate(order.item.check_out)} ·{' '}
+                                    {order.item.starts_at && order.item.ends_at
+                                        ? `${formatDateTime(order.item.starts_at)} – ${formatTime(order.item.ends_at)} WIB`
+                                        : `${formatDate(order.item.check_in)} – ${formatDate(order.item.check_out)}`}{' '}
+                                    ·{' '}
                                     {t('order.guests', {
                                         count: order.item.guests ?? 0,
                                     })}

@@ -16,13 +16,27 @@ class PaymentDeadline
      */
     public function forCheckIn(string $checkIn): CarbonImmutable
     {
-        $startOfCheckIn = CarbonImmutable::parse($checkIn, config('siwapas.display_timezone'))->startOfDay()->utc();
-        $deadline = $startOfCheckIn->min(CarbonImmutable::now()->addHours((int) config('siwapas.payment.hold_hours')));
+        return $this->before(CarbonImmutable::parse($checkIn, config('siwapas.display_timezone'))->startOfDay()->utc(), $checkIn);
+    }
+
+    /**
+     * The same rule for a block rental: the down payment is due before the rental starts.
+     *
+     * @throws BookingTooSoon when less than the minimum time to pay would be left
+     */
+    public function forStart(CarbonImmutable $startsAt): CarbonImmutable
+    {
+        return $this->before($startsAt->utc(), $startsAt->setTimezone(config('siwapas.display_timezone'))->format('Y-m-d H:i'));
+    }
+
+    private function before(CarbonImmutable $cap, string $label): CarbonImmutable
+    {
+        $deadline = $cap->min(CarbonImmutable::now()->addHours((int) config('siwapas.payment.hold_hours')));
 
         if (CarbonImmutable::now()->diffInMinutes($deadline, false) < (int) config('siwapas.payment.min_payment_window_minutes')) {
-            throw BookingTooSoon::forCheckIn($checkIn);
+            throw BookingTooSoon::forCheckIn($label);
         }
 
-        return $startOfCheckIn;
+        return $cap;
     }
 }

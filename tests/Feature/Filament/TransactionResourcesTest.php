@@ -37,6 +37,14 @@ describe('booking / reservasi', function () {
             ->assertCanNotSeeTableRecords([$pending]);
     });
 
+    it('shows the booked hours of a block rental instead of the check-in dates', function () {
+        $reservation = Reservation::factory()->block()->create();
+
+        Livewire::test(ListReservations::class)
+            ->assertCanSeeTableRecords([$reservation])
+            ->assertSee('09:00 – 13:00 WIB');
+    });
+
     it('edits only the customer details of the order', function () {
         $reservation = reservationFor(OrderStatus::PendingPayment);
         $total = $reservation->order->total;

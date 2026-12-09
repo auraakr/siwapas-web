@@ -36,8 +36,6 @@ const steps: { title: MessageKey; text: MessageKey }[] = [
     { title: 'visit.flow.settle.title', text: 'visit.flow.settle.text' },
 ];
 
-const unitKeys: Record<string, MessageKey> = { day: 'visit.perDay' };
-
 function FacilityCard({ facility }: { facility: VisitFacility }) {
     const { t } = useTranslation();
 
@@ -75,7 +73,7 @@ function FacilityCard({ facility }: { facility: VisitFacility }) {
                         </span>
                         {facilityPrice(facility, t).showUnit && (
                             <span className="ml-1 text-sm text-muted-foreground">
-                                {t(unitKeys[facility.unit] ?? 'visit.perDay')}
+                                {facilityPrice(facility, t).unitLabel}
                             </span>
                         )}
                     </p>

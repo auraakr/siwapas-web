@@ -28,6 +28,19 @@ class ReservationFactory extends Factory
         ];
     }
 
+    /**
+     * A block rental (gazebo) tomorrow 09:00–13:00 Asia/Jakarta.
+     */
+    public function block(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'check_in' => now('Asia/Jakarta')->addDay()->toDateString(),
+            'check_out' => now('Asia/Jakarta')->addDays(2)->toDateString(),
+            'starts_at' => now('Asia/Jakarta')->addDay()->setTime(9, 0)->utc(),
+            'ends_at' => now('Asia/Jakarta')->addDay()->setTime(13, 0)->utc(),
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn (array $attributes) => [

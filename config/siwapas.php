@@ -91,6 +91,17 @@ return [
 
     'rental_unit' => 'day',
 
+    /*
+    | Facilities rented by the block (RentalUnit::Block, e.g. the gazebos): a visitor picks a start time
+    | and one or more consecutive blocks. Times are Asia/Jakarta. A rental must end by close_hour.
+    */
+    'block_rental' => [
+        'block_hours' => 4,
+        'max_blocks' => 3,
+        'open_hour' => 9,
+        'close_hour' => 23,
+    ],
+
     'payment' => [
         'hold_hours' => 24,
 

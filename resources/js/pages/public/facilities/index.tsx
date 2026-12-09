@@ -82,7 +82,10 @@ export default function FacilitiesIndex({
                                         {facilityPrice(facility, t)
                                             .showUnit && (
                                             <span className="text-sm text-muted-foreground">
-                                                {t('facilities.perDay')}
+                                                {
+                                                    facilityPrice(facility, t)
+                                                        .unitLabel
+                                                }
                                             </span>
                                         )}
                                     </p>

@@ -49,6 +49,8 @@ class OrderController extends Controller
                         'title' => $reservation->facility->name,
                         'check_in' => $reservation->check_in->toDateString(),
                         'check_out' => $reservation->check_out->toDateString(),
+                        'starts_at' => $reservation->starts_at?->toIso8601String(),
+                        'ends_at' => $reservation->ends_at?->toIso8601String(),
                         'guests' => $reservation->guests,
                     ]
                     : ($event ? ['title' => $event->title] : null),

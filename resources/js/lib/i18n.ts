@@ -186,6 +186,7 @@ const id = {
     'facilities.capacity': 'Kapasitas {count} orang',
     'facilities.priceFrom': 'Mulai dari',
     'facilities.perDay': '/ hari',
+    'facilities.perBlock': '/ 4 jam',
     'facilities.contactAdmin': 'Hubungi admin',
     'facilities.contactTitle': 'Pemesanan via WhatsApp',
     'facilities.contactText':
@@ -320,6 +321,22 @@ const id = {
     // Down payment (DP) for facility reservations
     'booking.dpIntro':
         'Cukup bayar DP {percent}% dari harga lunas untuk mengamankan tanggalmu. Sisanya dibayar sebelum atau saat kedatangan. Pilih tanggal untuk melihat rinciannya.',
+    'booking.date': 'Tanggal sewa',
+    'booking.duration': 'Durasi sewa',
+    'booking.hours': '{hours} jam',
+    'booking.startTime': 'Jam mulai',
+    'booking.pickStart': 'Pilih jam mulai',
+    'booking.pickDateFirst': 'Pilih tanggal dulu',
+    'booking.taken': 'terisi',
+    'booking.endsAt': 'Selesai pukul {time} WIB',
+    'booking.totalForHours': 'Harga lunas ({hours} jam)',
+    'booking.slotsTitle': 'Jam yang sudah terisi',
+    'booking.slotsNote':
+        'Sewa per 4 jam dan bisa diperpanjang berurutan. Jam yang terisi tidak bisa dipilih.',
+    'booking.timeTaken':
+        'Jam ini sudah terisi atau bentrok dengan pesanan lain. Silakan pilih jam lain.',
+    'booking.tooSoonBlock':
+        'Jam mulai ini terlalu dekat untuk membayar DP secara online. Pilih jam lain atau hubungi pengelola.',
     'booking.totalFor': 'Harga lunas ({nights} malam)',
     'booking.dpNow': 'DP {percent}% dibayar sekarang',
     'booking.remainingLater': 'Sisa pelunasan (nanti)',
@@ -716,6 +733,7 @@ const en: Record<MessageKey, string> = {
     'facilities.capacity': 'Capacity {count} people',
     'facilities.priceFrom': 'From',
     'facilities.perDay': '/ day',
+    'facilities.perBlock': '/ 4 hours',
     'facilities.contactAdmin': 'Contact the admin',
     'facilities.contactTitle': 'Booking via WhatsApp',
     'facilities.contactText':
@@ -846,6 +864,22 @@ const en: Record<MessageKey, string> = {
 
     'booking.dpIntro':
         'Pay a {percent}% down payment of the full price to secure your dates. The rest is paid before or on arrival. Pick your dates to see the details.',
+    'booking.date': 'Rental date',
+    'booking.duration': 'Rental duration',
+    'booking.hours': '{hours} hours',
+    'booking.startTime': 'Start time',
+    'booking.pickStart': 'Choose a start time',
+    'booking.pickDateFirst': 'Choose a date first',
+    'booking.taken': 'taken',
+    'booking.endsAt': 'Ends at {time} (WIB)',
+    'booking.totalForHours': 'Full price ({hours} hours)',
+    'booking.slotsTitle': 'Times already booked',
+    'booking.slotsNote':
+        'Rented per 4 hours, and consecutive blocks can be combined. Booked times cannot be chosen.',
+    'booking.timeTaken':
+        'This time is already booked or overlaps another booking. Please choose another time.',
+    'booking.tooSoonBlock':
+        'This start time is too close to pay the down payment online. Choose another time or contact the managers.',
     'booking.totalFor': 'Full price ({nights} nights)',
     'booking.dpNow': '{percent}% down payment due now',
     'booking.remainingLater': 'Remaining balance (later)',

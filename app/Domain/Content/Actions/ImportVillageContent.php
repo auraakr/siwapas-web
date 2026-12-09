@@ -74,7 +74,7 @@ class ImportVillageContent
                 'name' => $facility['name'],
                 'description' => $facility['description'],
                 'capacity' => $facility['capacity'],
-                'unit' => RentalUnit::Day,
+                'unit' => $facility['unit'],
                 'base_price' => $facility['price'],
                 'price_label' => $facility['label'],
                 'contact_only' => $facility['contact_only'],
@@ -294,7 +294,7 @@ class ImportVillageContent
     }
 
     /**
-     * @return list<array{slug: string, name: array{id: string, en: string}, description: array{id: string, en: string}, capacity: int|null, price: int, label: array{id: string, en: string}|null, contact_only: bool, photos: list<string>}>
+     * @return list<array{slug: string, name: array{id: string, en: string}, description: array{id: string, en: string}, capacity: int|null, price: int, label: array{id: string, en: string}|null, unit: RentalUnit, contact_only: bool, photos: list<string>}>
      */
     private function facilities(): array
     {
@@ -308,7 +308,8 @@ class ImportVillageContent
             'capacity' => $capacity,
             'price' => $price,
             'label' => ['id' => 'Rp'.number_format($price, 0, ',', '.').' / 4 jam', 'en' => 'Rp'.number_format($price, 0, ',', '.').' / 4 hours'],
-            'contact_only' => true,
+            'unit' => RentalUnit::Block,
+            'contact_only' => false,
             'photos' => [$photo],
         ];
 
@@ -323,7 +324,7 @@ class ImportVillageContent
             'photos' => [$photo],
         ];
 
-        return [
+        $facilities = [
             $saung('saung-geulis-1', 'Saung Geulis 1', 20, '15–20', '4 x 5', 'karpet dan listrik', 'carpet and electricity', 100000, 'saung geulis 1'),
             $saung('saung-geulis-2', 'Saung Geulis 2', 40, '25–40', '6 x 6', 'karpet dan listrik', 'carpet and electricity', 100000, 'saung geulis 2'),
             $saung('saung-geulis-3', 'Saung Geulis 3', 50, '40–50', '9 x 6', 'karpet dan listrik', 'carpet and electricity', 150000, 'saung geulis 3'),
@@ -421,6 +422,8 @@ class ImportVillageContent
                 'photos' => ['wedding venue'],
             ],
         ];
+
+        return array_values(array_map(fn (array $facility): array => [...$facility, 'unit' => $facility['unit'] ?? RentalUnit::Day], $facilities));
     }
 
     /**

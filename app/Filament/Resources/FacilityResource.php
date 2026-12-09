@@ -66,7 +66,7 @@ class FacilityResource extends Resource
                     ->required(fn (Forms\Get $get): bool => ! $get('contact_only'))
                     ->dehydrateStateUsing(fn (mixed $state): int => (int) $state),
                 Forms\Components\TextInput::make('capacity')->label('Kapasitas (orang)')->numeric()->minValue(1),
-                Forms\Components\Select::make('unit')->label('Satuan')->options(['day' => 'Hari'])->default('day')->required(),
+                Forms\Components\Select::make('unit')->label('Satuan')->options(['day' => 'Hari', 'block' => 'Per 4 jam'])->default('day')->required(),
                 Forms\Components\TextInput::make('sort_order')->label('Urutan')->numeric()->default(0)->required(),
                 Forms\Components\Toggle::make('is_active')->label('Aktif (bisa dipesan)')->default(true),
             ]),

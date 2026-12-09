@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Content\Actions\ImportVillageContent;
 use App\Domain\Content\Models\Destination;
@@ -41,15 +42,20 @@ it('lists the photos it could not match to any record', function () {
         ->and(basename($plan['unused'][0]))->toBe('Foto Tak Dikenal.png');
 });
 
-it('imports the content with facilities that can only be booked through the admin', function () {
+it('imports gazebos as bookable by the block and the facilities that need the admin as contact only', function () {
     $import = app(ImportVillageContent::class);
     $import->apply($import->plan($this->photos));
 
     $saung = Facility::where('slug', 'saung-kecil')->sole();
     $hiking = Facility::where('slug', 'paket-hiking-pemula')->sole();
+    $wedding = Facility::where('slug', 'wedding-venue')->sole();
 
-    expect($saung->contact_only)->toBeTrue()
-        ->and($saung->price_label)->not->toBeEmpty()
+    expect($saung->contact_only)->toBeFalse()
+        ->and($saung->unit)->toBe(RentalUnit::Block)
+        ->and($saung->base_price)->toBe(50000)
+        ->and($wedding->contact_only)->toBeTrue()
+        ->and($wedding->unit)->toBe(RentalUnit::Day)
+        ->and($hiking->unit)->toBe(RentalUnit::Day)
         ->and($hiking->contact_only)->toBeFalse()
         ->and($hiking->base_price)->toBe(75000)
         ->and($saung->getMedia('default'))->toHaveCount(1)
