@@ -107,6 +107,7 @@ const id = {
     'visit.eyebrow': 'Informasi Kunjungan',
     'visit.title': 'Informasi Kunjungan & Tanya Jawab',
     'visit.map': 'Buka di Peta',
+    'visit.mapTitle': 'Peta lokasi Desa Wisata Pasirnanjung Geulis',
     'visit.whatsapp': 'Hubungi WhatsApp',
     'cta.title': 'Ayo Berkunjung ke Pasirnanjung',
     'cta.description':
@@ -659,6 +660,7 @@ const en: Record<MessageKey, string> = {
     'visit.eyebrow': 'Visit Information',
     'visit.title': 'Visit Information & FAQ',
     'visit.map': 'Open in Maps',
+    'visit.mapTitle': 'Map of Pasirnanjung Geulis Tourism Village',
     'visit.whatsapp': 'Contact via WhatsApp',
     'cta.title': 'Come Visit Pasirnanjung',
     'cta.description':

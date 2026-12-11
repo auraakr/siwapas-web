@@ -12,6 +12,7 @@ import PageHeader from '@/components/site/page-header';
 import { useTranslation } from '@/lib/i18n';
 import { home } from '@/routes';
 import contactRoutes from '@/routes/contact';
+import LocationMap from '@/components/site/location-map';
 
 const fieldClass =
     'w-full rounded-lg border border-forest-200 bg-white px-4 py-2.5 text-forest-950 placeholder:text-forest-700/50 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/30 focus:outline-none aria-invalid:border-red-700';
@@ -276,6 +277,10 @@ export default function Contact({ sent }: { sent: boolean }) {
                                     </li>
                                 ))}
                             </ul>
+                            <LocationMap
+                                address={info.address}
+                                className="mt-6"
+                            />
                             {info.maps_url && (
                                 <a
                                     href={info.maps_url}

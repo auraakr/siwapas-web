@@ -16,6 +16,7 @@ import { useTranslation } from '@/lib/i18n';
 import events from '@/routes/events';
 import facilities from '@/routes/facilities';
 import type { Contact, Faq, VisitSummary } from '@/types/landing';
+import LocationMap from '@/components/site/location-map';
 
 function InfoCard({
     icon: Icon,
@@ -175,6 +176,10 @@ export default function VisitInfo({
                                     </li>
                                 )}
                             </ul>
+                            <LocationMap
+                                address={contact.address}
+                                className="mt-5"
+                            />
                             <div className="flex flex-wrap gap-3 pt-5">
                                 {contact.maps_url && (
                                     <a
