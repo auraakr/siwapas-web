@@ -66,7 +66,7 @@ class Reservation extends Model
     protected static function booted(): void
     {
         static::saving(function (Reservation $reservation): void {
-            if ($reservation->starts_at === null && $reservation->check_in !== null && $reservation->check_out !== null) {
+            if ($reservation->starts_at === null) {
                 $timezone = (string) config('siwapas.display_timezone');
 
                 $reservation->starts_at = CarbonImmutable::parse($reservation->check_in->toDateString(), $timezone)->startOfDay()->utc();
@@ -74,7 +74,7 @@ class Reservation extends Model
                 $reservation->is_all_day = true;
             }
 
-            if ($reservation->resource_id === null && $reservation->facility_id !== null) {
+            if ($reservation->resource_id === null) {
                 $reservation->resource_id = Facility::query()->whereKey($reservation->facility_id)->value('resource_id');
             }
         });

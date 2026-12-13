@@ -113,6 +113,6 @@ class AvailabilityChecker
             return [$facility->id];
         }
 
-        return Facility::query()->where('resource_id', $facility->resource_id)->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        return array_values(Facility::query()->where('resource_id', $facility->resource_id)->pluck('id')->map(fn ($id): int => (int) $id)->all());
     }
 }

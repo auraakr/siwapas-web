@@ -3,6 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Catalog\Enums\BookingMode;
+use App\Domain\Catalog\Enums\BookingUnit;
+use App\Domain\Catalog\Models\BookableResource;
 use App\Domain\Catalog\Models\Facility;
 use App\Filament\Resources\FacilityResource\Pages;
 use Filament\Forms;
@@ -70,7 +72,53 @@ class FacilityResource extends Resource
                     ->required(fn (Forms\Get $get): bool => $get('booking_mode') === BookingMode::Form->value)
                     ->dehydrateStateUsing(fn (mixed $state): int => (int) $state),
                 Forms\Components\TextInput::make('capacity')->label('Kapasitas (orang)')->numeric()->minValue(1),
-                Forms\Components\Select::make('unit')->label('Satuan')->options(['day' => 'Hari', 'block' => 'Per 4 jam'])->default('day')->required(),
+                Forms\Components\Select::make('booking_unit')
+                    ->label('Satuan sewa')
+                    ->options(BookingUnit::options())
+                    ->default(BookingUnit::PerDay->value)
+                    ->required()
+                    ->live()
+                    ->helperText('Per hari = tanggal masuk/keluar atau tanggal + jumlah hari. Per blok = jam mulai + jumlah blok (saung, Half Day). Jendela tetap = satu hari penuh (Full Day). Per orang = harga x jumlah orang.')
+                    ->columnSpanFull(),
+                Forms\Components\Select::make('resource_id')
+                    ->label('Tempat (resource)')
+                    ->options(fn (): array => BookableResource::query()->orderBy('slug')->get()
+                        ->mapWithKeys(fn (BookableResource $resource): array => [$resource->id => $resource->getTranslation('name', 'id', false) ?: $resource->slug])
+                        ->all())
+                    ->searchable()
+                    ->helperText('Fasilitas dengan tempat yang sama saling mengunci jadwal (mis. Half Day dan Full Day Stage Area). Mengganti tempat memindahkan juga reservasinya; ditolak jika bentrok.')
+                    ->columnSpan(2),
+                Forms\Components\Toggle::make('checks_availability')
+                    ->label('Cek ketersediaan jadwal')
+                    ->default(true)
+                    ->helperText('Matikan untuk paket tanpa batas jumlah pemesan di hari yang sama (camping, BBQ, hiking).')
+                    ->columnSpan(2),
+                Forms\Components\Toggle::make('requires_activity')
+                    ->label('Wajib isi jenis kegiatan/event')
+                    ->default(false)
+                    ->columnSpan(2),
+                Forms\Components\TextInput::make('block_hours')
+                    ->label('Durasi satu blok (jam)')
+                    ->numeric()->minValue(1)->maxValue(24)
+                    ->placeholder((string) config('siwapas.block_rental.block_hours'))
+                    ->helperText('Kosong = bawaan. Half Day biasanya 7 jam.')
+                    ->visible(fn (Forms\Get $get): bool => $get('booking_unit') === BookingUnit::PerBlock->value),
+                Forms\Components\TextInput::make('max_blocks')
+                    ->label('Maksimal blok per pesanan')
+                    ->numeric()->minValue(1)->maxValue(6)
+                    ->placeholder((string) config('siwapas.block_rental.max_blocks'))
+                    ->visible(fn (Forms\Get $get): bool => $get('booking_unit') === BookingUnit::PerBlock->value),
+                Forms\Components\TextInput::make('window_start_hour')
+                    ->label('Jam buka (0-23)')
+                    ->numeric()->minValue(0)->maxValue(23)
+                    ->placeholder((string) config('siwapas.block_rental.open_hour'))
+                    ->visible(fn (Forms\Get $get): bool => $get('booking_unit') !== null && BookingUnit::tryFrom((string) $get('booking_unit'))?->isTimed() === true),
+                Forms\Components\TextInput::make('window_end_hour')
+                    ->label('Jam tutup (1-24)')
+                    ->numeric()->minValue(1)->maxValue(24)
+                    ->placeholder((string) config('siwapas.block_rental.close_hour'))
+                    ->helperText('Sewa harus selesai paling lambat jam ini (WIB).')
+                    ->visible(fn (Forms\Get $get): bool => $get('booking_unit') !== null && BookingUnit::tryFrom((string) $get('booking_unit'))?->isTimed() === true),
                 Forms\Components\TextInput::make('sort_order')->label('Urutan')->numeric()->default(0)->required(),
                 Forms\Components\Toggle::make('is_active')->label('Aktif (bisa dipesan)')->default(true),
             ]),
@@ -85,6 +133,7 @@ class FacilityResource extends Resource
                 Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
                 Tables\Columns\TextColumn::make('capacity')->label('Kapasitas'),
                 Tables\Columns\TextColumn::make('base_price')->label('Harga dasar')->money('IDR', locale: 'id'),
+                Tables\Columns\TextColumn::make('booking_unit')->label('Satuan')->badge()->formatStateUsing(fn (BookingUnit $state): string => BookingUnit::options()[$state->value]),
                 Tables\Columns\TextColumn::make('booking_mode')->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
                 Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
             ])
