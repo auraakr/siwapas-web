@@ -12,7 +12,7 @@ export default function Partners() {
             aria-label={t('partners.title')}
             className="border-y border-forest-200 bg-cream py-10"
         >
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div data-reveal className="mx-auto max-w-6xl px-4 sm:px-6">
                 <p className="mb-6 text-center text-xs font-semibold tracking-[0.2em] text-forest-700 uppercase">
                     {t('partners.title')}
                 </p>

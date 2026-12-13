@@ -39,6 +39,8 @@ export default function FacilitiesBanner({
                     {steps.map((step, index) => (
                         <li
                             key={step}
+                            data-reveal
+                            data-reveal-delay={index + 1}
                             className="flex items-center gap-3 text-left text-sm"
                         >
                             <span
@@ -54,8 +56,12 @@ export default function FacilitiesBanner({
 
                 {items.length > 0 && (
                     <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {items.map((facility) => (
-                            <li key={facility.slug}>
+                        {items.map((facility, index) => (
+                            <li
+                                key={facility.slug}
+                                data-reveal
+                                data-reveal-delay={(index % 3) + 1}
+                            >
                                 <Link
                                     href={facilities.show(facility.slug)}
                                     className="group flex h-full flex-col rounded-2xl border border-cream/20 bg-forest-950/40 p-6 backdrop-blur transition hover:border-brand-yellow/60 hover:bg-forest-950/60 focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:outline-none"

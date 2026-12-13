@@ -14,7 +14,10 @@ export default function SectionHeading({
     inverted?: boolean;
 }) {
     return (
-        <div className={cn('max-w-2xl', centered && 'mx-auto text-center')}>
+        <div
+            data-reveal
+            className={cn('max-w-2xl', centered && 'mx-auto text-center')}
+        >
             <p
                 className={cn(
                     'mb-3 text-xs font-semibold tracking-[0.25em] uppercase',

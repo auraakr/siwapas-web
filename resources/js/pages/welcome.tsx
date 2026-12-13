@@ -13,6 +13,7 @@ import Stories from '@/components/landing/stories';
 import VisitInfo from '@/components/landing/visit-info';
 import VisitStrip from '@/components/landing/visit-strip';
 import HostEvent from '@/components/site/host-event';
+import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 import { useTranslation } from '@/lib/i18n';
 import type { LandingProps } from '@/types/landing';
 
@@ -31,6 +32,7 @@ export default function Welcome({
     faqs,
 }: LandingProps) {
     const { site } = usePage().props;
+    useScrollReveal();
     const { t, locale } = useTranslation();
     const contact = site.contact;
     const description = t('meta.description');

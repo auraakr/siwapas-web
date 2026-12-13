@@ -42,9 +42,11 @@ export default function Experience() {
                 />
 
                 <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                    {pillars.map(({ icon: Icon, title, text }) => (
+                    {pillars.map(({ icon: Icon, title, text }, index) => (
                         <li
                             key={title}
+                            data-reveal
+                            data-reveal-delay={index + 1}
                             className="rounded-2xl border border-forest-100 bg-white p-6 shadow-sm"
                         >
                             <span className="flex size-12 items-center justify-center rounded-xl bg-forest-800 text-cream">

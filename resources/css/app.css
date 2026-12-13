@@ -241,3 +241,86 @@
         transform: translateX(4px);
     }
 }
+
+/* Landing page scroll animations (see hooks/use-scroll-reveal.ts). Only active once the hook has
+   added .reveal-ready, and never for visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+    .reveal-ready [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, 2rem, 0);
+        transition:
+            opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+        will-change: opacity, transform;
+    }
+
+    .reveal-ready [data-reveal='left'] {
+        transform: translate3d(-2.5rem, 0, 0);
+    }
+
+    .reveal-ready [data-reveal='right'] {
+        transform: translate3d(2.5rem, 0, 0);
+    }
+
+    .reveal-ready [data-reveal='zoom'] {
+        transform: scale(0.94);
+    }
+
+    .reveal-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: none;
+        will-change: auto;
+    }
+
+    .reveal-ready [data-reveal-delay='1'] {
+        --reveal-delay: 100ms;
+    }
+
+    .reveal-ready [data-reveal-delay='2'] {
+        --reveal-delay: 200ms;
+    }
+
+    .reveal-ready [data-reveal-delay='3'] {
+        --reveal-delay: 300ms;
+    }
+
+    .reveal-ready [data-reveal-delay='4'] {
+        --reveal-delay: 400ms;
+    }
+
+    .reveal-ready [data-reveal-delay='5'] {
+        --reveal-delay: 500ms;
+    }
+
+    .hero-rise {
+        animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-rise-1 {
+        animation-delay: 0.1s;
+    }
+
+    .hero-rise-2 {
+        animation-delay: 0.25s;
+    }
+
+    .hero-rise-3 {
+        animation-delay: 0.4s;
+    }
+
+    .hero-rise-4 {
+        animation-delay: 0.55s;
+    }
+}
+
+@keyframes hero-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 1.5rem, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

@@ -53,16 +53,20 @@ export default function Destinations({
                 <div>
                     <div className="grid gap-5 sm:hidden">
                         {destinations.map((destination) => (
-                            <DestinationCard
-                                key={destination.id}
-                                destination={destination}
-                            />
+                            <div key={destination.id} data-reveal>
+                                <DestinationCard destination={destination} />
+                            </div>
                         ))}
                     </div>
 
                     <div className="hidden items-stretch gap-5 sm:grid sm:grid-cols-2">
                         {columns.map((items, column) => (
-                            <div key={column} className="flex flex-col gap-5">
+                            <div
+                                key={column}
+                                data-reveal
+                                data-reveal-delay={column + 1}
+                                className="flex flex-col gap-5"
+                            >
                                 {items.map((destination, row) => (
                                     <DestinationCard
                                         key={destination.id}
@@ -80,7 +84,10 @@ export default function Destinations({
                     </div>
 
                     {lone && (
-                        <div className="mt-5 hidden sm:block">
+                        <div
+                            data-reveal="zoom"
+                            className="mt-5 hidden sm:block"
+                        >
                             <DestinationCard
                                 destination={lone}
                                 ratio="banner"

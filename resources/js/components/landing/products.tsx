@@ -25,10 +25,12 @@ export default function Products({ products }: { products: Product[] }) {
                     description={t('umkm.description')}
                 />
 
-                <ProductGrid
-                    products={products}
-                    className="mt-10 lg:grid-cols-4"
-                />
+                <div data-reveal data-reveal-delay="1">
+                    <ProductGrid
+                        products={products}
+                        className="mt-10 lg:grid-cols-4"
+                    />
+                </div>
 
                 <div className="mt-10 text-center">
                     <Link

@@ -31,7 +31,7 @@ export default function Events({ items }: { items: EventSummary[] }) {
                 </div>
 
                 <ul className="mt-10 space-y-4">
-                    {items.map((event) => {
+                    {items.map((event, index) => {
                         const { day, month } = dateParts(
                             event.starts_at,
                             locale,
@@ -40,6 +40,8 @@ export default function Events({ items }: { items: EventSummary[] }) {
                         return (
                             <li
                                 key={event.slug}
+                                data-reveal
+                                data-reveal-delay={index + 1}
                                 className="flex flex-wrap items-center gap-5 rounded-2xl border border-forest-100 bg-white p-4 shadow-sm sm:flex-nowrap"
                             >
                                 {event.image && (

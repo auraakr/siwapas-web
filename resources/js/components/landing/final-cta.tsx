@@ -7,7 +7,10 @@ export default function FinalCta({ whatsappUrl }: { whatsappUrl?: string }) {
 
     return (
         <section className="bg-forest-800 py-16 text-cream">
-            <div className="mx-auto max-w-3xl px-4 text-center">
+            <div
+                data-reveal="zoom"
+                className="mx-auto max-w-3xl px-4 text-center"
+            >
                 <h2 className="font-serif text-3xl font-semibold md:text-4xl">
                     {t('cta.title')}
                 </h2>

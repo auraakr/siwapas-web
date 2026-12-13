@@ -28,9 +28,11 @@ export default function Stories({ articles }: { articles: ArticleSummary[] }) {
                 />
 
                 <div className="mt-12 grid gap-6 md:grid-cols-3">
-                    {articles.map((article) => (
+                    {articles.map((article, index) => (
                         <article
                             key={article.id}
+                            data-reveal
+                            data-reveal-delay={index + 1}
                             className="flex flex-col overflow-hidden rounded-2xl border border-forest-100 bg-white shadow-sm"
                         >
                             <div className="aspect-[16/10]">

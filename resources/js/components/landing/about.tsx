@@ -26,13 +26,25 @@ export default function About({
                         eyebrow={t('about.eyebrow')}
                         title={t('about.title')}
                     />
-                    <p className="mt-6 leading-relaxed text-forest-800/80">
+                    <p
+                        data-reveal
+                        data-reveal-delay="1"
+                        className="mt-6 leading-relaxed text-forest-800/80"
+                    >
                         {t('about.p1')}
                     </p>
-                    <p className="mt-4 leading-relaxed text-forest-800/80">
+                    <p
+                        data-reveal
+                        data-reveal-delay="2"
+                        className="mt-4 leading-relaxed text-forest-800/80"
+                    >
                         {t('about.p2')}
                     </p>
-                    <ul className="mt-6 space-y-2 text-sm font-medium text-forest-900">
+                    <ul
+                        data-reveal
+                        data-reveal-delay="3"
+                        className="mt-6 space-y-2 text-sm font-medium text-forest-900"
+                    >
                         {highlights.map((item) => (
                             <li key={item} className="flex items-center gap-2">
                                 <span className="size-2 rounded-full bg-clay" />
@@ -49,7 +61,10 @@ export default function About({
                     </Link>
                 </div>
 
-                <div className="relative mx-auto w-full max-w-md">
+                <div
+                    data-reveal="right"
+                    className="relative mx-auto w-full max-w-md"
+                >
                     <div className="aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-3xl border-8 border-white shadow-xl">
                         <Media src={image} alt={t('about.imageAlt')} />
                     </div>
