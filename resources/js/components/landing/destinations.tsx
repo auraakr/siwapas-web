@@ -7,9 +7,9 @@ import type { Destination } from '@/types/landing';
 
 /**
  * Magazine layout: the intro stays in the left column (sticky on desktop) and the cards sit in two
- * columns of alternating height. The columns hold the same kinds of cards, and the last card of each
- * column stretches, so both end on the same line. An odd last card spans the full width instead.
- * On phones the cards are one uniform column.
+ * columns of alternating height, like a masonry wall. Both columns start on the same line, and the last
+ * card of each column stretches so both end on the same line too. An odd last card spans the full
+ * width instead. On phones the cards are one uniform column.
  */
 export default function Destinations({
     destinations,
@@ -62,10 +62,7 @@ export default function Destinations({
 
                     <div className="hidden items-stretch gap-5 sm:grid sm:grid-cols-2">
                         {columns.map((items, column) => (
-                            <div
-                                key={column}
-                                className={`flex flex-col gap-5 ${column === 1 ? 'pt-10' : ''}`}
-                            >
+                            <div key={column} className="flex flex-col gap-5">
                                 {items.map((destination, row) => (
                                     <DestinationCard
                                         key={destination.id}

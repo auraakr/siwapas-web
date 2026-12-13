@@ -47,7 +47,7 @@ export default function DestinationCard({
                 height={600}
                 className="object-[50%_25%] transition duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-forest-950/90 via-forest-950/35 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-forest-950/90 via-forest-950/50 to-forest-950/5" />
             <div className="absolute inset-x-0 bottom-0 p-5 text-cream">
                 {destination.requires_reservation && (
                     <span className="mb-2 inline-block rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-semibold text-forest-950">
