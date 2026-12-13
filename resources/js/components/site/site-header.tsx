@@ -12,7 +12,7 @@ import {
     type MessageKey,
 } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { home, login } from '@/routes';
+import { home } from '@/routes';
 import destinations from '@/routes/destinations';
 import events from '@/routes/events';
 import facilities from '@/routes/facilities';
@@ -302,16 +302,7 @@ export default function SiteHeader() {
                         <div className="hidden sm:block">
                             <LanguageSwitcher />
                         </div>
-                        {auth.user ? (
-                            <PublicUserMenu user={auth.user} />
-                        ) : (
-                            <Link
-                                href={login()}
-                                className="hidden px-2 text-sm font-medium text-forest-900 hover:text-clay 2xl:block"
-                            >
-                                {t('header.login')}
-                            </Link>
-                        )}
+                        {auth.user && <PublicUserMenu user={auth.user} />}
                         <Link
                             href={facilities.index()}
                             className="hidden rounded-md bg-clay-dark px-5 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-white uppercase transition hover:bg-clay md:block"
@@ -450,14 +441,6 @@ export default function SiteHeader() {
                                 ))}
                             </div>
 
-                            {!auth.user && (
-                                <Link
-                                    href={login()}
-                                    className="py-2 text-sm font-medium text-forest-900"
-                                >
-                                    {t('header.login')}
-                                </Link>
-                            )}
                             <Link
                                 href={facilities.index()}
                                 className="mt-2 rounded-md bg-clay-dark px-4 py-2.5 text-center text-xs font-semibold tracking-wide text-white uppercase"

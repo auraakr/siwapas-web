@@ -24,7 +24,6 @@ const id = {
     'nav.contact': 'Hubungi Kami',
 
     // Header
-    'header.login': 'Masuk',
     'header.book': 'Pesan Sekarang',
     'header.language': 'Bahasa',
     'header.menuOpen': 'Buka menu',
@@ -647,7 +646,6 @@ const en: Record<MessageKey, string> = {
     'nav.faq': 'FAQ',
     'nav.contact': 'Contact Us',
 
-    'header.login': 'Log in',
     'header.book': 'Book Now',
     'header.language': 'Language',
     'header.menuOpen': 'Open menu',
