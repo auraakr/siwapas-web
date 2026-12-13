@@ -25,9 +25,19 @@ export type DestinationDetail = {
     rules: string[];
 };
 
+export type GallerySource =
+    | 'gallery'
+    | 'destination'
+    | 'activity'
+    | 'facility'
+    | 'event'
+    | 'poster'
+    | 'product';
+
 export type GalleryEntry = {
-    id: number;
+    id: string;
     title: string | null;
+    source: GallerySource;
     category: string | null;
     image: string;
     youtube_id: string | null;

@@ -77,6 +77,7 @@ const id = {
     'activities.ask': 'Tanya pengelola',
     'activities.askMessage': 'Halo, saya ingin bertanya tentang {name}.',
     'facilities.eyebrow': 'Layanan Desa',
+    'facilities.back': 'Semua fasilitas',
     'facilities.title': 'Sewa Fasilitas Desa Wisata',
     'facilities.description':
         'Gunakan fasilitas desa untuk pertemuan, acara keluarga, atau kegiatan kelompokmu. Pilih tanggal, kirim pesanan, dan pengelola akan mengonfirmasinya setelah bukti pembayaran diverifikasi.',
@@ -124,6 +125,13 @@ const id = {
     'gallery.description':
         'Foto dan video kegiatan, alam, dan keseharian di Desa Wisata Pasirnanjung Geulis.',
     'gallery.all': 'Semua',
+    'gallery.source.gallery': 'Galeri',
+    'gallery.source.destination': 'Destinasi',
+    'gallery.source.activity': 'Aktivitas',
+    'gallery.source.facility': 'Fasilitas',
+    'gallery.source.event': 'Event',
+    'gallery.source.poster': 'Poster',
+    'gallery.source.product': 'UMKM',
     'gallery.filter': 'Saring berdasarkan kategori',
     'gallery.empty': 'Galeri akan segera diisi.',
     'gallery.open': 'Buka {title}',
@@ -685,6 +693,7 @@ const en: Record<MessageKey, string> = {
     'activities.ask': 'Ask the manager',
     'activities.askMessage': 'Hello, I would like to ask about {name}.',
     'facilities.eyebrow': 'Village Services',
+    'facilities.back': 'All facilities',
     'facilities.title': 'Rent Village Facilities',
     'facilities.description':
         'Use village facilities for meetings, family events, or group activities. Pick a date, send your order, and the managers will confirm it once the proof of payment is verified.',
@@ -730,6 +739,13 @@ const en: Record<MessageKey, string> = {
     'gallery.description':
         'Photos and videos of activities, nature, and daily life in Pasirnanjung Geulis Tourism Village.',
     'gallery.all': 'All',
+    'gallery.source.gallery': 'Gallery',
+    'gallery.source.destination': 'Destinations',
+    'gallery.source.activity': 'Activities',
+    'gallery.source.facility': 'Facilities',
+    'gallery.source.event': 'Events',
+    'gallery.source.poster': 'Posters',
+    'gallery.source.product': 'Local products',
     'gallery.filter': 'Filter by category',
     'gallery.empty': 'The gallery will be filled soon.',
     'gallery.open': 'Open {title}',

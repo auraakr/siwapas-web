@@ -2,21 +2,31 @@ import { Head } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import PageHeader from '@/components/site/page-header';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { GalleryEntry } from '@/types/site';
+import type { GalleryEntry, GallerySource } from '@/types/site';
+
+/** What a photo shows, as the tag it gets in the filter. */
+const sourceLabels: Record<GallerySource, MessageKey> = {
+    gallery: 'gallery.source.gallery',
+    destination: 'gallery.source.destination',
+    activity: 'gallery.source.activity',
+    facility: 'gallery.source.facility',
+    event: 'gallery.source.event',
+    poster: 'gallery.source.poster',
+    product: 'gallery.source.product',
+};
 
 const lightboxButton =
     'pointer-events-auto absolute rounded-full bg-cream/15 p-3 text-cream transition hover:bg-cream/30 focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:outline-none';
 
-export default function Gallery({
-    items,
-    categories,
-}: {
-    items: GalleryEntry[];
-    categories: string[];
-}) {
+export default function Gallery({ items }: { items: GalleryEntry[] }) {
     const { t } = useTranslation();
+
+    // The managers' own category wins; otherwise the photo is tagged by what it shows.
+    const tagOf = (item: GalleryEntry): string =>
+        item.category ?? t(sourceLabels[item.source]);
+    const categories = [...new Set(items.map(tagOf))];
     const [category, setCategory] = useState<string | null>(null);
     const [active, setActive] = useState<number | null>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
@@ -24,7 +34,7 @@ export default function Gallery({
     const visible =
         category === null
             ? items
-            : items.filter((item) => item.category === category);
+            : items.filter((item) => tagOf(item) === category);
     const current = active === null ? undefined : visible[active];
     const isOpen = active !== null;
 
@@ -185,13 +195,11 @@ export default function Gallery({
                                 className="pointer-events-auto max-h-[78vh] w-auto max-w-full rounded-lg object-contain"
                             />
                         )}
-                        {(current.title || current.category) && (
-                            <p className="pointer-events-auto max-w-2xl text-center text-sm text-forest-100">
-                                {current.title}
-                                {current.title && current.category && ' · '}
-                                {current.category}
-                            </p>
-                        )}
+                        <p className="pointer-events-auto max-w-2xl text-center text-sm text-forest-100">
+                            {current.title}
+                            {current.title && ' · '}
+                            {tagOf(current)}
+                        </p>
                     </div>
                 )}
 
