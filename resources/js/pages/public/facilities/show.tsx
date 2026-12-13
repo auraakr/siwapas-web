@@ -244,6 +244,10 @@ export default function FacilityShow({
     const { t } = useTranslation();
     const isBlock = facility.booking_unit === 'per_block' && block !== null;
     const isWindow = facility.booking_unit === 'fixed_window';
+    const hoursSource = block ?? window;
+    const rentalHours = hoursSource
+        ? `${pad(hoursSource.open_hour)}.00–${pad(hoursSource.close_hour)}.00 WIB`
+        : undefined;
     const usesDays =
         facility.booking_unit === 'per_person' ||
         (facility.booking_unit === 'per_day' && !facility.checks_availability);
@@ -484,6 +488,7 @@ export default function FacilityShow({
                             </Button>
                         )}
                         <ReservationTerms
+                            rentalHours={rentalHours}
                             dpPercentage={dp_percentage}
                             className="mt-5"
                         />
@@ -634,7 +639,24 @@ export default function FacilityShow({
                                                                           60,
                                                               ),
                                                           })
-                                                        : undefined
+                                                        : block &&
+                                                            options.length > 0
+                                                          ? t(
+                                                                'booking.startWindow',
+                                                                {
+                                                                    first: options[0]
+                                                                        .time,
+                                                                    last: options[
+                                                                        options.length -
+                                                                            1
+                                                                    ].time,
+                                                                    close: toTime(
+                                                                        block.close_hour *
+                                                                            60,
+                                                                    ),
+                                                                },
+                                                            )
+                                                          : undefined
                                                 }
                                             >
                                                 <select
@@ -961,6 +983,7 @@ export default function FacilityShow({
                                         {t('booking.afterSubmit')}
                                     </p>
                                     <ReservationTerms
+                                        rentalHours={rentalHours}
                                         dpPercentage={dp_percentage}
                                     />
                                 </>

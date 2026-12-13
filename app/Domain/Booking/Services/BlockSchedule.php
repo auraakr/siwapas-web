@@ -44,7 +44,7 @@ class BlockSchedule
     }
 
     /**
-     * One fixed window across the opening hours of a day (Full Day: 09.00 to 23.00).
+     * One fixed window across the facility's own booking hours (Full Day stage: 08:00 to 18:00).
      *
      * @return array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, starts_local: CarbonImmutable, ends_local: CarbonImmutable}
      */

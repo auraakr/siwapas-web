@@ -605,13 +605,16 @@ const id = {
     'booking.priceNote.person':
         'Harga per orang. Total dihitung otomatis dari jumlah orang.',
     'booking.priceNote.window':
-        'Harga per hari penuh. Seluruh area dipakai satu pemesan sepanjang jam buka.',
+        'Harga untuk satu kali Full Day. Area dipakai satu pemesan selama jam sewa Full Day.',
     'booking.days': 'Jumlah hari',
     'booking.people': 'Jumlah orang',
     'booking.activity': 'Jenis kegiatan/event',
     'booking.activityHint': 'Contoh: konser, gathering, pensi.',
     'booking.windowInfo':
-        'Full Day: pukul {open}–{close} WIB, satu pemesan untuk seluruh hari.',
+        'Full Day: pukul {open}–{close} WIB, satu pemesan selama jam tersebut.',
+    'booking.startWindow':
+        'Mulai {first}–{last} WIB, selesai paling lambat {close} WIB.',
+    'terms.rentalHours': 'Jam sewa {hours}.',
     'booking.totalForDays': 'Harga lunas ({days} hari)',
     'lightbox.open': 'Perbesar foto',
     'lightbox.label': 'Foto {name}, tampilan diperbesar',
@@ -1202,13 +1205,16 @@ const en: Record<MessageKey, string> = {
     'booking.priceNote.person':
         'Price per person. The total is calculated automatically from the number of people.',
     'booking.priceNote.window':
-        'Price per full day. The whole area is used by one booker for all opening hours.',
+        'Price per Full Day. One booker uses the area for the Full Day hours.',
     'booking.days': 'Number of days',
     'booking.people': 'Number of people',
     'booking.activity': 'Type of activity/event',
     'booking.activityHint': 'For example: concert, gathering, school show.',
     'booking.windowInfo':
-        'Full Day: {open}–{close} (WIB), one booker for the whole day.',
+        'Full Day: {open}–{close} (WIB), one booker during those hours.',
+    'booking.startWindow':
+        'Start from {first} to {last} (WIB), ending by {close}.',
+    'terms.rentalHours': 'Rental hours {hours}.',
     'booking.totalForDays': 'Full price ({days} days)',
     'lightbox.open': 'Enlarge photo',
     'lightbox.label': 'Photo of {name}, enlarged view',

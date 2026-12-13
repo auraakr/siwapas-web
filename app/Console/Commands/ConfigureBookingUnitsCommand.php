@@ -38,11 +38,13 @@ class ConfigureBookingUnitsCommand extends Command
 
         $plan['stage-area-half-day'] = [
             'booking_mode' => 'form', 'booking_unit' => 'per_block', 'checks_availability' => true, 'requires_activity' => true,
-            'block_hours' => 7, 'max_blocks' => 1, 'window_start_hour' => null, 'window_end_hour' => null,
+            // The stage opens earlier than the other facilities. The latest end (23:00) is an assumption
+            // until the client confirms it; managers can change the window in the admin panel.
+            'block_hours' => 5, 'max_blocks' => 1, 'window_start_hour' => 8, 'window_end_hour' => 23,
         ];
         $plan['stage-area-full-day'] = [
             'booking_mode' => 'form', 'booking_unit' => 'fixed_window', 'checks_availability' => true, 'requires_activity' => true,
-            'block_hours' => null, 'max_blocks' => null, 'window_start_hour' => 9, 'window_end_hour' => 23,
+            'block_hours' => null, 'max_blocks' => null, 'window_start_hour' => 8, 'window_end_hour' => 18,
         ];
 
         foreach (['paket-camping-pemula-2', 'paket-camping-pemula-4', 'paket-camping-pemula-6', 'paket-alat-bbq',

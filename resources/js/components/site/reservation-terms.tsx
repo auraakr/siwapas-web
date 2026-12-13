@@ -10,9 +10,12 @@ const FALLBACK_HOURS = '09.00–23.00 WIB';
 export default function ReservationTerms({
     dpPercentage,
     className = '',
+    rentalHours,
 }: {
     dpPercentage: number;
     className?: string;
+    /** A facility with its own booking hours shows those instead of the general opening hours. */
+    rentalHours?: string;
 }) {
     const { t } = useTranslation();
     const { site } = usePage().props;
@@ -24,9 +27,11 @@ export default function ReservationTerms({
             </h3>
             <ul className="list-disc space-y-1 pl-5 text-forest-800/90">
                 <li>
-                    {t('terms.hours', {
-                        hours: site.contact.hours ?? FALLBACK_HOURS,
-                    })}
+                    {rentalHours
+                        ? t('terms.rentalHours', { hours: rentalHours })
+                        : t('terms.hours', {
+                              hours: site.contact.hours ?? FALLBACK_HOURS,
+                          })}
                 </li>
                 <li>{t('terms.dp', { percent: dpPercentage })}</li>
                 <li>{t('terms.refund')}</li>
