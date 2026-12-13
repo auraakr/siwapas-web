@@ -29,6 +29,9 @@ export default function About({
                     <p className="mt-6 leading-relaxed text-forest-800/80">
                         {t('about.p1')}
                     </p>
+                    <p className="mt-4 leading-relaxed text-forest-800/80">
+                        {t('about.p2')}
+                    </p>
                     <ul className="mt-6 space-y-2 text-sm font-medium text-forest-900">
                         {highlights.map((item) => (
                             <li key={item} className="flex items-center gap-2">

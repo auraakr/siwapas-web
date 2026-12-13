@@ -54,9 +54,9 @@ const id = {
     'about.eyebrow': 'Tentang Desa',
     'about.title': 'Mengenal Desa Wisata Pasirnanjung Geulis',
     'about.p1':
-        'Pasirnanjung Geulis adalah desa wisata yang mengajak pengunjung menikmati alam, budaya, dan keseharian warganya. Di sini kamu bisa menjelajahi destinasi alam, mengikuti kegiatan bersama masyarakat, membawa pulang produk lokal, dan menyewa fasilitas desa untuk acara.',
+        'Desa Wisata Pasirnanjung Geulis merupakan destinasi wisata berbasis alam dan agrowisata yang terletak di Kecamatan Cimanggung, Kabupaten Sumedang, Jawa Barat. Dikelilingi suasana alam yang asri, Pasirnanjung Geulis menawarkan pengalaman berwisata yang tidak hanya menghadirkan keindahan alam, tetapi juga mengajak pengunjung mengenal kekayaan budaya dan kehidupan masyarakat pedesaan.',
     'about.p2':
-        'Lewat situs ini kamu dapat melihat destinasi dan kegiatan, memesan fasilitas, serta mendaftar acara dengan mudah.',
+        'Melalui perpaduan potensi alam, budaya tradisional, dan pemberdayaan masyarakat, Pasirnanjung Geulis terus berkembang menjadi ruang wisata yang menghadirkan pengalaman bermakna sekaligus memberikan manfaat bagi masyarakat lokal.',
     'about.point1': 'Pesan tanpa perlu membuat akun',
     'about.point2': 'Dikonfirmasi langsung oleh pengelola desa',
     'about.point3': 'Pembayaran lewat transfer atau QRIS',
@@ -673,9 +673,9 @@ const en: Record<MessageKey, string> = {
     'about.eyebrow': 'About the Village',
     'about.title': 'Get to Know Pasirnanjung Geulis Tourism Village',
     'about.p1':
-        'Pasirnanjung Geulis is a tourism village that invites visitors to enjoy its nature, culture, and the daily life of its people. Here you can explore natural destinations, join activities with the community, take home local products, and rent village facilities for events.',
+        'Pasirnanjung Geulis Tourism Village is a nature and agritourism destination in Cimanggung District, Sumedang Regency, West Java. Surrounded by lush natural scenery, Pasirnanjung Geulis offers an experience that goes beyond natural beauty, inviting visitors to discover the rich culture and everyday life of the rural community.',
     'about.p2':
-        'On this site you can browse destinations and activities, book facilities, and register for events with ease.',
+        'By combining natural potential, traditional culture, and community empowerment, Pasirnanjung Geulis keeps growing into a tourist space that offers meaningful experiences while benefiting the local community.',
     'about.point1': 'Book without creating an account',
     'about.point2': 'Confirmed directly by the village managers',
     'about.point3': 'Pay by bank transfer or QRIS',
