@@ -188,6 +188,8 @@ const id = {
     'facilities.priceFrom': 'Mulai dari',
     'facilities.perDay': '/ hari',
     'facilities.perBlock': '/ 4 jam',
+    'facilities.perHours': '/ {hours} jam',
+    'facilities.perPerson': '/ orang',
     'facilities.contactAdmin': 'Hubungi admin',
     'facilities.contactTitle': 'Pemesanan via WhatsApp',
     'facilities.contactText':
@@ -207,7 +209,7 @@ const id = {
     'booking.checkOut': 'Check-out',
     'booking.guests': 'Jumlah tamu',
     'booking.name': 'Nama',
-    'booking.phone': 'Nomor telepon',
+    'booking.phone': 'No. WhatsApp aktif',
     'booking.phoneHint': 'Format 08xxxxxxxxxx, tanpa spasi atau tanda hubung.',
     'booking.email': 'Email (opsional)',
     'booking.notes': 'Catatan (opsional)',
@@ -587,11 +589,20 @@ const id = {
     'booking.priceNote.day':
         'Harga per hari/malam. Total akhir dihitung otomatis dari tanggal yang kamu pilih, termasuk tarif akhir pekan atau musim bila ada.',
     'booking.priceNote.block':
-        'Harga per 4 jam. Total dihitung otomatis dari jumlah blok yang kamu pilih (1 blok = 4 jam).',
+        'Harga per {hours} jam. Total dihitung otomatis dari jumlah blok yang kamu pilih (1 blok = {hours} jam).',
     'booking.priceNote.package':
         'Harga per paket. Total akhir dihitung otomatis saat kamu memesan.',
     'booking.priceNote.person':
         'Harga per orang. Total dihitung otomatis dari jumlah orang.',
+    'booking.priceNote.window':
+        'Harga per hari penuh. Seluruh area dipakai satu pemesan sepanjang jam buka.',
+    'booking.days': 'Jumlah hari',
+    'booking.people': 'Jumlah orang',
+    'booking.activity': 'Jenis kegiatan/event',
+    'booking.activityHint': 'Contoh: konser, gathering, pensi.',
+    'booking.windowInfo':
+        'Full Day: pukul {open}–{close} WIB, satu pemesan untuk seluruh hari.',
+    'booking.totalForDays': 'Harga lunas ({days} hari)',
 } as const;
 
 export type MessageKey = keyof typeof id;
@@ -771,6 +782,8 @@ const en: Record<MessageKey, string> = {
     'facilities.priceFrom': 'From',
     'facilities.perDay': '/ day',
     'facilities.perBlock': '/ 4 hours',
+    'facilities.perHours': '/ {hours} hours',
+    'facilities.perPerson': '/ person',
     'facilities.contactAdmin': 'Contact the admin',
     'facilities.contactTitle': 'Booking via WhatsApp',
     'facilities.contactText':
@@ -790,7 +803,7 @@ const en: Record<MessageKey, string> = {
     'booking.checkOut': 'Check-out',
     'booking.guests': 'Number of guests',
     'booking.name': 'Name',
-    'booking.phone': 'Phone number',
+    'booking.phone': 'Active WhatsApp number',
     'booking.phoneHint': 'Format 08xxxxxxxxxx, without spaces or dashes.',
     'booking.email': 'Email (optional)',
     'booking.notes': 'Notes (optional)',
@@ -1154,11 +1167,20 @@ const en: Record<MessageKey, string> = {
     'booking.priceNote.day':
         'Price per day/night. The final total is calculated automatically from the dates you choose, including weekend or seasonal rates where they apply.',
     'booking.priceNote.block':
-        'Price per 4 hours. The total is calculated automatically from the number of blocks you choose (1 block = 4 hours).',
+        'Price per {hours} hours. The total is calculated automatically from the number of blocks you choose (1 block = {hours} hours).',
     'booking.priceNote.package':
         'Price per package. The final total is calculated automatically when you book.',
     'booking.priceNote.person':
         'Price per person. The total is calculated automatically from the number of people.',
+    'booking.priceNote.window':
+        'Price per full day. The whole area is used by one booker for all opening hours.',
+    'booking.days': 'Number of days',
+    'booking.people': 'Number of people',
+    'booking.activity': 'Type of activity/event',
+    'booking.activityHint': 'For example: concert, gathering, school show.',
+    'booking.windowInfo':
+        'Full Day: {open}–{close} (WIB), one booker for the whole day.',
+    'booking.totalForDays': 'Full price ({days} days)',
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { id, en };

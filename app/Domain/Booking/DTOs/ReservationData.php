@@ -13,5 +13,6 @@ final readonly class ReservationData
         public CarbonInterface $checkOut,
         public int $guests,
         public CustomerData $customer,
+        public ?string $activity = null,
     ) {}
 }

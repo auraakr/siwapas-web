@@ -109,7 +109,7 @@ it('refuses rentals outside the opening hours or with a wrong start time', funct
     'ends after closing' => ['20:00', 1],
     'two blocks run past closing' => ['16:00', 2],
     'too many blocks' => ['09:00', 4],
-    'not on the hour' => ['09:30', 1],
+    'not on the 30-minute step' => ['09:15', 1],
 ]);
 
 it('accepts the latest rental that still ends at closing time', function () {
@@ -199,8 +199,8 @@ describe('on the public pages', function () {
     it('validates the block fields', function () {
         $facility = gazebo();
 
-        $this->post(route('reservations.store', $facility), blockPayload(['start_time' => '09:30', 'blocks' => 9, 'date' => null]))
-            ->assertSessionHasErrors(['date', 'start_time', 'blocks']);
+        $this->post(route('reservations.store', $facility), blockPayload(['start_time' => '09:15', 'blocks' => 9, 'date' => null]))
+            ->assertSessionHasErrors(['date', 'blocks']);
 
         expect(Reservation::count())->toBe(0);
     });

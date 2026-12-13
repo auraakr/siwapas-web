@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Catalog\Models\BookableResource;
 use App\Domain\Payment\Actions\CancelOrder;
 use App\Domain\Payment\Actions\MarkOrderPaidInFull;
 use App\Domain\Payment\Enums\CancellationParty;
@@ -80,7 +81,9 @@ class ReservationResource extends Resource
                 Infolists\Components\TextEntry::make('check_in')->label('Check-in')->date('d M Y')->visible(fn (Reservation $record): bool => ! $record->isBlock()),
                 Infolists\Components\TextEntry::make('check_out')->label('Check-out')->date('d M Y')->visible(fn (Reservation $record): bool => ! $record->isBlock()),
                 Infolists\Components\TextEntry::make('schedule')->label('Jadwal sewa')->state(fn (Reservation $record): string => $record->scheduleLabel())->visible(fn (Reservation $record): bool => $record->isBlock()),
-                Infolists\Components\TextEntry::make('guests')->label('Jumlah tamu'),
+                Infolists\Components\TextEntry::make('resource.name')->label('Tempat (resource)')->placeholder('-'),
+                Infolists\Components\TextEntry::make('activity')->label('Jenis kegiatan/event')->placeholder('-'),
+                Infolists\Components\TextEntry::make('guests')->label('Jumlah tamu/orang'),
                 Infolists\Components\TextEntry::make('order.confirmed_at')->label('Dikonfirmasi')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->placeholder('-'),
                 Infolists\Components\TextEntry::make('order.expires_at')->label('Batas bayar DP')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->placeholder('-'),
             ]),
@@ -110,7 +113,7 @@ class ReservationResource extends Resource
                 ]),
             Infolists\Components\Section::make('Pemesan')->columns(3)->schema([
                 Infolists\Components\TextEntry::make('order.customer_name')->label('Nama'),
-                Infolists\Components\TextEntry::make('order.customer_phone')->label('Telepon'),
+                Infolists\Components\TextEntry::make('order.customer_phone')->label('No. WhatsApp'),
                 Infolists\Components\TextEntry::make('order.customer_email')->label('Email')->placeholder('-'),
                 Infolists\Components\TextEntry::make('order.notes')->label('Catatan')->placeholder('-')->columnSpanFull(),
             ]),
@@ -156,11 +159,12 @@ class ReservationResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['order', 'facility']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['order', 'facility', 'resource']))
             ->columns([
                 Tables\Columns\TextColumn::make('order.code')->label('Kode')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('order.customer_name')->label('Pemesan')->searchable(),
                 Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas'),
+                Tables\Columns\TextColumn::make('activity')->label('Kegiatan')->placeholder('-')->toggleable(),
                 Tables\Columns\TextColumn::make('check_in')->label('Jadwal')->state(fn (Reservation $record): string => $record->scheduleLabel())->sortable(),
                 Tables\Columns\TextColumn::make('order.subtotal')->label('Harga lunas')->money('IDR', locale: 'id'),
                 Tables\Columns\TextColumn::make('order.dp_amount')->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh'),
@@ -177,6 +181,11 @@ class ReservationResource extends Resource
             ])
             ->defaultSort('id', 'desc')
             ->filters([
+                Tables\Filters\SelectFilter::make('resource_id')
+                    ->label('Tempat')
+                    ->options(fn (): array => BookableResource::query()->orderBy('slug')->get()
+                        ->mapWithKeys(fn (BookableResource $resource): array => [$resource->id => $resource->getTranslation('name', 'id', false) ?: $resource->slug])
+                        ->all()),
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Status')
                     ->options(OrderStatusPresenter::options())

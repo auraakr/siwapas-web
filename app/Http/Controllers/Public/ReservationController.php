@@ -8,7 +8,6 @@ use App\Domain\Booking\DTOs\BlockReservationData;
 use App\Domain\Booking\DTOs\ReservationData;
 use App\Domain\Booking\Exceptions\BookingTooSoon;
 use App\Domain\Booking\Exceptions\FacilityUnavailable;
-use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Content\Services\SiteSettings;
@@ -27,8 +26,9 @@ class ReservationController extends Controller
 
         $english = app()->getLocale() === 'en';
 
-        $block = $facility->unit === RentalUnit::Block;
-        $field = $block ? 'date' : 'check_in';
+        $timed = $facility->booking_unit->isTimed();
+        $field = ($timed || $request->usesDays($facility)) ? 'date' : 'check_in';
+        $activity = $request->filled('activity') ? $request->string('activity')->toString() : null;
 
         $customer = new CustomerData(
             name: $request->string('customer_name')->toString(),
@@ -38,22 +38,34 @@ class ReservationController extends Controller
         );
 
         try {
-            $order = $block
-                ? $createBlockReservation->handle(new BlockReservationData(
+            if ($timed) {
+                $order = $createBlockReservation->handle(new BlockReservationData(
                     facilityId: $facility->id,
                     date: $request->string('date')->toString(),
                     startTime: $request->string('start_time')->toString(),
-                    blocks: $request->integer('blocks'),
+                    blocks: max(1, $request->integer('blocks', 1)),
                     guests: $request->integer('guests'),
                     customer: $customer,
-                ))
-                : $createReservation->handle(new ReservationData(
-                    facilityId: $facility->id,
-                    checkIn: Date::parse($request->string('check_in')->toString()),
-                    checkOut: Date::parse($request->string('check_out')->toString()),
-                    guests: $request->integer('guests'),
-                    customer: $customer,
+                    activity: $activity,
                 ));
+            } else {
+                if ($request->usesDays($facility)) {
+                    $checkIn = Date::parse($request->string('date')->toString());
+                    $checkOut = $checkIn->copy()->addDays(max(1, $request->integer('days', 1)));
+                } else {
+                    $checkIn = Date::parse($request->string('check_in')->toString());
+                    $checkOut = Date::parse($request->string('check_out')->toString());
+                }
+
+                $order = $createReservation->handle(new ReservationData(
+                    facilityId: $facility->id,
+                    checkIn: $checkIn,
+                    checkOut: $checkOut,
+                    guests: $request->integer('guests'),
+                    customer: $customer,
+                    activity: $activity,
+                ));
+            }
         } catch (BookingTooSoon) {
             // Same-day and very short-notice rentals are arranged with the managers directly.
             $whatsapp = app(SiteSettings::class)->contact()['whatsapp'];
@@ -61,7 +73,7 @@ class ReservationController extends Controller
 
             if ($english) {
                 $message = "This start is too close: there is not enough time left to pay the down payment online. Please choose a later date or time, or contact the managers via WhatsApp{$contact} for a short-notice rental.";
-            } elseif ($block) {
+            } elseif ($timed) {
                 $message = "Waktu mulai terlalu dekat sehingga waktu untuk membayar DP secara online tidak cukup. Silakan pilih jam lain, atau hubungi pengelola via WhatsApp{$contact} untuk sewa mendadak.";
             } else {
                 $message = "Tanggal check-in terlalu dekat sehingga waktu untuk membayar DP secara online tidak cukup. Silakan pilih tanggal lain, atau hubungi pengelola via WhatsApp{$contact} untuk sewa mendadak.";

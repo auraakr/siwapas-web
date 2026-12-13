@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Domain\Catalog\Enums\BookingMode;
+use App\Domain\Catalog\Enums\BookingUnit;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -29,6 +30,32 @@ class FacilityFactory extends Factory
             'sort_order' => 0,
             'booking_mode' => BookingMode::Form,
         ];
+    }
+
+    /**
+     * Rented by the block (gazebos, Half Day): hours and blocks per rental.
+     */
+    public function perBlock(int $blockHours = 4, int $maxBlocks = 2): static
+    {
+        return $this->state(['booking_unit' => BookingUnit::PerBlock, 'block_hours' => $blockHours, 'max_blocks' => $maxBlocks]);
+    }
+
+    public function fixedWindow(): static
+    {
+        return $this->state(['booking_unit' => BookingUnit::FixedWindow]);
+    }
+
+    public function perPerson(): static
+    {
+        return $this->state(['booking_unit' => BookingUnit::PerPerson, 'checks_availability' => false]);
+    }
+
+    /**
+     * Packages that never refuse a date for overlapping (camping, BBQ, hiking).
+     */
+    public function withoutAvailabilityCheck(): static
+    {
+        return $this->state(['checks_availability' => false]);
     }
 
     public function viaWhatsApp(): static

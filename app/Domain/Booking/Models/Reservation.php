@@ -2,12 +2,16 @@
 
 namespace App\Domain\Booking\Models;
 
+use App\Domain\Catalog\Models\BookableResource;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Payment\Enums\OrderStatus;
 use App\Domain\Payment\Models\Order;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,10 +27,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $guests
  * @property array<int, array<string, mixed>>|null $price_breakdown
  * @property bool $is_active
+ * @property int|null $resource_id
+ * @property bool $holds_slot
+ * @property bool $is_all_day
+ * @property string|null $activity
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['order_id', 'facility_id', 'check_in', 'check_out', 'starts_at', 'ends_at', 'guests', 'price_breakdown', 'is_active'])]
+#[Fillable(['order_id', 'facility_id', 'check_in', 'check_out', 'starts_at', 'ends_at', 'guests', 'price_breakdown', 'is_active', 'resource_id', 'holds_slot', 'is_all_day', 'activity'])]
 #[UseFactory(ReservationFactory::class)]
 
 class Reservation extends Model
@@ -46,7 +54,83 @@ class Reservation extends Model
             'ends_at' => 'datetime',
             'price_breakdown' => 'array',
             'is_active' => 'boolean',
+            'holds_slot' => 'boolean',
+            'is_all_day' => 'boolean',
         ];
+    }
+
+    /**
+     * Reservations written with only check_in and check_out (the whole-day way) get the same range as
+     * a start and an end, and the resource of their facility, so every reservation is comparable by time.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Reservation $reservation): void {
+            if ($reservation->starts_at === null) {
+                $timezone = (string) config('siwapas.display_timezone');
+
+                $reservation->starts_at = CarbonImmutable::parse($reservation->check_in->toDateString(), $timezone)->startOfDay()->utc();
+                $reservation->ends_at = CarbonImmutable::parse($reservation->check_out->toDateString(), $timezone)->startOfDay()->utc();
+                $reservation->is_all_day = true;
+            }
+
+            if ($reservation->resource_id === null) {
+                $reservation->resource_id = Facility::query()->whereKey($reservation->facility_id)->value('resource_id');
+            }
+        });
+    }
+
+    /**
+     * Active reservations that keep their time taken. A booking that still waits for its first payment
+     * after the payment deadline no longer holds the slot, even before the expiry job has run.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeHoldingSlot(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->where('holds_slot', true)
+            ->whereHas('order', fn (Builder $order) => $order->where(
+                fn (Builder $open) => $open
+                    ->where('status', '!=', OrderStatus::PendingPayment->value)
+                    ->orWhereNull('expires_at')
+                    ->orWhere('expires_at', '>', now()),
+            ));
+    }
+
+    /**
+     * Reservations of the same bookable place as the facility: its resource, or the facility alone
+     * while it has no resource.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeOfPlaceOf(Builder $query, Facility $facility): void
+    {
+        if ($facility->resource_id !== null) {
+            $query->where('resource_id', $facility->resource_id);
+
+            return;
+        }
+
+        $query->where('facility_id', $facility->id)->whereNull('resource_id');
+    }
+
+    /**
+     * Reservations whose time runs into the given range (a booking may start when another ends).
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeOverlapping(Builder $query, CarbonInterface $startsAt, CarbonInterface $endsAt): void
+    {
+        $query->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt);
+    }
+
+    /**
+     * @return BelongsTo<BookableResource, $this>
+     */
+    public function resource(): BelongsTo
+    {
+        return $this->belongsTo(BookableResource::class, 'resource_id');
     }
 
     /**
@@ -54,7 +138,7 @@ class Reservation extends Model
      */
     public function isBlock(): bool
     {
-        return $this->starts_at !== null;
+        return ! $this->is_all_day && $this->starts_at !== null;
     }
 
     /**
