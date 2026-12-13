@@ -7,10 +7,11 @@ import {
     MessageCircle,
     Play,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Media from '@/components/landing/media';
 import SectionHeading from '@/components/landing/section-heading';
 import DestinationCard from '@/components/site/destination-card';
+import PhotoLightbox from '@/components/site/photo-lightbox';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { withWhatsappText } from '@/lib/whatsapp';
@@ -33,6 +34,8 @@ export default function DestinationShow({
     const { site } = usePage().props;
     const { t, locale } = useTranslation();
     const [selected, setSelected] = useState(0);
+    const [lightbox, setLightbox] = useState(false);
+    const photoButton = useRef<HTMLButtonElement>(null);
     const hero = destination.images[selected] ?? null;
     const whatsappUrl = site.contact.whatsapp_url;
     const description =
@@ -93,17 +96,26 @@ export default function DestinationShow({
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
                     <div>
                         <figure className="mb-8">
-                            <div className="relative flex aspect-[4/3] max-h-[70vh] w-full items-center justify-center overflow-hidden rounded-2xl bg-forest-900/90">
+                            <div className="relative aspect-[4/3] max-h-[70vh] w-full overflow-hidden rounded-2xl bg-forest-900/90">
                                 {hero ? (
-                                    <img
-                                        key={hero}
-                                        src={hero}
-                                        alt={destination.name}
-                                        width={1200}
-                                        height={900}
-                                        loading="eager"
-                                        className="size-full object-contain"
-                                    />
+                                    <button
+                                        ref={photoButton}
+                                        type="button"
+                                        aria-haspopup="dialog"
+                                        aria-label={t('lightbox.open')}
+                                        onClick={() => setLightbox(true)}
+                                        className="flex size-full cursor-zoom-in items-center justify-center focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:outline-none focus-visible:ring-inset"
+                                    >
+                                        <img
+                                            key={hero}
+                                            src={hero}
+                                            alt={destination.name}
+                                            width={1200}
+                                            height={900}
+                                            loading="eager"
+                                            className="size-full object-contain"
+                                        />
+                                    </button>
                                 ) : (
                                     <Media src={null} alt={destination.name} />
                                 )}
@@ -306,6 +318,17 @@ export default function DestinationShow({
                     </aside>
                 </div>
             </section>
+
+            {lightbox && (
+                <PhotoLightbox
+                    images={destination.images}
+                    index={selected}
+                    name={destination.name}
+                    onIndexChange={setSelected}
+                    onClose={() => setLightbox(false)}
+                    returnFocus={photoButton}
+                />
+            )}
 
             {related.length > 0 && (
                 <section className="bg-cream-dark py-16">
