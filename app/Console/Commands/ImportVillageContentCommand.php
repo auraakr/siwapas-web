@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-#[Signature('siwapas:import-village-content {photos : Folder with the DESTINASI, FASILITAS, EVENT and UMKM photo folders} {--force : Actually write the records and upload the photos}')]
+#[Signature('siwapas:import-village-content {photos : Folder with the DESTINASI, FASILITAS, EVENT and UMKM photo folders} {--force : Actually write the records and upload the photos} {--only=* : Only these kinds (destination, facility, poster, product, page, event); the site settings are then left alone}')]
 #[Description('List (dry run) or import the managers\' village content and photos into the database')]
 class ImportVillageContentCommand extends Command
 {
@@ -34,6 +34,12 @@ class ImportVillageContentCommand extends Command
         $this->line('Disk media: '.config('media-library.disk_name'));
 
         $plan = $import->plan($directory);
+        $only = array_values(array_filter((array) $this->option('only')));
+
+        if ($only !== []) {
+            $plan['entries'] = array_values(array_filter($plan['entries'], fn (array $entry): bool => in_array($entry['kind'], $only, true)));
+            $plan['unused'] = [];
+        }
 
         $this->table(['Jenis', 'Kunci', 'Judul', 'Foto'], array_map(fn (array $entry): array => [
             $entry['kind'],
@@ -56,7 +62,7 @@ class ImportVillageContentCommand extends Command
             return self::SUCCESS;
         }
 
-        $import->apply($plan);
+        $import->apply($plan, $only);
         $this->info(count($plan['entries']).' data diimpor.');
 
         return self::SUCCESS;

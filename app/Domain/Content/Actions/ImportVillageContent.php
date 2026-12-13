@@ -12,6 +12,9 @@ use App\Domain\Content\Models\LocalProduct;
 use App\Domain\Content\Models\Page;
 use App\Domain\Content\Models\Poster;
 use App\Domain\Content\Services\SiteSettings;
+use App\Domain\Event\Enums\EventStatus;
+use App\Domain\Event\Models\Event;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -40,16 +43,16 @@ class ImportVillageContent
         $used = [];
         $entries = [];
 
-        $add = function (string $kind, string $key, string $label, array $attributes, string $folder = '', array $prefixes = []) use (&$entries, &$used, $files): void {
+        $add = function (string $kind, string $key, string $label, array $attributes, string $folder = '', array $prefixes = [], bool $shared = false) use (&$entries, &$used, $files): void {
             $photos = [];
 
             foreach ($prefixes as $prefix) {
                 foreach ($files[$folder] ?? [] as $normalized => $paths) {
                     if (str_starts_with($normalized, $prefix)) {
                         foreach ($paths as $path) {
-                            if (! in_array($path, $used, true)) {
+                            if ($shared || ! in_array($path, $used, true)) {
                                 $photos[] = $path;
-                                $used[] = $path;
+                                $shared || $used[] = $path;
                             }
                         }
                     }
@@ -98,6 +101,21 @@ class ImportVillageContent
             ], 'UMKM', [$prefix]);
         }
 
+        foreach ($this->events() as $position => [$slug, $title, $description, $startsAt, $prefixes]) {
+            // The flyers are also the posters, so the photos are shared instead of claimed.
+            $add('event', $slug, $title['id'], [
+                'title' => $title,
+                'description' => $description,
+                'organizer' => 'Desa Wisata Pasirnanjung Geulis',
+                'location_name' => 'Desa Wisata Pasirnanjung Geulis',
+                'address' => '3R2V+H2H, Pasirnanjung, Kec. Cimanggung, Kabupaten Sumedang, Jawa Barat 45364',
+                'starts_at' => $startsAt,
+                'fee' => 0,
+                'status' => EventStatus::Draft,
+                'booking_mode' => BookingMode::WhatsApp,
+            ], 'EVENT', $prefixes, true);
+        }
+
         foreach ($this->pages() as $key => [$slug, $title, $body]) {
             $add('page', $key, $title['id'], [
                 'slug' => $slug,
@@ -127,23 +145,36 @@ class ImportVillageContent
     /**
      * Write the planned records and attach their photos (to the disk MEDIA_DISK points to).
      *
+     * With $only (kinds such as "event") just those records are written and the site settings are left
+     * alone, so a later addition does not overwrite what the managers have edited since.
+     *
      * @param  array{entries: list<array{kind: string, key: string, label: string, photos: list<string>, attributes: array<string, mixed>}>, unused: list<string>}  $plan
+     * @param  list<string>  $only
      */
-    public function apply(array $plan): void
+    public function apply(array $plan, array $only = []): void
     {
         foreach ($plan['entries'] as $entry) {
+            if ($only !== [] && ! in_array($entry['kind'], $only, true)) {
+                continue;
+            }
+
             $model = match ($entry['kind']) {
                 'destination' => Destination::query()->updateOrCreate(['slug' => $entry['key']], $entry['attributes']),
                 'facility' => Facility::query()->updateOrCreate(['slug' => $entry['key']], $entry['attributes']),
                 'poster' => $this->poster($entry),
                 'product' => $this->product($entry),
                 'page' => Page::query()->updateOrCreate(['key' => $entry['key']], $entry['attributes']),
+                'event' => $this->event($entry),
                 default => throw new InvalidArgumentException("Unknown import kind \"{$entry['kind']}\"."),
             };
 
             if ($model instanceof HasMedia) {
                 $this->attachPhotos($model, $entry['photos']);
             }
+        }
+
+        if ($only !== []) {
+            return;
         }
 
         $this->siteSettings->save([
@@ -160,6 +191,17 @@ class ImportVillageContent
                 'en' => 'Free for regular visits. Special events may use their own tickets.',
             ],
         ]);
+    }
+
+    /**
+     * An event that exists already is left as it is (its dates and status belong to the managers).
+     *
+     * @param  array{key: string, attributes: array<string, mixed>}  $entry
+     */
+    private function event(array $entry): Model
+    {
+        return Event::query()->where('slug', $entry['key'])->first()
+            ?? Event::query()->create(['slug' => $entry['key'], ...$entry['attributes']]);
     }
 
     /**
@@ -425,6 +467,40 @@ class ImportVillageContent
         ];
 
         return array_values(array_map(fn (array $facility): array => [...$facility, 'unit' => $facility['unit'] ?? RentalUnit::Day], $facilities));
+    }
+
+    /**
+     * The managers' event list. The document gives no dates (Live Music is every Saturday night, the sheep
+     * contest monthly), so every event starts as a draft with a tentative date to be set in the admin.
+     *
+     * @return list<array{0: string, 1: array{id: string, en: string}, 2: array{id: string, en: string}, 3: CarbonImmutable, 4: list<string>}>
+     */
+    private function events(): array
+    {
+        $saturday = fn (int $minimumDays, int $hour): CarbonImmutable => CarbonImmutable::now('Asia/Jakarta')
+            ->addDays($minimumDays)
+            ->next(CarbonImmutable::SATURDAY)
+            ->setTime($hour, 0)
+            ->utc();
+
+        return [
+            ['family-gathering', ['id' => 'Family Gathering', 'en' => 'Family Gathering'], [
+                'id' => "Buat acara bersama keluarga, saudara, teman baik di sekolah, atau di organisasi dan komunitas kalian.\nKegiatan yang bisa dipilih: fun game, LDK, live music, karaoke, camping, botram, BBQ time, photoshoot, videoshoot, dan lainnya.\nPemesanan melalui WhatsApp admin 082117319996.",
+                'en' => "Hold a gathering with your family, relatives, close friends from school, or your organisation and community.\nActivities to choose from: fun games, leadership training, live music, karaoke, camping, picnic meals, BBQ time, photoshoots, videoshoots, and more.\nBook through the admin on WhatsApp 082117319996.",
+            ], $saturday(14, 9), ['family gathering']],
+            ['karaoke-ceria', ['id' => 'Karaoke Ceria', 'en' => 'Karaoke Fun'], [
+                'id' => "Setiap hari tersedia fasilitas karaoke untuk seluruh pengunjung: Rp5.000 per lagu atau Rp100.000 per jam. Area dan perlengkapan karaoke juga bisa disewa untuk acara Anda.\nFasilitas: memakai aplikasi YouTube, internet stabil, sound mantap, suasana enak, bisa request rekaman.\nPemesanan melalui WhatsApp admin 082117319996.",
+                'en' => "Karaoke is available to every visitor every day: Rp5,000 per song or Rp100,000 per hour. The karaoke area and equipment can also be rented for your event.\nFacilities: YouTube app, stable internet, great sound, a pleasant atmosphere, and recordings on request.\nBook through the admin on WhatsApp 082117319996.",
+            ], $saturday(14, 9), ['karaoke']],
+            ['live-music', ['id' => 'Live Music & Open Stage', 'en' => 'Live Music & Open Stage'], [
+                'id' => "Setiap malam Minggu (Sabtu malam) ditemani live music dengan berbagai genre dan grup, menambah keakraban dan keharmonisan bermalam Minggu di Pasirnanjung Geulis.\nPunya grup band, akustik, atau solo yang mau mengasah skill sekaligus dapat saweran? Ngamen di sini aja! Pendaftaran melalui WhatsApp admin 082117319996.",
+                'en' => "Every Saturday night the stage is lively with live music across many genres and groups, adding to the warmth of a weekend evening at Pasirnanjung Geulis.\nGot a band, an acoustic act, or a solo set to hone, and want tips from the crowd? Play here! Sign up through the admin on WhatsApp 082117319996.",
+            ], $saturday(7, 19), ['live music']],
+            ['pamidangan-domba-garut', ['id' => 'Pamidangan Seni Ketangkasan Domba Garut', 'en' => 'Garut Sheep Agility Contest'], [
+                'id' => "Salah satu media penyaluran hobi dalam Seni Ketangkasan Domba Garut (domba adu) yang digelar setiap bulan.\nInformasi dan pendaftaran melalui WhatsApp admin 082117319996.",
+                'en' => "An outlet for the hobby of Garut sheep agility contests (ram fighting), held every month.\nInformation and registration through the admin on WhatsApp 082117319996.",
+            ], $saturday(21, 9), ['pamidangan domba garut']],
+        ];
     }
 
     /**
