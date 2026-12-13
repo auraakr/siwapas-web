@@ -11,9 +11,12 @@ import { cn } from '@/lib/utils';
 export default function FacilityGallery({
     images,
     name,
+    fit = 'cover',
 }: {
     images: string[];
     name: string;
+    /** `contain` shows a whole flyer or poster without cropping it. */
+    fit?: 'cover' | 'contain';
 }) {
     const { t } = useTranslation();
     const [current, setCurrent] = useState(0);
@@ -39,6 +42,9 @@ export default function FacilityGallery({
                             alt={name}
                             width={1200}
                             height={900}
+                            className={
+                                fit === 'contain' ? 'object-contain' : undefined
+                            }
                             eager
                         />
                     </button>

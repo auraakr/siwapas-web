@@ -6,6 +6,7 @@ use App\Domain\Event\Models\EventRegistration;
 use App\Domain\Payment\Enums\OrderKind;
 use App\Domain\Payment\Models\BankAccount;
 use App\Domain\Payment\Models\Order;
+use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
@@ -31,6 +32,21 @@ it('lists only published upcoming events', function () {
             ->component('public/events/index')
             ->has('events', 1)
             ->where('events.0.slug', 'festival'));
+});
+
+it('shows the event photos on the list and the detail page', function () {
+    $event = Event::factory()->create(['slug' => 'festival', 'status' => EventStatus::Published, 'description' => ['id' => "Deskripsi\n  singkat."]]);
+    $event->addMedia(UploadedFile::fake()->image('flyer.jpg'))->toMediaCollection('default');
+    Event::factory()->create(['slug' => 'tanpa-foto', 'status' => EventStatus::Published, 'starts_at' => now()->addDays(40)]);
+
+    $this->get(route('events.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('events.0.summary', 'Deskripsi singkat.')
+            ->where('events.0.image', fn (string $url) => str_contains($url, 'flyer'))
+            ->where('events.1.image', null));
+
+    $this->get(route('events.show', $event))
+        ->assertInertia(fn (Assert $page) => $page->has('event.images', 1));
 });
 
 it('returns 404 for an unpublished event', function () {

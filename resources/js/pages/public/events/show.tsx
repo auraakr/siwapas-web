@@ -1,7 +1,8 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { CalendarDays, MapPin, Ticket, Users } from 'lucide-react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { ArrowLeft, CalendarDays, MapPin, Ticket, Users } from 'lucide-react';
 import { useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Public/EventRegistrationController';
+import FacilityGallery from '@/components/site/facility-gallery';
 import FormField from '@/components/site/form-field';
 import PageTitle from '@/components/site/page-title';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
 import { bookingMessage, withWhatsappText } from '@/lib/whatsapp';
+import { index } from '@/routes/events';
 
 type Props = {
     event: {
@@ -22,6 +24,7 @@ type Props = {
         starts_at: string;
         ends_at: string | null;
         fee: number;
+        images: string[];
         booking_mode: string;
         requirements: string | null;
         remaining_quota: number | null;
@@ -66,12 +69,30 @@ export default function EventShow({ event, registration_code }: Props) {
         <>
             <Head title={event.title}>
                 <meta name="description" content={description} />
+                {event.images[0] && (
+                    <meta property="og:image" content={event.images[0]} />
+                )}
             </Head>
+
+            <Link
+                href={index()}
+                className="mb-6 inline-flex w-fit items-center gap-2 text-sm font-medium text-forest-800 transition hover:text-forest-900 focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                {t('events.back')}
+            </Link>
 
             <PageTitle eyebrow={t('events.eyebrow')} title={event.title} />
 
             <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
                 <div className="space-y-6">
+                    {event.images.length > 0 && (
+                        <FacilityGallery
+                            images={event.images}
+                            name={event.title}
+                            fit="contain"
+                        />
+                    )}
                     <ul className="space-y-3 rounded-2xl border bg-white p-5 text-sm shadow-sm">
                         <li className="flex gap-3">
                             <CalendarDays

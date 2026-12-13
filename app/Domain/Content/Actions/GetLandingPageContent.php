@@ -169,6 +169,7 @@ class GetLandingPageContent
     private function events(): array
     {
         return Event::query()
+            ->with('media')
             ->where('status', EventStatus::Published)
             ->where('starts_at', '>=', now())
             ->orderBy('starts_at')
@@ -180,6 +181,7 @@ class GetLandingPageContent
                 'starts_at' => $event->starts_at->toIso8601String(),
                 'location_name' => $event->location_name,
                 'fee' => $event->fee,
+                'image' => $event->getFirstMediaUrl('default') ?: null,
             ])
             ->values()
             ->all();

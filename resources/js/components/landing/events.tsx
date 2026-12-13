@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Clock, MapPin } from 'lucide-react';
+import Media from '@/components/landing/media';
 import SectionHeading from '@/components/landing/section-heading';
 import { dateParts, formatRupiah, formatTime } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
@@ -41,6 +42,15 @@ export default function Events({ items }: { items: EventSummary[] }) {
                                 key={event.slug}
                                 className="flex flex-wrap items-center gap-5 rounded-2xl border border-forest-100 bg-white p-4 shadow-sm sm:flex-nowrap"
                             >
+                                {event.image && (
+                                    <Media
+                                        src={event.image}
+                                        alt={event.title}
+                                        width={160}
+                                        height={160}
+                                        className="size-16 shrink-0 rounded-xl"
+                                    />
+                                )}
                                 <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-xl bg-forest-800 text-cream">
                                     <span className="font-serif text-2xl leading-none font-semibold">
                                         {day}

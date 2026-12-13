@@ -55,6 +55,7 @@ export type EventSummary = {
     starts_at: string;
     location_name: string | null;
     fee: number;
+    image: string | null;
 };
 
 export type ArticleSummary = {
