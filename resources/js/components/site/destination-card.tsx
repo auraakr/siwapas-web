@@ -2,21 +2,44 @@ import { Link } from '@inertiajs/react';
 import { MapPin } from 'lucide-react';
 import Media from '@/components/landing/media';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import destinationRoutes from '@/routes/destinations';
 import type { DestinationCard as DestinationCardData } from '@/types/site';
 
 /**
  * One tappable card: the title link stretches over the whole card, so there is a single focus stop.
  */
+const ratios = {
+    wide: 'aspect-[4/3]',
+    tall: 'aspect-[4/5]',
+    banner: 'aspect-[4/3] md:aspect-[21/9]',
+} as const;
+
+export type DestinationCardRatio = keyof typeof ratios;
+
+/**
+ * `ratio` sets the height (wide 4:3, tall 4:5, banner for a full-width last card). With `grow`, the
+ * card also stretches to fill the rest of its column so two columns end at the same line.
+ */
 export default function DestinationCard({
     destination,
+    ratio = 'wide',
+    grow = false,
 }: {
     destination: DestinationCardData;
+    ratio?: DestinationCardRatio;
+    grow?: boolean;
 }) {
     const { t } = useTranslation();
 
     return (
-        <article className="group relative isolate aspect-[4/3] w-full overflow-hidden rounded-2xl bg-forest-900 focus-within:ring-2 focus-within:ring-brand-yellow focus-within:ring-offset-2">
+        <article
+            className={cn(
+                'group relative isolate w-full overflow-hidden rounded-2xl bg-forest-900 focus-within:ring-2 focus-within:ring-brand-yellow focus-within:ring-offset-2',
+                ratios[ratio],
+                grow && 'flex-1',
+            )}
+        >
             <Media
                 src={destination.image}
                 alt={destination.name}
