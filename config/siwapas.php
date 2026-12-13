@@ -100,6 +100,8 @@ return [
         'max_blocks' => 3,
         'open_hour' => 9,
         'close_hour' => 23,
+        // Start times are offered in steps of this many minutes (a start must fall on a multiple of it).
+        'start_step_minutes' => 30,
     ],
 
     'payment' => [

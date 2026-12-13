@@ -77,7 +77,7 @@ it('validates the reservation form', function () {
         ->assertSessionHasErrors(['check_out' => 'Tanggal check-out harus setelah tanggal check-in.']);
 
     $this->post(route('reservations.store', $facility), reservationPayload(['customer_phone' => '12345']))
-        ->assertSessionHasErrors(['customer_phone' => 'Nomor telepon tidak valid. Gunakan format 08xxxxxxxxxx.']);
+        ->assertSessionHasErrors(['customer_phone' => 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx.']);
 
     expect(Order::count())->toBe(0);
 });

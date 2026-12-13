@@ -51,7 +51,7 @@ class PriceCalculator
     {
         /** @var Collection<int, PricingRule> $rules */
         $rules = $facility->pricingRules()->orderByDesc('priority')->orderBy('id')->get();
-        $hours = (int) config('siwapas.block_rental.block_hours');
+        $hours = $facility->blockHours();
 
         $breakdown = [];
         $total = 0;
@@ -72,6 +72,35 @@ class PriceCalculator
         }
 
         return ['total' => $total, 'breakdown' => $breakdown];
+    }
+
+    /**
+     * The price of a fixed window (one package for the whole day, such as Full Day). The matching pricing
+     * rule of that day applies; otherwise the facility base price.
+     *
+     * @return array{total: int, breakdown: list<array{date: string, price: int, rule: string|null}>}
+     */
+    public function calculateFixedWindow(Facility $facility, CarbonInterface $date): array
+    {
+        return $this->calculate($facility, $date, $date->toImmutable()->addDay());
+    }
+
+    /**
+     * The price per person: the price of every night is multiplied by the number of people.
+     *
+     * @return array{total: int, breakdown: list<array{date: string, price: int, rule: string|null, people: int}>}
+     */
+    public function calculatePerPerson(Facility $facility, CarbonInterface $checkIn, CarbonInterface $checkOut, int $people): array
+    {
+        $nights = $this->calculate($facility, $checkIn, $checkOut);
+
+        $breakdown = array_map(fn (array $night): array => [
+            ...$night,
+            'price' => $night['price'] * $people,
+            'people' => $people,
+        ], $nights['breakdown']);
+
+        return ['total' => $nights['total'] * $people, 'breakdown' => $breakdown];
     }
 
     private function matches(PricingRule $rule, CarbonInterface $night): bool
