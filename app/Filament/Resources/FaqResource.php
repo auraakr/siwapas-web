@@ -19,7 +19,7 @@ class FaqResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-question-mark-circle';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Profil Desa';
 
     protected static ?string $navigationLabel = 'Tanya Jawab (FAQ)';
 
@@ -27,7 +27,7 @@ class FaqResource extends Resource
 
     protected static ?string $pluralModelLabel = 'tanya jawab';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {

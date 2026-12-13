@@ -22,7 +22,7 @@ class FacilityResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
 
-    protected static ?string $navigationGroup = 'Layanan';
+    protected static ?string $navigationGroup = 'Penyewaan';
 
     protected static ?string $navigationLabel = 'Fasilitas Sewa';
 

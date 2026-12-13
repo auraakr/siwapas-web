@@ -16,15 +16,15 @@ class ContactMessageResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-envelope';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Pesanan & Pembayaran';
 
-    protected static ?string $navigationLabel = 'Pesan Masuk';
+    protected static ?string $navigationLabel = 'Pesan dari Pengunjung';
 
     protected static ?string $modelLabel = 'pesan';
 
     protected static ?string $pluralModelLabel = 'pesan masuk';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 3;
 
     public static function canCreate(): bool
     {

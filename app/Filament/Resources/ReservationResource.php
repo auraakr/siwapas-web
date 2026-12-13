@@ -33,9 +33,9 @@ class ReservationResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar';
 
-    protected static ?string $navigationGroup = 'Transaksi';
+    protected static ?string $navigationGroup = 'Pesanan & Pembayaran';
 
-    protected static ?string $navigationLabel = 'Reservasi';
+    protected static ?string $navigationLabel = 'Reservasi Fasilitas';
 
     protected static ?string $modelLabel = 'reservasi';
 

@@ -18,15 +18,15 @@ class BankAccountResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-qr-code';
 
-    protected static ?string $navigationGroup = 'Transaksi';
+    protected static ?string $navigationGroup = 'Pengaturan';
 
-    protected static ?string $navigationLabel = 'Metode Pembayaran';
+    protected static ?string $navigationLabel = 'Rekening & QRIS';
 
     protected static ?string $modelLabel = 'metode pembayaran';
 
     protected static ?string $pluralModelLabel = 'metode pembayaran';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {

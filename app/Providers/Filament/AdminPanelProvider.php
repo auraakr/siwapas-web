@@ -55,20 +55,20 @@ class AdminPanelProvider extends PanelProvider
             ->collapsedSidebarWidth('3.5rem')
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->themeStyles())
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-user'))
-            ->navigationGroups(['Konten', 'Layanan', 'Acara', 'Transaksi', 'Pengaturan', 'Situs Publik'])
+            ->navigationGroups(['Pesanan & Pembayaran', 'Penyewaan', 'Konten Wisata', 'Profil Desa', 'Pengaturan', 'Lihat Situs'])
             ->navigationItems([
-                NavigationItem::make('Beranda')
-                    ->group('Situs Publik')
+                NavigationItem::make('Buka Beranda')
+                    ->group('Lihat Situs')
                     ->icon('heroicon-o-home')
                     ->url(fn (): string => route('home'), shouldOpenInNewTab: true)
                     ->sort(1),
-                NavigationItem::make('Halaman Fasilitas')
-                    ->group('Situs Publik')
+                NavigationItem::make('Buka Halaman Fasilitas')
+                    ->group('Lihat Situs')
                     ->icon('heroicon-o-building-office')
                     ->url(fn (): string => route('facilities.index'), shouldOpenInNewTab: true)
                     ->sort(2),
-                NavigationItem::make('Halaman Acara')
-                    ->group('Situs Publik')
+                NavigationItem::make('Buka Halaman Acara')
+                    ->group('Lihat Situs')
                     ->icon('heroicon-o-calendar-days')
                     ->url(fn (): string => route('events.index'), shouldOpenInNewTab: true)
                     ->sort(3),

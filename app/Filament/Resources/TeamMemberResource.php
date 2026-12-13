@@ -19,15 +19,15 @@ class TeamMemberResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Profil Desa';
 
-    protected static ?string $navigationLabel = 'Pengelola & Tim';
+    protected static ?string $navigationLabel = 'Tim Pengelola Desa';
 
     protected static ?string $modelLabel = 'anggota tim';
 
     protected static ?string $pluralModelLabel = 'pengelola & tim';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {

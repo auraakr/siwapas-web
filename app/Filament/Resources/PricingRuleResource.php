@@ -19,7 +19,7 @@ class PricingRuleResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-banknotes';
 
-    protected static ?string $navigationGroup = 'Layanan';
+    protected static ?string $navigationGroup = 'Penyewaan';
 
     protected static ?string $navigationLabel = 'Aturan Harga';
 
@@ -27,7 +27,7 @@ class PricingRuleResource extends Resource
 
     protected static ?string $pluralModelLabel = 'aturan harga';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {

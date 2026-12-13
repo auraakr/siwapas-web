@@ -21,7 +21,7 @@ class EventResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $navigationGroup = 'Acara';
+    protected static ?string $navigationGroup = 'Konten Wisata';
 
     protected static ?string $navigationLabel = 'Event & Kegiatan';
 
@@ -29,7 +29,7 @@ class EventResource extends Resource
 
     protected static ?string $pluralModelLabel = 'event & kegiatan';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {

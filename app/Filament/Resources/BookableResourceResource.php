@@ -17,9 +17,9 @@ class BookableResourceResource extends Resource
 
     protected static ?string $model = BookableResource::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-map-pin';
+    protected static ?string $navigationIcon = 'heroicon-o-key';
 
-    protected static ?string $navigationGroup = 'Layanan';
+    protected static ?string $navigationGroup = 'Penyewaan';
 
     protected static ?string $navigationLabel = 'Tempat Sewa';
 

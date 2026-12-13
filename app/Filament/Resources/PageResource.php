@@ -19,9 +19,9 @@ class PageResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Profil Desa';
 
-    protected static ?string $navigationLabel = 'Halaman Profil';
+    protected static ?string $navigationLabel = 'Teks Profil & Kunjungan';
 
     protected static ?string $modelLabel = 'halaman';
 

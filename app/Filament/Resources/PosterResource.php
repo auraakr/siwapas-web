@@ -20,9 +20,9 @@ class PosterResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Konten Wisata';
 
-    protected static ?string $navigationLabel = 'Poster';
+    protected static ?string $navigationLabel = 'Poster Promosi';
 
     protected static ?string $modelLabel = 'poster';
 

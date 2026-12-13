@@ -19,7 +19,7 @@ class ArticleResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-newspaper';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Konten Wisata';
 
     protected static ?string $navigationLabel = 'Cerita Desa';
 

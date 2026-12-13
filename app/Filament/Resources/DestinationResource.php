@@ -19,7 +19,7 @@ class DestinationResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-map-pin';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Konten Wisata';
 
     protected static ?string $navigationLabel = 'Destinasi & Aktivitas';
 
@@ -27,7 +27,7 @@ class DestinationResource extends Resource
 
     protected static ?string $pluralModelLabel = 'destinasi & aktivitas';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {

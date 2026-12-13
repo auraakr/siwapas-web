@@ -19,9 +19,9 @@ class LocalProductResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Konten Wisata';
 
-    protected static ?string $navigationLabel = 'Produk Lokal';
+    protected static ?string $navigationLabel = 'Produk UMKM';
 
     protected static ?string $modelLabel = 'produk lokal';
 

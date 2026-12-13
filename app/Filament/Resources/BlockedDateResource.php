@@ -16,7 +16,7 @@ class BlockedDateResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-no-symbol';
 
-    protected static ?string $navigationGroup = 'Layanan';
+    protected static ?string $navigationGroup = 'Penyewaan';
 
     protected static ?string $navigationLabel = 'Tanggal Diblokir';
 
@@ -24,7 +24,7 @@ class BlockedDateResource extends Resource
 
     protected static ?string $pluralModelLabel = 'tanggal diblokir';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function form(Form $form): Form
     {

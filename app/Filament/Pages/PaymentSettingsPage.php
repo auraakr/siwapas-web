@@ -24,13 +24,13 @@ class PaymentSettingsPage extends Page implements HasForms
 
     protected static ?string $navigationGroup = 'Pengaturan';
 
-    protected static ?string $navigationLabel = 'Pengaturan Pembayaran';
+    protected static ?string $navigationLabel = 'Pengaturan DP';
 
     protected static ?string $title = 'Pengaturan Pembayaran';
 
     protected static ?string $slug = 'pengaturan-pembayaran';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static string $view = 'filament.pages.payment-settings';
 

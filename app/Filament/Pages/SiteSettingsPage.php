@@ -26,7 +26,7 @@ class SiteSettingsPage extends Page implements HasForms
 
     protected static ?string $navigationGroup = 'Pengaturan';
 
-    protected static ?string $navigationLabel = 'Pengaturan Situs';
+    protected static ?string $navigationLabel = 'Kontak & Info Situs';
 
     protected static ?string $title = 'Pengaturan Situs';
 

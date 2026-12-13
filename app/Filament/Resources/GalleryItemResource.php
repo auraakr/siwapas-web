@@ -22,9 +22,9 @@ class GalleryItemResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-photo';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static ?string $navigationGroup = 'Konten Wisata';
 
-    protected static ?string $navigationLabel = 'Galeri';
+    protected static ?string $navigationLabel = 'Galeri Foto';
 
     protected static ?string $modelLabel = 'item galeri';
 

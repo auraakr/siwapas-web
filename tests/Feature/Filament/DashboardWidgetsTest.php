@@ -56,7 +56,7 @@ it('shows the widgets on the admin dashboard', function () {
 it('links to the public pages from the admin navigation', function () {
     $this->get('/admin')
         ->assertOk()
-        ->assertSee('Situs Publik')
+        ->assertSee('Lihat Situs')
         ->assertSee('href="'.route('home').'"', false)
         ->assertSee('href="'.route('facilities.index').'"', false)
         ->assertSee('href="'.route('events.index').'"', false);
@@ -96,7 +96,7 @@ it('lists the navigation groups in their order, in Indonesian even after the vis
     $this->withSession(['locale' => 'en'])
         ->get('/admin')
         ->assertOk()
-        ->assertSeeInOrder(['Konten', 'Layanan', 'Acara', 'Transaksi', 'Pengaturan', 'Situs Publik'])
+        ->assertSeeInOrder(['Pesanan & Pembayaran', 'Penyewaan', 'Konten Wisata', 'Profil Desa', 'Pengaturan', 'Lihat Situs'])
         ->assertSee('Dasbor');
 
     expect(app()->getLocale())->toBe('id');
