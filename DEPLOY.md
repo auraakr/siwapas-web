@@ -241,6 +241,37 @@ jalan); setelah kode baru terpasang dan stabil, tahap _contract_ di rilis terpis
 lama. Rollback tidak dijalankan ke Supabase tanpa persetujuan: `down()` hanya mengembalikan struktur,
 bukan data yang sudah berubah setelahnya.
 
+### 7.2 Urutan rilis Tahap B (sewa per jam)
+
+Empat migrasi Tahap B (`2026_12_14_0900xx`) sudah dijalankan ke Supabase dengan pola _expand_: hanya
+menambah tabel/kolom dan constraint baru, tidak ada kolom yang dihapus, sehingga kode lama di Railway
+tetap jalan. Yang tersisa adalah mengatur data fasilitas dan men-deploy kodenya. Urutannya:
+
+1. **Push, buka PR, tunggu CI hijau**, termasuk job `postgres` (tes constraint dan tes pemesanan
+   paralel yang hanya jalan di PostgreSQL). Jangan lanjut kalau job itu merah.
+2. **`php artisan siwapas:configure-booking-units`** (dry-run, default) dan periksa tabel
+   sebelum -> sesudah. Kalau sudah sesuai, jalankan lagi dengan `--force`. Command ini satu transaksi,
+   idempotent, hanya mengubah kolom pemesanan fasilitas (`booking_mode`, `booking_unit`,
+   `checks_availability`, `requires_activity`, `block_hours`, `max_blocks`, `window_start_hour`,
+   `window_end_hour`), dan tidak menyentuh kolom `unit` lama maupun reservasi. Berhenti dengan pesan jelas
+   kalau ada slug yang tidak ditemukan.
+3. **`php artisan siwapas:merge-resources stage-area-full-day stage-area-half-day`** (dry-run, default),
+   lalu `--force`. Arahnya: fasilitas Full Day dipindah ke resource Half Day, sehingga keduanya berbagi
+   satu panggung. Command memindahkan `resource_id` fasilitas dan reservasinya dalam satu transaksi, dan
+   batal bila ada reservasi aktif yang bentrok. Resource Full Day yang kosong dinonaktifkan.
+4. **Merge PR** supaya Railway men-deploy kode baru.
+5. **Cek Railway**: halaman fasilitas (saung, Stage Area, paket camping, camping mandiri), kirim satu
+   pemesanan uji untuk tiap jenis lalu batalkan dari Filament, dan pastikan tidak ada error di log.
+6. **Ganti nama resource gabungan menjadi "Stage Area"** di Filament (Layanan > Tempat Sewa), isi
+   nama Indonesia dan Inggris.
+
+**Waktu menjalankan langkah 2 dan 3.** Database dipakai bersama oleh kode lama (Railway, laptop tim)
+dan kode baru. Kode lama masih membaca kolom `unit` dan tidak mengenal `booking_unit`, jadi begitu
+langkah 2 dijalankan, Half Day, Full Day, dan Camping Mandiri di kode lama tampil dengan aturan yang
+belum cocok (misalnya Half Day berstatus form tapi masih dihitung per hari). Jalankan langkah 2 dan 3
+**tepat sebelum langkah 4**, di jam sepi, dan jangan biarkan jeda lama di antaranya. Tahap
+_contract_ (menghapus kolom `unit`) bukan bagian dari rilis ini.
+
 ---
 
 ## 8. Keamanan production (checklist)
