@@ -232,7 +232,7 @@ function SectionNav({ parts }: { parts: Part[] }) {
             aria-label={t('village.sections')}
             className="sticky top-[var(--site-header-height,0px)] z-30 border-b border-forest-100 bg-cream/95 backdrop-blur"
         >
-            <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
+            <ul className="mx-auto -mb-px flex max-w-6xl [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-px sm:px-6 [&::-webkit-scrollbar]:hidden">
                 {parts.map((part) => (
                     <li key={part.anchor} className="shrink-0">
                         <a
@@ -242,7 +242,7 @@ function SectionNav({ parts }: { parts: Part[] }) {
                                 active === part.anchor ? 'location' : undefined
                             }
                             className={cn(
-                                '-mb-px block border-b-2 px-3 py-3.5 text-sm font-semibold whitespace-nowrap transition',
+                                'block border-b-2 px-3 py-3.5 text-sm font-semibold whitespace-nowrap transition',
                                 active === part.anchor
                                     ? 'border-clay text-forest-900'
                                     : 'border-transparent text-forest-700/80 hover:text-forest-900',
