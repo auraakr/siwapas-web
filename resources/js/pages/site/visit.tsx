@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import Media from '@/components/landing/media';
 import PageHeader from '@/components/site/page-header';
+import ReservationTerms from '@/components/site/reservation-terms';
 import { facilityPrice } from '@/lib/facility-price';
 import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { withWhatsappText } from '@/lib/whatsapp';
@@ -22,7 +23,7 @@ type VisitFacility = {
     image: string | null;
     base_price: number;
     price_label: string | null;
-    contact_only: boolean;
+    booking_mode: string;
     unit: string;
     capacity: number | null;
 };
@@ -77,12 +78,14 @@ function FacilityCard({ facility }: { facility: VisitFacility }) {
                             </span>
                         )}
                     </p>
-                    <Link
-                        href={facilitiesRoutes.show(facility.slug)}
-                        className="rounded-md bg-clay-dark px-4 py-2 text-sm font-semibold text-white transition hover:bg-clay focus-visible:ring-2 focus-visible:ring-clay focus-visible:ring-offset-2 focus-visible:outline-none"
-                    >
-                        {t('visit.reserve')}
-                    </Link>
+                    {facility.booking_mode !== 'info_only' && (
+                        <Link
+                            href={facilitiesRoutes.show(facility.slug)}
+                            className="rounded-md bg-clay-dark px-4 py-2 text-sm font-semibold text-white transition hover:bg-clay focus-visible:ring-2 focus-visible:ring-clay focus-visible:ring-offset-2 focus-visible:outline-none"
+                        >
+                            {t('visit.reserve')}
+                        </Link>
+                    )}
                 </div>
             </div>
         </li>
@@ -272,6 +275,12 @@ export default function Visit({
                             )}
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <section className="bg-cream-dark pt-14 md:pt-20">
+                <div className="mx-auto max-w-3xl px-4 sm:px-6">
+                    <ReservationTerms dpPercentage={dp_percentage} />
                 </div>
             </section>
 

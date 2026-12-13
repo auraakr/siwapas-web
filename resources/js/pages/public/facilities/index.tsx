@@ -12,7 +12,7 @@ type Facility = {
     capacity: number | null;
     base_price: number;
     price_label: string | null;
-    contact_only: boolean;
+    booking_mode: string;
 };
 
 export default function FacilitiesIndex({

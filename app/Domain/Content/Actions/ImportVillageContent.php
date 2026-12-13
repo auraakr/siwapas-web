@@ -2,6 +2,7 @@
 
 namespace App\Domain\Content\Actions;
 
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Content\Enums\DestinationType;
@@ -77,7 +78,7 @@ class ImportVillageContent
                 'unit' => $facility['unit'],
                 'base_price' => $facility['price'],
                 'price_label' => $facility['label'],
-                'contact_only' => $facility['contact_only'],
+                'booking_mode' => $facility['contact_only'] ? BookingMode::WhatsApp : BookingMode::Form,
                 'rules' => $this->bookingRules(),
                 'is_active' => true,
                 'sort_order' => $position + 1,

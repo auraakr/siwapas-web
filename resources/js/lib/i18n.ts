@@ -192,8 +192,7 @@ const id = {
     'facilities.contactTitle': 'Pemesanan via WhatsApp',
     'facilities.contactText':
         'Fasilitas ini dipesan langsung melalui admin. Hubungi kami untuk menanyakan ketersediaan dan harga.',
-    'facilities.contactCta': 'Hubungi Admin via WhatsApp',
-    'facilities.contactMessage': 'Halo, saya ingin memesan {name}.',
+    'facilities.contactCta': 'Pesan via WhatsApp',
     'facilities.step1': 'Pilih fasilitas & tanggal',
     'facilities.step2': 'Transfer atau bayar via QRIS',
     'facilities.step3': 'Dikonfirmasi pengelola',
@@ -557,6 +556,27 @@ const id = {
         'Masukkan salah satu kode pemulihan darurat milikmu.',
     'auth.recovery.label': 'Kode pemulihan',
     'auth.recovery.useCode': 'Pakai kode autentikator',
+
+    // Booking mode, terms and partners
+    'booking.waMessage': 'Halo, saya ingin memesan {name} ({price}).',
+    'booking.waMessageDate':
+        'Halo, saya ingin memesan {name} ({price}) untuk tanggal {date}.',
+    'booking.waDate': 'Rencana tanggal (opsional)',
+    'events.contactTitle': 'Pendaftaran via WhatsApp',
+    'events.contactText':
+        'Pendaftaran acara ini dilayani langsung oleh pengelola lewat WhatsApp.',
+    'events.contactCta': 'Daftar via WhatsApp',
+    'events.waMessage': 'Halo, saya ingin mendaftar acara {name} ({price}).',
+    'events.waMessageDate':
+        'Halo, saya ingin mendaftar acara {name} ({price}) pada {date}.',
+    'terms.title': 'Ketentuan reservasi',
+    'terms.hours': 'Jam operasional {hours}.',
+    'terms.dp': 'Wajib DP {percent}% untuk mengunci jadwal.',
+    'terms.refund':
+        'Refund hanya berlaku jika pembatalan dilakukan oleh pihak pengelola.',
+    'terms.forfeit':
+        'Pembatalan oleh penyewa menyebabkan pembayaran dianggap hangus.',
+    'partners.title': 'Dikelola oleh',
 } as const;
 
 export type MessageKey = keyof typeof id;
@@ -740,8 +760,7 @@ const en: Record<MessageKey, string> = {
     'facilities.contactTitle': 'Booking via WhatsApp',
     'facilities.contactText':
         'This facility is booked directly through the admin. Contact us to ask about availability and prices.',
-    'facilities.contactCta': 'Contact Admin on WhatsApp',
-    'facilities.contactMessage': 'Hello, I would like to book {name}.',
+    'facilities.contactCta': 'Book via WhatsApp',
     'facilities.step1': 'Choose a facility & dates',
     'facilities.step2': 'Pay by transfer or QRIS',
     'facilities.step3': 'Confirmed by the managers',
@@ -1095,6 +1114,23 @@ const en: Record<MessageKey, string> = {
     'auth.recovery.description': 'Enter one of your emergency recovery codes.',
     'auth.recovery.label': 'Recovery code',
     'auth.recovery.useCode': 'Use an authenticator code',
+    'booking.waMessage': 'Hello, I would like to book {name} ({price}).',
+    'booking.waMessageDate':
+        'Hello, I would like to book {name} ({price}) for {date}.',
+    'booking.waDate': 'Planned date (optional)',
+    'events.contactTitle': 'Register via WhatsApp',
+    'events.contactText':
+        'Registration for this event is handled by the managers on WhatsApp.',
+    'events.contactCta': 'Register via WhatsApp',
+    'events.waMessage': 'Hello, I would like to register for {name} ({price}).',
+    'events.waMessageDate':
+        'Hello, I would like to register for {name} ({price}) on {date}.',
+    'terms.title': 'Booking terms',
+    'terms.hours': 'Opening hours {hours}.',
+    'terms.dp': 'A {percent}% down payment is required to secure the schedule.',
+    'terms.refund': 'Refunds apply only if the management cancels.',
+    'terms.forfeit': 'If the renter cancels, the payment is forfeited.',
+    'partners.title': 'Managed by',
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { id, en };

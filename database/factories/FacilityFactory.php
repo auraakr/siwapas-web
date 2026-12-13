@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -26,6 +27,12 @@ class FacilityFactory extends Factory
             'rules' => ['id' => ['Dilarang merokok'], 'en' => ['No smoking']],
             'is_active' => true,
             'sort_order' => 0,
+            'booking_mode' => BookingMode::Form,
         ];
+    }
+
+    public function viaWhatsApp(): static
+    {
+        return $this->state(['booking_mode' => BookingMode::WhatsApp]);
     }
 }

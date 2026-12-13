@@ -32,7 +32,6 @@ function gazebo(array $overrides = []): Facility
         'unit' => RentalUnit::Block,
         'base_price' => 100000,
         'capacity' => 20,
-        'contact_only' => false,
         ...$overrides,
     ]);
 }
@@ -154,7 +153,7 @@ it('closes the blocks that touch a blocked date', function () {
 });
 
 it('keeps whole-day and block facilities apart', function () {
-    $day = Facility::factory()->create(['unit' => RentalUnit::Day, 'contact_only' => false]);
+    $day = Facility::factory()->create(['unit' => RentalUnit::Day]);
     $block = gazebo();
     $checker = app(AvailabilityChecker::class);
 

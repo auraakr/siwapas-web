@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Event\Actions\RegisterForEvent;
 use App\Domain\Event\DTOs\EventRegistrationData;
 use App\Domain\Event\Exceptions\EventRegistrationClosed;
@@ -16,6 +17,8 @@ class EventRegistrationController extends Controller
 {
     public function store(StoreEventRegistrationRequest $request, Event $event, RegisterForEvent $registerForEvent): RedirectResponse
     {
+        abort_unless(app(BookingChannel::class)->acceptsForm($event), 404);
+
         try {
             $registration = $registerForEvent->handle(new EventRegistrationData(
                 eventId: $event->id,

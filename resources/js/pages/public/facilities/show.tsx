@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Public/ReservationController';
 import FormField from '@/components/site/form-field';
 import PageTitle from '@/components/site/page-title';
+import ReservationTerms from '@/components/site/reservation-terms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { facilityPrice } from '@/lib/facility-price';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
-import { withWhatsappText } from '@/lib/whatsapp';
+import { bookingMessage, withWhatsappText } from '@/lib/whatsapp';
 
 type Props = {
     facility: {
@@ -20,7 +21,7 @@ type Props = {
         capacity: number | null;
         base_price: number;
         price_label: string | null;
-        contact_only: boolean;
+        booking_mode: string;
         unit: string;
         rules: string[] | null;
     };
@@ -211,10 +212,18 @@ export default function FacilityShow({
     const [quoting, setQuoting] = useState(false);
     const { site } = usePage().props;
     const price = facilityPrice(facility, t);
+    const [waDate, setWaDate] = useState('');
+    const priceText = [price.text, price.showUnit ? price.unitLabel : '']
+        .filter(Boolean)
+        .join(' ');
     const whatsapp = site.contact.whatsapp_url
         ? withWhatsappText(
               site.contact.whatsapp_url,
-              t('facilities.contactMessage', { name: facility.name }),
+              bookingMessage(t, {
+                  name: facility.name,
+                  price: priceText,
+                  date: waDate ? formatDate(waDate) : undefined,
+              }),
           )
         : null;
 
@@ -303,7 +312,7 @@ export default function FacilityShow({
                             </div>
                         )}
                     </div>
-                    {!facility.contact_only && (
+                    {facility.booking_mode === 'form' && (
                         <p className="text-xs text-muted-foreground">
                             {t('booking.priceNote')}
                         </p>
@@ -315,7 +324,8 @@ export default function FacilityShow({
                     )}
                 </div>
 
-                {facility.contact_only ? (
+                {facility.booking_mode ===
+                'info_only' ? null : facility.booking_mode === 'whatsapp' ? (
                     <div
                         id="reservasi"
                         className="scroll-mt-28 rounded-2xl border bg-white p-6 shadow-sm lg:sticky lg:top-32 lg:col-start-2 lg:row-span-2 lg:row-start-1"
@@ -326,6 +336,23 @@ export default function FacilityShow({
                         <p className="mb-5 text-sm leading-relaxed text-forest-800/90">
                             {t('facilities.contactText')}
                         </p>
+                        <div className="mb-4">
+                            <label
+                                htmlFor="wa-date"
+                                className="mb-1.5 block text-sm font-medium"
+                            >
+                                {t('booking.waDate')}
+                            </label>
+                            <Input
+                                id="wa-date"
+                                type="date"
+                                value={waDate}
+                                onChange={(event) =>
+                                    setWaDate(event.target.value)
+                                }
+                                className="h-11"
+                            />
+                        </div>
                         {whatsapp && (
                             <Button asChild className="h-11 w-full">
                                 <a
@@ -337,6 +364,10 @@ export default function FacilityShow({
                                 </a>
                             </Button>
                         )}
+                        <ReservationTerms
+                            dpPercentage={dp_percentage}
+                            className="mt-5"
+                        />
                     </div>
                 ) : (
                     <div
@@ -680,6 +711,9 @@ export default function FacilityShow({
                                     <p className="text-center text-xs text-muted-foreground">
                                         {t('booking.afterSubmit')}
                                     </p>
+                                    <ReservationTerms
+                                        dpPercentage={dp_percentage}
+                                    />
                                 </>
                             )}
                         </Form>

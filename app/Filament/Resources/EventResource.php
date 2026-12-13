@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Event\Models\Event;
 use App\Filament\Resources\EventResource\Pages;
 use App\Filament\Resources\EventResource\RelationManagers\RegistrationsRelationManager;
@@ -63,6 +64,13 @@ class EventResource extends Resource
                 Forms\Components\TextInput::make('longitude')->label('Longitude')->numeric()->minValue(-180)->maxValue(180),
             ]),
             Forms\Components\Section::make('Pendaftaran')->columns(3)->schema([
+                Forms\Components\Select::make('booking_mode')
+                    ->label('Cara pemesanan')
+                    ->options(BookingMode::options())
+                    ->default(BookingMode::WhatsApp->value)
+                    ->required()
+                    ->helperText('Form = pemesan mengisi formulir dan membayar DP di website. WhatsApp = tombol "Pesan via WhatsApp". Hanya informasi = tanpa tombol pesan. Jika saklar pemesanan website di Pengaturan Situs dimatikan, mode Formulir diperlakukan sebagai WhatsApp.')
+                    ->columnSpanFull(),
                 Forms\Components\TextInput::make('fee')->label('Biaya per peserta (0 = gratis)')->numeric()->prefix('Rp')->minValue(0)->default(0)->required(),
                 Forms\Components\TextInput::make('quota')->label('Kuota (kosong = tanpa batas)')->numeric()->minValue(1),
                 Forms\Components\Select::make('status')
@@ -83,6 +91,7 @@ class EventResource extends Resource
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('images')->label('Foto')->collection('default')->limit(1)->circular(),
                 Tables\Columns\TextColumn::make('title')->label('Judul')->searchable(),
                 Tables\Columns\TextColumn::make('starts_at')->label('Mulai')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->sortable(),
+                Tables\Columns\TextColumn::make('booking_mode')->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
                 Tables\Columns\TextColumn::make('fee')->label('Biaya')->formatStateUsing(fn (int $state): string => $state > 0 ? 'Rp '.number_format($state, 0, ',', '.') : 'Gratis'),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')

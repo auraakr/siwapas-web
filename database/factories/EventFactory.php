@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Event\Enums\EventStatus;
 use App\Domain\Event\Models\Event;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -28,6 +29,12 @@ class EventFactory extends Factory
             'fee' => 0,
             'quota' => 100,
             'status' => EventStatus::Published,
+            'booking_mode' => BookingMode::Form,
         ];
+    }
+
+    public function viaWhatsApp(): static
+    {
+        return $this->state(['booking_mode' => BookingMode::WhatsApp]);
     }
 }

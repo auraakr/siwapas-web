@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Catalog\Models\Facility;
 use App\Filament\Resources\FacilityResource\Pages;
 use Filament\Forms;
@@ -46,15 +47,18 @@ class FacilityResource extends Resource
                     ->columnSpanFull(),
             ]),
             Forms\Components\Section::make('Harga & kapasitas')->columns(4)->schema([
-                Forms\Components\Toggle::make('contact_only')
-                    ->label('Hubungi admin untuk booking')
-                    ->helperText('Tanpa formulir booking online: pengunjung diarahkan ke WhatsApp admin. Dipakai untuk fasilitas dengan harga per jam, per orang, atau paket.')
+                Forms\Components\Select::make('booking_mode')
+                    ->label('Cara pemesanan')
+                    ->options(BookingMode::options())
+                    ->default(BookingMode::Form->value)
+                    ->required()
                     ->live()
+                    ->helperText('Form = pemesan mengisi formulir dan membayar DP di website. WhatsApp = tombol "Pesan via WhatsApp". Hanya informasi = tanpa tombol pesan. Jika saklar pemesanan website di Pengaturan Situs dimatikan, mode Formulir diperlakukan sebagai WhatsApp.')
                     ->columnSpanFull(),
                 Forms\Components\TextInput::make('price_label')
                     ->label('Teks harga')
                     ->helperText('Tampil di kartu fasilitas, contoh: "Rp100.000 / 4 jam". Kosongkan untuk menampilkan "Hubungi admin".')
-                    ->visible(fn (Forms\Get $get): bool => (bool) $get('contact_only'))
+                    ->visible(fn (Forms\Get $get): bool => $get('booking_mode') !== BookingMode::Form->value)
                     ->maxLength(120)
                     ->columnSpan(2),
                 Forms\Components\TextInput::make('base_price')
@@ -63,7 +67,7 @@ class FacilityResource extends Resource
                     ->prefix('Rp')
                     ->minValue(0)
                     ->default(0)
-                    ->required(fn (Forms\Get $get): bool => ! $get('contact_only'))
+                    ->required(fn (Forms\Get $get): bool => $get('booking_mode') === BookingMode::Form->value)
                     ->dehydrateStateUsing(fn (mixed $state): int => (int) $state),
                 Forms\Components\TextInput::make('capacity')->label('Kapasitas (orang)')->numeric()->minValue(1),
                 Forms\Components\Select::make('unit')->label('Satuan')->options(['day' => 'Hari', 'block' => 'Per 4 jam'])->default('day')->required(),
@@ -81,7 +85,7 @@ class FacilityResource extends Resource
                 Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
                 Tables\Columns\TextColumn::make('capacity')->label('Kapasitas'),
                 Tables\Columns\TextColumn::make('base_price')->label('Harga dasar')->money('IDR', locale: 'id'),
-                Tables\Columns\IconColumn::make('contact_only')->label('Via WhatsApp')->boolean(),
+                Tables\Columns\TextColumn::make('booking_mode')->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
                 Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
             ])
             ->defaultSort('sort_order')

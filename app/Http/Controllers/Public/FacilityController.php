@@ -11,6 +11,7 @@ use App\Domain\Booking\Services\PaymentDeadline;
 use App\Domain\Booking\Services\PriceCalculator;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Payment\Services\DownPaymentCalculator;
 use App\Domain\Payment\Services\PaymentSettings;
 use App\Http\Controllers\Controller;
@@ -35,7 +36,7 @@ class FacilityController extends Controller
                     'capacity' => $facility->capacity,
                     'base_price' => $facility->base_price,
                     'price_label' => $facility->price_label ?: null,
-                    'contact_only' => $facility->contact_only,
+                    'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
                     'unit' => $facility->unit->value,
                 ]),
         ]);
@@ -57,7 +58,7 @@ class FacilityController extends Controller
                 'capacity' => $facility->capacity,
                 'base_price' => $facility->base_price,
                 'price_label' => $facility->price_label ?: null,
-                'contact_only' => $facility->contact_only,
+                'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
                 'unit' => $facility->unit->value,
                 'rules' => $facility->rules,
             ],

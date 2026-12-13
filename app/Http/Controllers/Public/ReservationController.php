@@ -10,6 +10,7 @@ use App\Domain\Booking\Exceptions\BookingTooSoon;
 use App\Domain\Booking\Exceptions\FacilityUnavailable;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Content\Services\SiteSettings;
 use App\Domain\Payment\DTOs\CustomerData;
 use App\Domain\Payment\Exceptions\PaymentNotPossible;
@@ -22,7 +23,7 @@ class ReservationController extends Controller
 {
     public function store(StoreReservationRequest $request, Facility $facility, CreateReservation $createReservation, CreateBlockReservation $createBlockReservation): RedirectResponse
     {
-        abort_unless($facility->is_active && ! $facility->contact_only, 404);
+        abort_unless($facility->is_active && app(BookingChannel::class)->acceptsForm($facility), 404);
 
         $english = app()->getLocale() === 'en';
 

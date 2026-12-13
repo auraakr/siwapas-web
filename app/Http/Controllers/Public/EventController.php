@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Catalog\Actions\ListEventVenues;
+use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Event\Actions\BuildEventCalendar;
 use App\Domain\Event\Enums\EventStatus;
 use App\Domain\Event\Models\Event;
@@ -37,7 +38,7 @@ class EventController extends Controller
         ]);
     }
 
-    public function show(Event $event): Response
+    public function show(Event $event, BookingChannel $channel): Response
     {
         abort_unless($event->status === EventStatus::Published, 404);
 
@@ -55,6 +56,7 @@ class EventController extends Controller
                 'ends_at' => $event->ends_at?->toIso8601String(),
                 'fee' => $event->fee,
                 'requirements' => $event->requirements,
+                'booking_mode' => $channel->effective($event)->value,
                 'remaining_quota' => $event->quota === null ? null : max(0, $event->quota - $taken),
             ],
             'registration_code' => session('registration_code'),

@@ -6,6 +6,7 @@ use App\Domain\Booking\Models\Reservation;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\BlockedDate;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Catalog\Services\BookingChannel;
 use Carbon\CarbonInterface;
 
 class AvailabilityChecker
@@ -16,7 +17,7 @@ class AvailabilityChecker
      */
     public function isAvailable(Facility $facility, CarbonInterface $checkIn, CarbonInterface $checkOut): bool
     {
-        if (! $facility->is_active || $facility->contact_only || $facility->unit !== RentalUnit::Day) {
+        if (! $facility->is_active || ! app(BookingChannel::class)->acceptsForm($facility) || $facility->unit !== RentalUnit::Day) {
             return false;
         }
 
@@ -46,7 +47,7 @@ class AvailabilityChecker
      */
     public function isBlockAvailable(Facility $facility, CarbonInterface $startsAt, CarbonInterface $endsAt): bool
     {
-        if (! $facility->is_active || $facility->contact_only || $facility->unit !== RentalUnit::Block) {
+        if (! $facility->is_active || ! app(BookingChannel::class)->acceptsForm($facility) || $facility->unit !== RentalUnit::Block) {
             return false;
         }
 

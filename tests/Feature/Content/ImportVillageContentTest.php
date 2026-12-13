@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Content\Actions\ImportVillageContent;
@@ -50,13 +51,13 @@ it('imports gazebos as bookable by the block and the facilities that need the ad
     $hiking = Facility::where('slug', 'paket-hiking-pemula')->sole();
     $wedding = Facility::where('slug', 'wedding-venue')->sole();
 
-    expect($saung->contact_only)->toBeFalse()
+    expect($saung->booking_mode)->toBe(BookingMode::Form)
         ->and($saung->unit)->toBe(RentalUnit::Block)
         ->and($saung->base_price)->toBe(50000)
-        ->and($wedding->contact_only)->toBeTrue()
+        ->and($wedding->booking_mode)->toBe(BookingMode::WhatsApp)
         ->and($wedding->unit)->toBe(RentalUnit::Day)
         ->and($hiking->unit)->toBe(RentalUnit::Day)
-        ->and($hiking->contact_only)->toBeFalse()
+        ->and($hiking->booking_mode)->toBe(BookingMode::Form)
         ->and($hiking->base_price)->toBe(75000)
         ->and($saung->getMedia('default'))->toHaveCount(1)
         ->and(Destination::where('slug', 'citylight')->sole()->getMedia('default'))->toHaveCount(1)

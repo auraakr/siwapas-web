@@ -23,6 +23,8 @@ class SiteSettings
 
     public const IMAGES_KEY = 'images';
 
+    public const WEB_BOOKING_KEY = 'booking.web_enabled';
+
     /**
      * @var array<string, mixed>|null
      */
@@ -74,6 +76,14 @@ class SiteSettings
     }
 
     /**
+     * The global switch for booking through the website forms (on until the managers turn it off).
+     */
+    public function webBookingEnabled(): bool
+    {
+        return (bool) ($this->stored()[self::WEB_BOOKING_KEY] ?? true);
+    }
+
+    /**
      * Facilities the managers suggest for visitors who want to hold their own event.
      *
      * @return list<int>
@@ -106,7 +116,7 @@ class SiteSettings
     /**
      * Store the values from the settings page. Empty strings are kept as null so the fallback applies.
      *
-     * @param  array{contact?: array<string, string|null>, admission?: array<string, string|null>, event_venue_facility_ids?: array<int, int|string>}  $values
+     * @param  array{contact?: array<string, string|null>, admission?: array<string, string|null>, event_venue_facility_ids?: array<int, int|string>, web_booking_enabled?: bool}  $values
      */
     public function save(array $values): void
     {
@@ -125,6 +135,10 @@ class SiteSettings
 
         if (array_key_exists('event_venue_facility_ids', $values)) {
             $this->put(self::EVENT_VENUES_KEY, array_values(array_map('intval', (array) $values['event_venue_facility_ids'])));
+        }
+
+        if (array_key_exists('web_booking_enabled', $values)) {
+            $this->put(self::WEB_BOOKING_KEY, (bool) $values['web_booking_enabled']);
         }
 
         $this->stored = null;

@@ -3,6 +3,7 @@
 namespace App\Domain\Catalog\Models;
 
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Catalog\Enums\RentalUnit;
 use Carbon\CarbonImmutable;
 use Database\Factories\FacilityFactory;
@@ -26,18 +27,23 @@ use Spatie\Translatable\HasTranslations;
  * @property string|null $price_label
  * @property array<int, string>|null $rules
  * @property bool $is_active
- * @property bool $contact_only
+ * @property BookingMode $booking_mode
  * @property int $sort_order
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['slug', 'name', 'description', 'capacity', 'unit', 'base_price', 'price_label', 'rules', 'is_active', 'contact_only', 'sort_order'])]
+#[Fillable(['slug', 'name', 'description', 'capacity', 'unit', 'base_price', 'price_label', 'rules', 'is_active', 'booking_mode', 'sort_order'])]
 #[UseFactory(FacilityFactory::class)]
 
 class Facility extends Model implements HasMedia
 {
     /** @use HasFactory<FacilityFactory> */
     use HasFactory, HasTranslations, InteractsWithMedia;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['booking_mode' => 'form'];
 
     /**
      * @var list<string>
@@ -52,7 +58,7 @@ class Facility extends Model implements HasMedia
         return [
             'unit' => RentalUnit::class,
             'is_active' => 'boolean',
-            'contact_only' => 'boolean',
+            'booking_mode' => BookingMode::class,
         ];
     }
 

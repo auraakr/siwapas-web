@@ -4,6 +4,7 @@ namespace App\Domain\Content\Actions;
 
 use App\Domain\Catalog\Actions\ListEventVenues;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Content\Enums\DestinationType;
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Article;
@@ -121,7 +122,7 @@ class GetLandingPageContent
                 'capacity' => $facility->capacity,
                 'base_price' => $facility->base_price,
                 'price_label' => $facility->price_label ?: null,
-                'contact_only' => $facility->contact_only,
+                'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
                 'unit' => $facility->unit->value,
             ])
             ->values()

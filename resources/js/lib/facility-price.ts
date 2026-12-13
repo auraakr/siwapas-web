@@ -4,7 +4,7 @@ import type { Translate } from '@/lib/i18n';
 export type PricedFacility = {
     base_price: number;
     price_label?: string | null;
-    contact_only?: boolean;
+    booking_mode?: string;
     unit?: string;
 };
 
@@ -16,7 +16,8 @@ export function facilityPrice(
     facility: PricedFacility,
     t: Translate,
 ): { text: string; showFrom: boolean; showUnit: boolean; unitLabel: string } {
-    if (facility.contact_only) {
+    // Facilities booked through the admin carry their own price text, or just "contact the admin".
+    if (facility.booking_mode && facility.booking_mode !== 'form') {
         return {
             text: facility.price_label || t('facilities.contactAdmin'),
             showFrom: false,

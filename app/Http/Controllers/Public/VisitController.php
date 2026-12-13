@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Catalog\Services\BookingChannel;
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Page;
 use App\Domain\Payment\Services\PaymentSettings;
@@ -42,7 +43,7 @@ class VisitController extends Controller
                     'image' => $facility->getFirstMediaUrl('default') ?: null,
                     'base_price' => $facility->base_price,
                     'price_label' => $facility->price_label ?: null,
-                    'contact_only' => $facility->contact_only,
+                    'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
                     'unit' => $facility->unit->value,
                     'capacity' => $facility->capacity,
                 ])

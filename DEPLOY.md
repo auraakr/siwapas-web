@@ -213,6 +213,31 @@ bersama. Alur yang disarankan saat ada migrasi baru:
 
 Jika sengaja ingin migrasi otomatis saat deploy, set `RUN_MIGRATIONS=true` untuk deploy itu saja.
 
+### 7.1 Migrasi yang menghapus kolom (contoh: `contact_only` diganti `booking_mode`)
+
+Database Supabase dipakai bersama oleh laptop tim dan Railway, jadi **migrasi yang menghapus atau
+mengganti nama kolom langsung memutus kode lama** yang masih berjalan. Selama jeda antara migrasi
+dan deploy, kode lama di Railway memakai kolom yang sudah tidak ada, sehingga halaman fasilitas
+dan event bisa error 500.
+
+Urutan rilis:
+
+1. **Backup** tabel yang terkena (CSV atau SQL) ke folder di luar repo, misalnya `../backup-siwapas/`.
+   Jangan di-commit.
+2. `php artisan migrate --pretend`, tunjukkan SQL-nya, lalu tunggu persetujuan.
+3. `php artisan migrate --force`, kemudian **segera** push dan deploy kode barunya. Jangan biarkan
+   jeda lama di antara keduanya, dan hindari jam ramai.
+4. Cek hasil: jumlah baris per nilai kolom baru, dan cocokkan dengan jumlah baris yang dulu bertanda
+   kolom lama.
+5. Jangan menjalankan `migrate` dari cabang yang kodenya belum siap di-deploy. Setiap orang yang
+   menjalankan kode lama lokal terhadap database ini ikut terkena.
+
+Untuk perubahan berikutnya, pakai pola **expand lalu contract** supaya tidak ada jeda rusak: tahap
+*expand* menambah kolom atau tabel baru dan menjaga kolom lama tetap ada (kode lama dan baru sama-sama
+jalan); setelah kode baru terpasang dan stabil, tahap *contract* di rilis terpisah menghapus kolom
+lama. Rollback tidak dijalankan ke Supabase tanpa persetujuan: `down()` hanya mengembalikan struktur,
+bukan data yang sudah berubah setelahnya.
+
 ---
 
 ## 8. Keamanan production (checklist)

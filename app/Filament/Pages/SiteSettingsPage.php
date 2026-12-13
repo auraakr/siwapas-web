@@ -52,6 +52,7 @@ class SiteSettingsPage extends Page implements HasForms
                 ->all(),
             'admission' => ['id' => $admission['id'] ?? null, 'en' => $admission['en'] ?? null],
             'event_venue_facility_ids' => array_map('strval', $settings->eventVenueFacilityIds()),
+            'web_booking_enabled' => $settings->webBookingEnabled(),
         ]);
     }
 
@@ -96,6 +97,12 @@ class SiteSettingsPage extends Page implements HasForms
                             ->rows(2)
                             ->maxLength(500)
                             ->columnSpanFull(),
+                    ]),
+                Forms\Components\Section::make('Pemesanan lewat website')
+                    ->schema([
+                        Forms\Components\Toggle::make('web_booking_enabled')
+                            ->label('Aktifkan pemesanan lewat website')
+                            ->helperText('Jika dimatikan, semua item bermode "Formulir" diperlakukan sebagai pemesanan via WhatsApp. Mode per item tetap tersimpan. Pesanan dikirim ke nomor WhatsApp pengelola di bagian Kontak.'),
                     ]),
                 Forms\Components\Section::make('Media sosial')
                     ->columns(3)
@@ -146,6 +153,7 @@ class SiteSettingsPage extends Page implements HasForms
             'contact' => (array) ($state['contact'] ?? []),
             'admission' => (array) ($state['admission'] ?? []),
             'event_venue_facility_ids' => (array) ($state['event_venue_facility_ids'] ?? []),
+            'web_booking_enabled' => (bool) ($state['web_booking_enabled'] ?? true),
         ]);
 
         $this->form->model($settings->imagesRecord())->saveRelationships();
