@@ -603,6 +603,15 @@ const id = {
     'booking.windowInfo':
         'Full Day: pukul {open}–{close} WIB, satu pemesan untuk seluruh hari.',
     'booking.totalForDays': 'Harga lunas ({days} hari)',
+    'lightbox.open': 'Perbesar foto',
+    'lightbox.label': 'Foto {name}, tampilan diperbesar',
+    'lightbox.zoomIn': 'Perbesar',
+    'lightbox.zoomOut': 'Perkecil',
+    'lightbox.reset': 'Atur ulang zoom',
+    'lightbox.previous': 'Foto sebelumnya',
+    'lightbox.next': 'Foto berikutnya',
+    'lightbox.close': 'Tutup',
+    'lightbox.counter': '{current} dari {total}',
 } as const;
 
 export type MessageKey = keyof typeof id;
@@ -1181,6 +1190,15 @@ const en: Record<MessageKey, string> = {
     'booking.windowInfo':
         'Full Day: {open}–{close} (WIB), one booker for the whole day.',
     'booking.totalForDays': 'Full price ({days} days)',
+    'lightbox.open': 'Enlarge photo',
+    'lightbox.label': 'Photo of {name}, enlarged view',
+    'lightbox.zoomIn': 'Zoom in',
+    'lightbox.zoomOut': 'Zoom out',
+    'lightbox.reset': 'Reset zoom',
+    'lightbox.previous': 'Previous photo',
+    'lightbox.next': 'Next photo',
+    'lightbox.close': 'Close',
+    'lightbox.counter': '{current} of {total}',
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { id, en };

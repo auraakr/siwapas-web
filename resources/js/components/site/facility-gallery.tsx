@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Media from '@/components/landing/media';
+import PhotoLightbox from '@/components/site/photo-lightbox';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -16,20 +17,51 @@ export default function FacilityGallery({
 }) {
     const { t } = useTranslation();
     const [current, setCurrent] = useState(0);
+    const [open, setOpen] = useState(false);
+    const photoButton = useRef<HTMLButtonElement>(null);
     const selected = images[Math.min(current, images.length - 1)] ?? null;
 
     return (
         <div className="space-y-3">
             <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-forest-100 bg-forest-50 shadow-sm">
-                <Media
-                    key={selected ?? 'placeholder'}
-                    src={selected}
-                    alt={name}
-                    width={1200}
-                    height={900}
-                    eager
-                />
+                {selected ? (
+                    <button
+                        ref={photoButton}
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-label={t('lightbox.open')}
+                        onClick={() => setOpen(true)}
+                        className="block size-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:outline-none focus-visible:ring-inset"
+                    >
+                        <Media
+                            key={selected}
+                            src={selected}
+                            alt={name}
+                            width={1200}
+                            height={900}
+                            eager
+                        />
+                    </button>
+                ) : (
+                    <Media
+                        src={null}
+                        alt={name}
+                        width={1200}
+                        height={900}
+                        eager
+                    />
+                )}
             </div>
+            {open && (
+                <PhotoLightbox
+                    images={images}
+                    index={Math.min(current, images.length - 1)}
+                    name={name}
+                    onIndexChange={setCurrent}
+                    onClose={() => setOpen(false)}
+                    returnFocus={photoButton}
+                />
+            )}
             {images.length > 1 && (
                 <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                     {images.map((image, index) => (

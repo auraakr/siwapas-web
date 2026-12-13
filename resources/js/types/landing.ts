@@ -13,6 +13,7 @@ export type Contact = {
 
 export type Destination = {
     id: number;
+    slug: string;
     name: string;
     summary: string | null;
     address: string | null;
@@ -88,6 +89,7 @@ export type LandingProps = {
     video_url: string | null;
     visit: VisitSummary;
     destinations: Destination[];
+    destinations_has_more: boolean;
     facilities: FacilitySummary[];
     event_venues: EventVenue[];
     products: Product[];
