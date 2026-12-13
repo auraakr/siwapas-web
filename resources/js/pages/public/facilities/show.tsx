@@ -35,9 +35,13 @@ type Props = {
         details: { type: string; value: string }[];
         images: string[];
         unit: string;
+        booking_unit: string;
+        checks_availability: boolean;
+        requires_activity: boolean;
         rules: string[] | null;
     };
     block: BlockSettings | null;
+    window: { open_hour: number; close_hour: number } | null;
     unavailable: { from: string; to: string }[];
     unavailable_slots: { from: string; to: string }[];
     dp_percentage: number;
@@ -49,6 +53,7 @@ type BlockSettings = {
     max_blocks: number;
     open_hour: number;
     close_hour: number;
+    step_minutes: number;
 };
 
 type Slot = { from: string; to: string };
@@ -73,26 +78,34 @@ const detailIcons: Record<string, LucideIcon> = {
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
+const toTime = (minutes: number): string =>
+    `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+
 /**
- * The start times (on the hour) that fit the chosen number of blocks before closing, each marked
- * taken when it would run into a booked time range of that date.
+ * The start times (in steps of the configured minutes) that fit the chosen number of blocks before
+ * closing, each marked taken when it would run into a booked time range of that date.
  */
 function startOptions(
     block: BlockSettings,
     slots: Slot[],
     date: string,
     blocks: number,
-): { time: string; hour: number; taken: boolean }[] {
+): { time: string; minutes: number; taken: boolean }[] {
     const options = [];
-    const last = block.close_hour - blocks * block.hours;
+    const length = blocks * block.hours * 60;
+    const last = block.close_hour * 60 - length;
 
-    for (let hour = block.open_hour; hour <= last; hour++) {
-        const from = `${date} ${pad(hour)}:00`;
-        const to = `${date} ${pad(hour + blocks * block.hours)}:00`;
+    for (
+        let minutes = block.open_hour * 60;
+        minutes <= last;
+        minutes += block.step_minutes
+    ) {
+        const from = `${date} ${toTime(minutes)}`;
+        const to = `${date} ${toTime(minutes + length)}`;
 
         options.push({
-            time: `${pad(hour)}:00`,
-            hour,
+            time: toTime(minutes),
+            minutes,
             taken:
                 date !== '' &&
                 slots.some((slot) => slot.from < to && slot.to > from),
@@ -115,12 +128,14 @@ function PriceSummary({
     dpPercentage,
     facilityName,
     isBlock,
+    days,
 }: {
     quote: Quote | null | undefined;
     loading: boolean;
     dpPercentage: number;
     facilityName: string;
     isBlock: boolean;
+    days: number | null;
 }) {
     const { t } = useTranslation();
     const { site } = usePage().props;
@@ -153,7 +168,9 @@ function PriceSummary({
                     <dt className="text-forest-800/80">
                         {quote.hours
                             ? t('booking.totalForHours', { hours: quote.hours })
-                            : t('booking.totalFor', { nights: quote.nights })}
+                            : days !== null
+                              ? t('booking.totalForDays', { days })
+                              : t('booking.totalFor', { nights: quote.nights })}
                     </dt>
                     <dd className="font-medium text-forest-900">
                         {formatRupiah(quote.total)}
@@ -216,13 +233,21 @@ function PriceSummary({
 export default function FacilityShow({
     facility,
     block,
+    window,
     unavailable,
     unavailable_slots,
     dp_percentage,
     quote,
 }: Props) {
     const { t } = useTranslation();
-    const isBlock = facility.unit === 'block' && block !== null;
+    const isBlock = facility.booking_unit === 'per_block' && block !== null;
+    const isWindow = facility.booking_unit === 'fixed_window';
+    const usesDays =
+        facility.booking_unit === 'per_person' ||
+        (facility.booking_unit === 'per_day' && !facility.checks_availability);
+    const isTimed = isBlock || isWindow;
+    const [days, setDays] = useState(1);
+    const [people, setPeople] = useState(1);
     const [checkIn, setCheckIn] = useState('');
     const [checkOut, setCheckOut] = useState('');
     const [date, setDate] = useState('');
@@ -261,13 +286,20 @@ export default function FacilityShow({
 
     // Price the booking on the server as soon as the schedule is complete.
     useEffect(() => {
-        const data = isBlock
-            ? date && startTime
-                ? { date, start_time: startTime, blocks }
-                : null
-            : checkIn && checkOut && checkOut > checkIn
-              ? { check_in: checkIn, check_out: checkOut }
-              : null;
+        let data: Record<string, string | number> | null = null;
+
+        if (isBlock) {
+            data =
+                date && startTime
+                    ? { date, start_time: startTime, blocks }
+                    : null;
+        } else if (isWindow) {
+            data = date ? { date } : null;
+        } else if (usesDays) {
+            data = date ? { date, days, guests: people } : null;
+        } else if (checkIn && checkOut && checkOut > checkIn) {
+            data = { check_in: checkIn, check_out: checkOut };
+        }
 
         if (!data) {
             return;
@@ -279,11 +311,24 @@ export default function FacilityShow({
             onStart: () => setQuoting(true),
             onFinish: () => setQuoting(false),
         });
-    }, [isBlock, date, startTime, blocks, checkIn, checkOut]);
+    }, [
+        isBlock,
+        isWindow,
+        usesDays,
+        date,
+        startTime,
+        blocks,
+        days,
+        people,
+        checkIn,
+        checkOut,
+    ]);
 
     const hasValidDates = isBlock
         ? Boolean(date && startTime)
-        : Boolean(checkIn && checkOut && checkOut > checkIn);
+        : isWindow || usesDays
+          ? Boolean(date)
+          : Boolean(checkIn && checkOut && checkOut > checkIn);
 
     return (
         <>
@@ -337,7 +382,9 @@ export default function FacilityShow({
                     </div>
                     {facility.booking_mode === 'form' && (
                         <p className="text-xs text-muted-foreground">
-                            {t(priceNoteKey(facility.unit))}
+                            {t(priceNoteKey(facility.booking_unit), {
+                                hours: block?.hours ?? 4,
+                            })}
                         </p>
                     )}
                     {facility.description && (
@@ -440,7 +487,7 @@ export default function FacilityShow({
                             {t('booking.formTitle')}
                         </h2>
 
-                        {isBlock && unavailable_slots.length > 0 && (
+                        {isTimed && unavailable_slots.length > 0 && (
                             <div className="mb-5 rounded-lg bg-cream p-4 text-sm">
                                 <h3 className="mb-2 flex items-center gap-2 font-semibold text-forest-900">
                                     <CalendarX2
@@ -464,7 +511,7 @@ export default function FacilityShow({
                             </div>
                         )}
 
-                        {!isBlock && unavailable.length > 0 && (
+                        {unavailable.length > 0 && (
                             <div className="mb-5 rounded-lg bg-cream p-4 text-sm">
                                 <h3 className="mb-2 flex items-center gap-2 font-semibold text-forest-900">
                                     <CalendarX2
@@ -570,7 +617,12 @@ export default function FacilityShow({
                                                 hint={
                                                     chosen && block
                                                         ? t('booking.endsAt', {
-                                                              time: `${pad(chosen.hour + blocks * block.hours)}:00`,
+                                                              time: toTime(
+                                                                  chosen.minutes +
+                                                                      blocks *
+                                                                          block.hours *
+                                                                          60,
+                                                              ),
                                                           })
                                                         : undefined
                                                 }
@@ -612,6 +664,94 @@ export default function FacilityShow({
                                                         </option>
                                                     ))}
                                                 </select>
+                                            </FormField>
+                                        </div>
+                                    ) : isWindow ? (
+                                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                                            <FormField
+                                                id="date"
+                                                label={t('booking.date')}
+                                                error={errors.date}
+                                            >
+                                                <Input
+                                                    id="date"
+                                                    name="date"
+                                                    type="date"
+                                                    required
+                                                    className="h-11"
+                                                    aria-invalid={
+                                                        errors.date
+                                                            ? true
+                                                            : undefined
+                                                    }
+                                                    onChange={(event) =>
+                                                        setDate(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </FormField>
+                                            {window && (
+                                                <p className="rounded-lg bg-cream p-3 text-xs text-forest-800/90">
+                                                    {t('booking.windowInfo', {
+                                                        open: `${pad(window.open_hour)}.00`,
+                                                        close: `${pad(window.close_hour)}.00`,
+                                                    })}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ) : usesDays ? (
+                                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                                            <FormField
+                                                id="date"
+                                                label={t('booking.date')}
+                                                error={errors.date}
+                                            >
+                                                <Input
+                                                    id="date"
+                                                    name="date"
+                                                    type="date"
+                                                    required
+                                                    className="h-11"
+                                                    aria-invalid={
+                                                        errors.date
+                                                            ? true
+                                                            : undefined
+                                                    }
+                                                    onChange={(event) =>
+                                                        setDate(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </FormField>
+                                            <FormField
+                                                id="days"
+                                                label={t('booking.days')}
+                                                error={errors.days}
+                                            >
+                                                <Input
+                                                    id="days"
+                                                    name="days"
+                                                    type="number"
+                                                    inputMode="numeric"
+                                                    min={1}
+                                                    max={30}
+                                                    value={days}
+                                                    required
+                                                    className="h-11"
+                                                    onChange={(event) =>
+                                                        setDays(
+                                                            Math.max(
+                                                                1,
+                                                                Number(
+                                                                    event.target
+                                                                        .value,
+                                                                ) || 1,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
                                             </FormField>
                                         </div>
                                     ) : (
@@ -670,11 +810,17 @@ export default function FacilityShow({
                                         loading={quoting}
                                         dpPercentage={dp_percentage}
                                         facilityName={facility.name}
-                                        isBlock={isBlock}
+                                        isBlock={isTimed}
+                                        days={usesDays ? days : null}
                                     />
                                     <FormField
                                         id="guests"
-                                        label={t('booking.guests')}
+                                        label={
+                                            facility.booking_unit ===
+                                            'per_person'
+                                                ? t('booking.people')
+                                                : t('booking.guests')
+                                        }
                                         error={errors.guests}
                                     >
                                         <Input
@@ -685,6 +831,16 @@ export default function FacilityShow({
                                             min={1}
                                             max={facility.capacity ?? undefined}
                                             defaultValue={1}
+                                            onChange={(event) =>
+                                                setPeople(
+                                                    Math.max(
+                                                        1,
+                                                        Number(
+                                                            event.target.value,
+                                                        ) || 1,
+                                                    ),
+                                                )
+                                            }
                                             required
                                             className="h-11"
                                             aria-invalid={
@@ -692,6 +848,27 @@ export default function FacilityShow({
                                             }
                                         />
                                     </FormField>
+                                    {facility.requires_activity && (
+                                        <FormField
+                                            id="activity"
+                                            label={t('booking.activity')}
+                                            error={errors.activity}
+                                            hint={t('booking.activityHint')}
+                                        >
+                                            <Input
+                                                id="activity"
+                                                name="activity"
+                                                maxLength={120}
+                                                required
+                                                className="h-11"
+                                                aria-invalid={
+                                                    errors.activity
+                                                        ? true
+                                                        : undefined
+                                                }
+                                            />
+                                        </FormField>
+                                    )}
                                     <FormField
                                         id="customer_name"
                                         label={t('booking.name')}

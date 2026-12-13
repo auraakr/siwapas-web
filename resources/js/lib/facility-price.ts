@@ -6,19 +6,21 @@ export type PricedFacility = {
     price_label?: string | null;
     booking_mode?: string;
     unit?: string;
+    booking_unit?: string;
+    block_hours?: number;
 };
 
 /**
  * The note under the price, following the facility's unit (per day or night, per 4 hours, per
  * package or per person).
  */
-export function priceNoteKey(unit?: string): MessageKey {
-    switch (unit) {
-        case 'block':
+export function priceNoteKey(bookingUnit?: string): MessageKey {
+    switch (bookingUnit) {
+        case 'per_block':
             return 'booking.priceNote.block';
-        case 'package':
-            return 'booking.priceNote.package';
-        case 'person':
+        case 'fixed_window':
+            return 'booking.priceNote.window';
+        case 'per_person':
             return 'booking.priceNote.person';
         default:
             return 'booking.priceNote.day';
@@ -59,9 +61,22 @@ export function facilityPrice(
         text: formatRupiah(facility.base_price),
         showFrom: true,
         showUnit: true,
-        unitLabel:
-            facility.unit === 'block'
-                ? t('facilities.perBlock')
-                : t('facilities.perDay'),
+        unitLabel: unitLabel(facility, t),
     };
+}
+
+function unitLabel(facility: PricedFacility, t: Translate): string {
+    if (facility.booking_unit === 'per_block') {
+        return t('facilities.perHours', { hours: facility.block_hours ?? 4 });
+    }
+
+    if (facility.booking_unit === 'per_person') {
+        return t('facilities.perPerson');
+    }
+
+    if (!facility.booking_unit && facility.unit === 'block') {
+        return t('facilities.perBlock');
+    }
+
+    return t('facilities.perDay');
 }
