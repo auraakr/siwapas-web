@@ -1,5 +1,6 @@
-import { Form, Head, router, usePage } from '@inertiajs/react';
+import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowLeft,
     CalendarX2,
     Check,
     Info,
@@ -22,6 +23,7 @@ import { facilityPrice, priceNoteKey } from '@/lib/facility-price';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { bookingMessage, withWhatsappText } from '@/lib/whatsapp';
+import facilityRoutes from '@/routes/facilities';
 
 type Props = {
     facility: {
@@ -340,6 +342,14 @@ export default function FacilityShow({
                     }
                 />
             </Head>
+
+            <Link
+                href={facilityRoutes.index()}
+                className="mb-6 inline-flex w-fit items-center gap-2 text-sm font-medium text-forest-800 transition hover:text-forest-900 focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                {t('facilities.back')}
+            </Link>
 
             <PageTitle
                 eyebrow={t('facilities.eyebrow')}
