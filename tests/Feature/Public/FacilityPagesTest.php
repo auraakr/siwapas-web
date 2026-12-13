@@ -107,3 +107,21 @@ describe('photos', function () {
             ->assertInertia(fn (Assert $page) => $page->where('facility.images', []));
     });
 });
+
+describe('price shown for whatsapp facilities', function () {
+    it('sends the price text, or the base price, so the card never says "contact the admin" needlessly', function (int $price, ?string $label) {
+        Facility::factory()->viaWhatsApp()->create([
+            'base_price' => $price,
+            'price_label' => $label === null ? null : ['id' => $label, 'en' => $label],
+        ]);
+
+        $this->get(route('facilities.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('facilities.0.booking_mode', 'whatsapp')
+            ->where('facilities.0.base_price', $price)
+            ->where('facilities.0.price_label', $label));
+    })->with([
+        'label wins' => [750000, 'Rp750.000 / paket'],
+        'base price without label' => [750000, null],
+        'no price at all' => [0, null],
+    ]);
+});

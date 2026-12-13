@@ -55,7 +55,7 @@ export default function Posters({ items }: { items: PosterItem[] }) {
 
                 <ul
                     ref={track}
-                    className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    className="mt-10 flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden"
                 >
                     {items.map((poster) => (
                         <li

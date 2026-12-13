@@ -9,9 +9,17 @@ on:
 permissions:
   contents: read
 
+# The tests run on SQLite and never reach a real database or storage: the job-level DB settings
+# below beat whatever .env.example says, and phpunit.xml pins the same values. No secrets are used.
+env:
+  DB_CONNECTION: sqlite
+  DB_DATABASE: ':memory:'
+  DB_URL: ''
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout code
@@ -22,7 +30,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, bcmath, zip, pdo_sqlite, sqlite3
           tools: composer:v2
           coverage: none
 
@@ -30,9 +39,21 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build assets
+        run: npm run build
 
       - name: Run CI Checks
         run: composer ci:check

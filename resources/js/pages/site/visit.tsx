@@ -1,12 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    Clock,
-    ExternalLink,
-    Info,
-    MapPin,
-    MessageCircle,
-    Users,
-} from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
+import { Clock, ExternalLink, Info, MapPin, MessageCircle } from 'lucide-react';
 import FacilityCard, {
     type FacilityCardData,
 } from '@/components/site/facility-card';

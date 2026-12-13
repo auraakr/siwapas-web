@@ -206,8 +206,16 @@
 /* Auth pages: pattern for the panel without a photo, and a gentle shake for new errors. */
 .auth-pattern {
     background-image:
-        radial-gradient(circle at 20% 25%, rgb(255 255 255 / 0.1), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgb(196 98 45 / 0.3), transparent 45%),
+        radial-gradient(
+            circle at 20% 25%,
+            rgb(255 255 255 / 0.1),
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 85% 80%,
+            rgb(196 98 45 / 0.3),
+            transparent 45%
+        ),
         radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.5px);
     background-size:
         100% 100%,
