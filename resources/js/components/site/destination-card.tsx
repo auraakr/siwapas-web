@@ -16,20 +16,22 @@ export default function DestinationCard({
     const { t } = useTranslation();
 
     return (
-        <article className="group relative isolate aspect-[4/5] overflow-hidden rounded-2xl bg-forest-900 focus-within:ring-2 focus-within:ring-brand-yellow focus-within:ring-offset-2">
+        <article className="group relative isolate aspect-[4/3] w-full overflow-hidden rounded-2xl bg-forest-900 focus-within:ring-2 focus-within:ring-brand-yellow focus-within:ring-offset-2">
             <Media
                 src={destination.image}
                 alt={destination.name}
-                className="transition duration-500 group-hover:scale-105"
+                width={800}
+                height={600}
+                className="object-[50%_25%] transition duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-forest-950/85 via-forest-950/10 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-forest-950/90 via-forest-950/35 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-5 text-cream">
                 {destination.requires_reservation && (
                     <span className="mb-2 inline-block rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-semibold text-forest-950">
                         {t('activities.needsReservation')}
                     </span>
                 )}
-                <h3 className="font-serif text-xl font-semibold">
+                <h3 className="font-serif text-lg leading-snug font-semibold sm:text-xl">
                     <Link
                         href={destinationRoutes.show(destination.slug)}
                         className="after:absolute after:inset-0 focus-visible:outline-none"
@@ -48,7 +50,9 @@ export default function DestinationCard({
                             className="size-3.5 shrink-0"
                             aria-hidden="true"
                         />
-                        {destination.address}
+                        <span className="line-clamp-1">
+                            {destination.address}
+                        </span>
                     </p>
                 )}
             </div>

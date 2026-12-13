@@ -50,11 +50,22 @@ it('lists only published destinations, featured first, and leaves activities to 
             ->missing('activities'));
 });
 
-it('shows at most four destinations', function () {
-    Destination::factory()->count(6)->create();
+it('shows at most six destinations and says when there are more', function () {
+    Destination::factory()->count(7)->create();
 
     $this->get(route('home'))
-        ->assertInertia(fn (Assert $page) => $page->has('destinations', 4));
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('destinations', 6)
+            ->where('destinations_has_more', true)
+            ->has('destinations.0.slug'));
+});
+
+it('does not offer more destinations when all of them fit', function () {
+    Destination::factory()->count(6)->create();
+    Destination::factory()->create(['status' => PublishStatus::Draft]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page->has('destinations', 6)->where('destinations_has_more', false));
 });
 
 it('shows active facilities with their starting price', function () {
@@ -199,7 +210,7 @@ it('fills every landing page section from the sample data seeder, without duplic
 
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('destinations', 4)
+            ->has('destinations', 5)
             ->has('products', 4)
             ->has('events', 3)
             ->has('articles', 3)

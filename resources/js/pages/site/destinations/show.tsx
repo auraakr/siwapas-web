@@ -62,12 +62,8 @@ export default function DestinationShow({
                 </script>
             </Head>
 
-            <section className="relative isolate overflow-hidden bg-forest-900 text-cream">
-                <div className="absolute inset-0 -z-20">
-                    <Media src={hero} alt={destination.name} />
-                </div>
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-forest-950/90 via-forest-950/50 to-forest-950/30" />
-                <div className="mx-auto flex min-h-[380px] max-w-6xl flex-col justify-end px-4 pt-24 pb-10 sm:px-6 md:min-h-[460px]">
+            <section className="bg-forest-900 text-cream">
+                <div className="mx-auto max-w-6xl px-4 pt-28 pb-10 sm:px-6 md:pt-32">
                     <Link
                         href={destinationRoutes.index()}
                         className="mb-6 inline-flex w-fit items-center gap-2 text-sm font-medium text-forest-100 transition hover:text-cream"
@@ -96,38 +92,61 @@ export default function DestinationShow({
             <section className="bg-cream py-12 md:py-16">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
                     <div>
-                        {destination.images.length > 1 && (
-                            <ul className="mb-8 flex gap-2 overflow-x-auto pb-2">
-                                {destination.images.map((src, index) => (
-                                    <li key={src} className="shrink-0">
-                                        <button
-                                            type="button"
-                                            aria-pressed={index === selected}
-                                            aria-label={t(
-                                                'destinations.photo',
-                                                {
-                                                    name: `${destination.name} ${index + 1}`,
-                                                },
-                                            )}
-                                            onClick={() => setSelected(index)}
-                                            className={cn(
-                                                'block size-20 overflow-hidden rounded-lg border-2 transition focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:outline-none',
-                                                index === selected
-                                                    ? 'border-clay-dark'
-                                                    : 'border-transparent opacity-80 hover:opacity-100',
-                                            )}
-                                        >
-                                            <img
-                                                src={src}
-                                                alt=""
-                                                loading="lazy"
-                                                className="size-full object-cover"
-                                            />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                        <figure className="mb-8">
+                            <div className="relative flex aspect-[4/3] max-h-[70vh] w-full items-center justify-center overflow-hidden rounded-2xl bg-forest-900/90">
+                                {hero ? (
+                                    <img
+                                        key={hero}
+                                        src={hero}
+                                        alt={destination.name}
+                                        width={1200}
+                                        height={900}
+                                        loading="eager"
+                                        className="size-full object-contain"
+                                    />
+                                ) : (
+                                    <Media src={null} alt={destination.name} />
+                                )}
+                            </div>
+                            {destination.images.length > 1 && (
+                                <ul className="mt-3 flex gap-2 overflow-x-auto pb-2">
+                                    {destination.images.map((src, index) => (
+                                        <li key={src} className="shrink-0">
+                                            <button
+                                                type="button"
+                                                aria-pressed={
+                                                    index === selected
+                                                }
+                                                aria-label={t(
+                                                    'destinations.photo',
+                                                    {
+                                                        name: `${destination.name} ${index + 1}`,
+                                                    },
+                                                )}
+                                                onClick={() =>
+                                                    setSelected(index)
+                                                }
+                                                className={cn(
+                                                    'block size-20 overflow-hidden rounded-lg border-2 transition focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:outline-none',
+                                                    index === selected
+                                                        ? 'border-clay-dark'
+                                                        : 'border-transparent opacity-80 hover:opacity-100',
+                                                )}
+                                            >
+                                                <img
+                                                    src={src}
+                                                    alt={`${destination.name} ${index + 1}`}
+                                                    width={80}
+                                                    height={80}
+                                                    loading="lazy"
+                                                    className="size-full object-cover"
+                                                />
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </figure>
 
                         <h2 className="mb-4 font-serif text-2xl font-semibold text-forest-900">
                             {t('destinations.about')}

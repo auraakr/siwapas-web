@@ -22,6 +22,9 @@ use Spatie\MediaLibrary\HasMedia;
  */
 class GetLandingPageContent
 {
+    /** How many destinations the home page shows before linking to the full list. */
+    private const DESTINATION_LIMIT = 6;
+
     public function __construct(
         private ListPublishedProducts $listPublishedProducts,
         private ListEventVenues $listEventVenues,
@@ -43,7 +46,8 @@ class GetLandingPageContent
                 'hours' => $this->settings->contact()['hours'],
                 'admission' => $this->settings->admissionFor(app()->getLocale()),
             ],
-            'destinations' => $this->destinations(DestinationType::Destination, 4),
+            'destinations' => $this->destinations(DestinationType::Destination, self::DESTINATION_LIMIT),
+            'destinations_has_more' => $this->publishedCount(DestinationType::Destination) > self::DESTINATION_LIMIT,
             'facilities' => $this->facilities(),
             'event_venues' => $this->listEventVenues->handle(),
             'products' => $this->listPublishedProducts->handle(limit: 4),
@@ -80,6 +84,11 @@ class GetLandingPageContent
         return $model->getFirstMediaUrl('default') ?: null;
     }
 
+    private function publishedCount(DestinationType $type): int
+    {
+        return Destination::query()->where('type', $type)->where('status', PublishStatus::Published)->count();
+    }
+
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -95,6 +104,7 @@ class GetLandingPageContent
             ->get()
             ->map(fn (Destination $destination): array => [
                 'id' => $destination->id,
+                'slug' => $destination->slug,
                 'name' => $destination->name,
                 'summary' => $destination->summary,
                 'address' => $destination->address,

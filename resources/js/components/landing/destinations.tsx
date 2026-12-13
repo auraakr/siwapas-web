@@ -1,13 +1,16 @@
-import { MapPin } from 'lucide-react';
-import Media from '@/components/landing/media';
+import { Link } from '@inertiajs/react';
 import SectionHeading from '@/components/landing/section-heading';
+import DestinationCard from '@/components/site/destination-card';
 import { useTranslation } from '@/lib/i18n';
+import destinationRoutes from '@/routes/destinations';
 import type { Destination } from '@/types/landing';
 
 export default function Destinations({
     destinations,
+    hasMore,
 }: {
     destinations: Destination[];
+    hasMore: boolean;
 }) {
     const { t } = useTranslation();
 
@@ -17,50 +20,32 @@ export default function Destinations({
 
     return (
         <section id="destinasi" className="scroll-mt-24 bg-cream-dark py-20">
-            <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[1fr_1.5fr]">
-                <div className="lg:pt-6">
-                    <SectionHeading
-                        eyebrow={t('destinations.eyebrow')}
-                        title={t('destinations.title')}
-                        description={t('destinations.description')}
-                    />
-                </div>
+            <div className="mx-auto max-w-6xl px-4">
+                <SectionHeading
+                    eyebrow={t('destinations.eyebrow')}
+                    title={t('destinations.title')}
+                    description={t('destinations.description')}
+                />
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                    {destinations.map((destination, position) => (
-                        <article
+                <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {destinations.map((destination) => (
+                        <DestinationCard
                             key={destination.id}
-                            className={`group relative isolate overflow-hidden rounded-2xl ${
-                                position % 3 === 0
-                                    ? 'aspect-[4/5]'
-                                    : 'aspect-[4/4.2]'
-                            }`}
-                        >
-                            <Media
-                                src={destination.image}
-                                alt={destination.name}
-                                className="transition duration-500 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-linear-to-t from-forest-950/85 via-forest-950/10 to-transparent" />
-                            <div className="absolute inset-x-0 bottom-0 p-5 text-cream">
-                                <h3 className="font-serif text-xl font-semibold">
-                                    {destination.name}
-                                </h3>
-                                {destination.summary && (
-                                    <p className="mt-1 line-clamp-2 text-sm text-forest-100">
-                                        {destination.summary}
-                                    </p>
-                                )}
-                                {destination.address && (
-                                    <p className="mt-2 flex items-center gap-1.5 text-xs text-forest-200">
-                                        <MapPin className="size-3.5" />
-                                        {destination.address}
-                                    </p>
-                                )}
-                            </div>
-                        </article>
+                            destination={destination}
+                        />
                     ))}
                 </div>
+
+                {hasMore && (
+                    <div className="mt-10 text-center">
+                        <Link
+                            href={destinationRoutes.index()}
+                            className="inline-flex items-center rounded-md border border-forest-200 bg-white px-6 py-3 text-xs font-semibold tracking-wider text-forest-900 uppercase transition hover:bg-forest-50 focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+                        >
+                            {t('destinations.viewAll')}
+                        </Link>
+                    </div>
+                )}
             </div>
         </section>
     );

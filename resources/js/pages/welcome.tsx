@@ -21,6 +21,7 @@ export default function Welcome({
     video_url,
     visit,
     destinations,
+    destinations_has_more,
     facilities,
     event_venues,
     products,
@@ -72,7 +73,10 @@ export default function Welcome({
             <VisitStrip visit={visit} />
             <About image={images.about} address={contact.address} />
             <Partners />
-            <Destinations destinations={destinations} />
+            <Destinations
+                destinations={destinations}
+                hasMore={destinations_has_more}
+            />
             <Experience />
             <FacilitiesBanner items={facilities} />
             <Products products={products} />
