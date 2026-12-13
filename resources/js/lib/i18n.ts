@@ -199,8 +199,6 @@ const id = {
     'facilities.all': 'Lihat Semua Fasilitas',
     'facilities.none': 'Belum ada fasilitas yang tersedia.',
     'visit.moreQuestions': 'Belum menemukan jawabannya?',
-    'booking.priceNote':
-        'Harga dasar per hari. Total akhir dihitung otomatis saat kamu memesan.',
     'booking.formTitle': 'Reservasi',
     'booking.unavailableTitle': 'Tanggal yang sudah terisi',
     'booking.unavailableNote':
@@ -577,6 +575,23 @@ const id = {
     'terms.forfeit':
         'Pembatalan oleh penyewa menyebabkan pembayaran dianggap hangus.',
     'partners.title': 'Dikelola oleh',
+
+    // Facility cards and details
+    'facilities.details': 'Lihat detail',
+    'facilities.photoOf': 'Foto {number} dari {total}',
+    'facilities.detailsTitle': 'Rincian fasilitas',
+    'facilities.detail.capacity': 'Kapasitas',
+    'facilities.detail.size': 'Ukuran',
+    'facilities.detail.facilities': 'Fasilitas',
+    'facilities.detail.includes': 'Termasuk',
+    'booking.priceNote.day':
+        'Harga per hari/malam. Total akhir dihitung otomatis dari tanggal yang kamu pilih, termasuk tarif akhir pekan atau musim bila ada.',
+    'booking.priceNote.block':
+        'Harga per 4 jam. Total dihitung otomatis dari jumlah blok yang kamu pilih (1 blok = 4 jam).',
+    'booking.priceNote.package':
+        'Harga per paket. Total akhir dihitung otomatis saat kamu memesan.',
+    'booking.priceNote.person':
+        'Harga per orang. Total dihitung otomatis dari jumlah orang.',
 } as const;
 
 export type MessageKey = keyof typeof id;
@@ -767,8 +782,6 @@ const en: Record<MessageKey, string> = {
     'facilities.all': 'See All Facilities',
     'facilities.none': 'No facilities are available yet.',
     'visit.moreQuestions': "Didn't find your answer?",
-    'booking.priceNote':
-        'Base price per day. The final total is calculated automatically when you book.',
     'booking.formTitle': 'Reservation',
     'booking.unavailableTitle': 'Dates already booked',
     'booking.unavailableNote':
@@ -1131,6 +1144,21 @@ const en: Record<MessageKey, string> = {
     'terms.refund': 'Refunds apply only if the management cancels.',
     'terms.forfeit': 'If the renter cancels, the payment is forfeited.',
     'partners.title': 'Managed by',
+    'facilities.details': 'View details',
+    'facilities.photoOf': 'Photo {number} of {total}',
+    'facilities.detailsTitle': 'Facility details',
+    'facilities.detail.capacity': 'Capacity',
+    'facilities.detail.size': 'Size',
+    'facilities.detail.facilities': 'Facilities',
+    'facilities.detail.includes': 'Includes',
+    'booking.priceNote.day':
+        'Price per day/night. The final total is calculated automatically from the dates you choose, including weekend or seasonal rates where they apply.',
+    'booking.priceNote.block':
+        'Price per 4 hours. The total is calculated automatically from the number of blocks you choose (1 block = 4 hours).',
+    'booking.priceNote.package':
+        'Price per package. The final total is calculated automatically when you book.',
+    'booking.priceNote.person':
+        'Price per person. The total is calculated automatically from the number of people.',
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { id, en };

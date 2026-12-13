@@ -1,16 +1,26 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
-import { CalendarX2, Info, Users } from 'lucide-react';
+import {
+    CalendarX2,
+    Check,
+    Info,
+    ListChecks,
+    Package,
+    Ruler,
+    Users,
+    type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Public/ReservationController';
+import FacilityGallery from '@/components/site/facility-gallery';
 import FormField from '@/components/site/form-field';
 import PageTitle from '@/components/site/page-title';
 import ReservationTerms from '@/components/site/reservation-terms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { facilityPrice } from '@/lib/facility-price';
+import { facilityPrice, priceNoteKey } from '@/lib/facility-price';
 import { formatDate, formatRupiah } from '@/lib/format';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { bookingMessage, withWhatsappText } from '@/lib/whatsapp';
 
 type Props = {
@@ -22,6 +32,8 @@ type Props = {
         base_price: number;
         price_label: string | null;
         booking_mode: string;
+        details: { type: string; value: string }[];
+        images: string[];
         unit: string;
         rules: string[] | null;
     };
@@ -50,6 +62,13 @@ type Quote = {
     remaining_amount: number;
     available: boolean;
     too_soon: boolean;
+};
+
+const detailIcons: Record<string, LucideIcon> = {
+    capacity: Users,
+    size: Ruler,
+    facilities: ListChecks,
+    includes: Package,
 };
 
 const pad = (value: number): string => String(value).padStart(2, '0');
@@ -282,8 +301,12 @@ export default function FacilityShow({
                 title={facility.name}
             />
 
-            <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
-                <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+                <div className="min-w-0 space-y-5">
+                    <FacilityGallery
+                        images={facility.images}
+                        name={facility.name}
+                    />
                     <div className="flex flex-wrap gap-3">
                         <div className="rounded-xl border bg-white px-5 py-4 shadow-sm">
                             {price.showFrom && (
@@ -314,13 +337,52 @@ export default function FacilityShow({
                     </div>
                     {facility.booking_mode === 'form' && (
                         <p className="text-xs text-muted-foreground">
-                            {t('booking.priceNote')}
+                            {t(priceNoteKey(facility.unit))}
                         </p>
                     )}
                     {facility.description && (
                         <p className="leading-relaxed whitespace-pre-line text-forest-800/90">
                             {facility.description}
                         </p>
+                    )}
+                    {facility.details.length > 0 && (
+                        <section aria-labelledby="facility-details">
+                            <h2
+                                id="facility-details"
+                                className="mb-3 font-serif text-xl font-semibold text-forest-900"
+                            >
+                                {t('facilities.detailsTitle')}
+                            </h2>
+                            <ul className="divide-y divide-forest-100 rounded-2xl border bg-white shadow-sm">
+                                {facility.details.map((detail, index) => {
+                                    const Icon =
+                                        detailIcons[detail.type] ?? Check;
+
+                                    return (
+                                        <li
+                                            key={`${detail.type}-${index}`}
+                                            className="flex gap-3 px-5 py-3 text-sm"
+                                        >
+                                            <Icon
+                                                className="mt-0.5 size-4 shrink-0 text-clay-dark"
+                                                aria-hidden="true"
+                                            />
+                                            <span className="text-forest-800/90">
+                                                {detail.type !== 'note' && (
+                                                    <strong className="mr-1 font-semibold text-forest-900">
+                                                        {t(
+                                                            `facilities.detail.${detail.type}` as MessageKey,
+                                                        )}
+                                                        :
+                                                    </strong>
+                                                )}
+                                                {detail.value}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
                     )}
                 </div>
 

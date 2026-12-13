@@ -341,3 +341,26 @@ Target: shared hosting Hostinger, PHP 8.4, **MySQL**, tanpa Node dan tanpa prose
 8. **Optimasi**: `php artisan optimize && php artisan filament:optimize` setiap selesai deploy.
 9. **Uji** sebelum DNS dipindah: login admin, reservasi + unggah bukti + verifikasi, kalender acara,
    dan dua reservasi bersamaan di tanggal yang sama (yang kedua harus ditolak).
+
+---
+
+## 11. Catatan untuk Tahap B: field rincian fasilitas
+
+Halaman fasilitas sekarang **membaca rincian dari teks deskripsi** (`FacilityPresenter`): baris
+"Kapasitas …", "Ukuran …", "Fasilitas: …" dan "Termasuk: …" dipecah menjadi daftar, sisanya menjadi
+kalimat pembuka. Itu rapuh: salah ketik label membuat rincian jatuh ke kalimat pembuka, dan
+ringkasan di kartu bergantung pada kebiasaan menulis. Field terstruktur yang sebaiknya ditambah di
+`facilities` pada Tahap B (pola expand: kolom baru nullable, kolom lama tidak diubah):
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `summary` | JSON (id/en), nullable | Satu kalimat untuk kartu. Memisahkan ringkasan dari deskripsi panjang, sehingga saung yang kalimat pembukanya sama tetap terbedakan. |
+| `size_label` | JSON (id/en), nullable | Ukuran sebagai teks bebas, misalnya "4 x 5 meter" atau "6 x 12 meter". |
+| `amenities` | JSON (daftar teks id/en), nullable | Isi fasilitas satu per butir: karpet, listrik, sound system. Tampil sebagai daftar. |
+| `capacity_min`, `capacity_max` | smallint, nullable | Menggantikan `capacity` tunggal untuk "15–20 orang". `capacity` lama tetap sampai tahap contract. |
+
+Aturan portabilitas tetap berlaku: kolom JSON dengan terjemahan, tanpa SQL khusus satu database, dan
+tidak mencari di dalam JSON lewat SQL. Setelah field terisi di Filament, parsing deskripsi di
+`FacilityPresenter` dipakai hanya sebagai cadangan untuk fasilitas yang field barunya masih kosong,
+lalu dihapus pada rilis contract. Isi data lama (24 fasilitas) dipindahkan manual atau lewat perintah
+sekali jalan dengan `--dry-run`, bukan lewat migration.

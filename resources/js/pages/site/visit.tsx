@@ -7,26 +7,14 @@ import {
     MessageCircle,
     Users,
 } from 'lucide-react';
-import Media from '@/components/landing/media';
+import FacilityCard, {
+    type FacilityCardData,
+} from '@/components/site/facility-card';
 import PageHeader from '@/components/site/page-header';
 import ReservationTerms from '@/components/site/reservation-terms';
-import { facilityPrice } from '@/lib/facility-price';
 import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { withWhatsappText } from '@/lib/whatsapp';
-import facilitiesRoutes from '@/routes/facilities';
 import type { PageContent } from '@/types/site';
-
-type VisitFacility = {
-    slug: string;
-    name: string;
-    summary: string | null;
-    image: string | null;
-    base_price: number;
-    price_label: string | null;
-    booking_mode: string;
-    unit: string;
-    capacity: number | null;
-};
 
 const steps: { title: MessageKey; text: MessageKey }[] = [
     { title: 'visit.flow.choose.title', text: 'visit.flow.choose.text' },
@@ -37,61 +25,6 @@ const steps: { title: MessageKey; text: MessageKey }[] = [
     { title: 'visit.flow.settle.title', text: 'visit.flow.settle.text' },
 ];
 
-function FacilityCard({ facility }: { facility: VisitFacility }) {
-    const { t } = useTranslation();
-
-    return (
-        <li className="flex flex-col overflow-hidden rounded-2xl border border-forest-100 bg-white shadow-sm">
-            <div className="aspect-[4/3] overflow-hidden">
-                <Media src={facility.image} alt={facility.name} />
-            </div>
-            <div className="flex flex-1 flex-col p-5">
-                <h3 className="font-serif text-xl font-semibold text-forest-900">
-                    {facility.name}
-                </h3>
-                {facility.capacity !== null && (
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-forest-700">
-                        <Users className="size-3.5" aria-hidden="true" />
-                        {t('facilities.capacity', {
-                            count: facility.capacity,
-                        })}
-                    </p>
-                )}
-                {facility.summary && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-forest-800/80">
-                        {facility.summary}
-                    </p>
-                )}
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-5">
-                    <p>
-                        {facilityPrice(facility, t).showFrom && (
-                            <span className="block text-xs text-muted-foreground">
-                                {t('facilities.priceFrom')}
-                            </span>
-                        )}
-                        <span className="font-serif text-xl font-semibold text-forest-900">
-                            {facilityPrice(facility, t).text}
-                        </span>
-                        {facilityPrice(facility, t).showUnit && (
-                            <span className="ml-1 text-sm text-muted-foreground">
-                                {facilityPrice(facility, t).unitLabel}
-                            </span>
-                        )}
-                    </p>
-                    {facility.booking_mode !== 'info_only' && (
-                        <Link
-                            href={facilitiesRoutes.show(facility.slug)}
-                            className="rounded-md bg-clay-dark px-4 py-2 text-sm font-semibold text-white transition hover:bg-clay focus-visible:ring-2 focus-visible:ring-clay focus-visible:ring-offset-2 focus-visible:outline-none"
-                        >
-                            {t('visit.reserve')}
-                        </Link>
-                    )}
-                </div>
-            </div>
-        </li>
-    );
-}
-
 export default function Visit({
     info,
     terms,
@@ -100,7 +33,7 @@ export default function Visit({
 }: {
     info: PageContent | null;
     terms: PageContent | null;
-    facilities: VisitFacility[];
+    facilities: FacilityCardData[];
     dp_percentage: number;
 }) {
     const { site } = usePage().props;

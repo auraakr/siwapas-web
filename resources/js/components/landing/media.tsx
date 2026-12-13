@@ -9,10 +9,16 @@ export default function Media({
     alt,
     className,
     icon: Icon = Mountain,
+    width,
+    height,
+    eager = false,
 }: {
     src: string | null;
     alt: string;
     className?: string;
+    width?: number;
+    height?: number;
+    eager?: boolean;
     icon?: LucideIcon;
 }) {
     if (src) {
@@ -20,7 +26,9 @@ export default function Media({
             <img
                 src={src}
                 alt={alt}
-                loading="lazy"
+                width={width}
+                height={height}
+                loading={eager ? 'eager' : 'lazy'}
                 className={cn('size-full object-cover', className)}
             />
         );

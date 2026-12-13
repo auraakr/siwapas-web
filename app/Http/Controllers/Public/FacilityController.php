@@ -12,6 +12,7 @@ use App\Domain\Booking\Services\PriceCalculator;
 use App\Domain\Catalog\Enums\RentalUnit;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Catalog\Services\BookingChannel;
+use App\Domain\Catalog\Services\FacilityPresenter;
 use App\Domain\Payment\Services\DownPaymentCalculator;
 use App\Domain\Payment\Services\PaymentSettings;
 use App\Http\Controllers\Controller;
@@ -22,39 +23,36 @@ use Inertia\Response;
 
 class FacilityController extends Controller
 {
-    public function index(): Response
+    public function index(FacilityPresenter $presenter): Response
     {
         return Inertia::render('public/facilities/index', [
             'facilities' => Facility::query()
+                ->with('media')
                 ->where('is_active', true)
                 ->orderBy('sort_order')
+                ->orderBy('id')
                 ->get()
-                ->map(fn (Facility $facility): array => [
-                    'slug' => $facility->slug,
-                    'name' => $facility->name,
-                    'description' => $facility->description,
-                    'capacity' => $facility->capacity,
-                    'base_price' => $facility->base_price,
-                    'price_label' => $facility->price_label ?: null,
-                    'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
-                    'unit' => $facility->unit->value,
-                ]),
+                ->map(fn (Facility $facility): array => $presenter->card($facility))
+                ->values(),
         ]);
     }
 
-    public function show(Request $request, Facility $facility, PaymentSettings $paymentSettings, BlockSchedule $schedule): Response
+    public function show(Request $request, Facility $facility, PaymentSettings $paymentSettings, BlockSchedule $schedule, FacilityPresenter $presenter): Response
     {
         abort_unless($facility->is_active, 404);
 
         $timezone = (string) config('siwapas.display_timezone');
         $today = now($timezone)->toDateString();
         $isBlock = $facility->unit === RentalUnit::Block;
+        $parts = $presenter->describe($facility->description);
 
         return Inertia::render('public/facilities/show', [
             'facility' => [
                 'slug' => $facility->slug,
                 'name' => $facility->name,
-                'description' => $facility->description,
+                'description' => $parts['intro'],
+                'details' => $parts['details'],
+                'images' => $presenter->images($facility),
                 'capacity' => $facility->capacity,
                 'base_price' => $facility->base_price,
                 'price_label' => $facility->price_label ?: null,
