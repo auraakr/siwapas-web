@@ -185,6 +185,7 @@ class ImportVillageContent
                 'maps_url' => 'https://maps.app.goo.gl/LGSa9t6vYFYegxnr8',
                 'instagram' => 'https://www.instagram.com/pasirnanjung.geulis',
                 'youtube' => 'https://www.youtube.com/@pasirnanjungtv2138',
+                'tiktok' => 'https://www.tiktok.com/@pasirnanjung.geulis',
             ],
             'admission' => [
                 'id' => 'Gratis untuk kunjungan reguler. Event khusus dapat memakai tiket tersendiri.',

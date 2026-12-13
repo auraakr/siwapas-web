@@ -9,6 +9,7 @@ export type Contact = {
     instagram?: string;
     facebook?: string;
     youtube?: string;
+    tiktok?: string;
 };
 
 export type Destination = {

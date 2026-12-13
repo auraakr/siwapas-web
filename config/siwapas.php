@@ -37,6 +37,7 @@ return [
         'instagram' => env('SIWAPAS_INSTAGRAM_URL'),
         'facebook' => env('SIWAPAS_FACEBOOK_URL'),
         'youtube' => env('SIWAPAS_YOUTUBE_URL'),
+        'tiktok' => env('SIWAPAS_TIKTOK_URL'),
     ],
 
     'landing' => [

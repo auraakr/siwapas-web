@@ -105,11 +105,12 @@ class SiteSettingsPage extends Page implements HasForms
                             ->helperText('Jika dimatikan, semua item bermode "Formulir" diperlakukan sebagai pemesanan via WhatsApp. Mode per item tetap tersimpan. Pesanan dikirim ke nomor WhatsApp pengelola di bagian Kontak.'),
                     ]),
                 Forms\Components\Section::make('Media sosial')
-                    ->columns(3)
+                    ->columns(2)
                     ->schema([
                         $this->contactInput('instagram', 'Instagram')->url(),
                         $this->contactInput('facebook', 'Facebook')->url(),
                         $this->contactInput('youtube', 'YouTube')->url(),
+                        $this->contactInput('tiktok', 'TikTok')->url(),
                     ]),
                 Forms\Components\Section::make('Gambar beranda')
                     ->description('JPG, PNG, atau WebP, maksimal 5 MB. Tanpa gambar, beranda memakai latar hijau bawaan.')

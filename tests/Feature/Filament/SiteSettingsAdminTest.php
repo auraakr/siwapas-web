@@ -26,6 +26,7 @@ describe('Pengaturan Situs', function () {
                 'contact.hours' => '08.00–22.00 WIB',
                 'contact.address' => 'Pasirnanjung, Cimanggung, Sumedang',
                 'contact.instagram' => 'https://instagram.com/pasirnanjunggeulis',
+                'contact.tiktok' => 'https://www.tiktok.com/@pasirnanjung.geulis',
                 'admission.id' => 'Gratis untuk kunjungan reguler.',
                 'admission.en' => 'Free for regular visits.',
                 'event_venue_facility_ids' => [(string) $stage->id],
@@ -39,6 +40,7 @@ describe('Pengaturan Situs', function () {
             'hours' => '08.00–22.00 WIB',
             'address' => 'Pasirnanjung, Cimanggung, Sumedang',
             'instagram' => 'https://instagram.com/pasirnanjunggeulis',
+            'tiktok' => 'https://www.tiktok.com/@pasirnanjung.geulis',
         ])
             ->and($settings->admissionFor('en'))->toBe('Free for regular visits.')
             ->and($settings->eventVenueFacilityIds())->toBe([$stage->id]);

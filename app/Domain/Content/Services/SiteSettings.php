@@ -15,7 +15,7 @@ class SiteSettings
     /**
      * Contact details and links, stored as "contact.<name>".
      */
-    public const CONTACT_FIELDS = ['whatsapp', 'phone', 'email', 'address', 'hours', 'maps_url', 'instagram', 'facebook', 'youtube'];
+    public const CONTACT_FIELDS = ['whatsapp', 'phone', 'email', 'address', 'hours', 'maps_url', 'instagram', 'facebook', 'youtube', 'tiktok'];
 
     public const ADMISSION_KEY = 'visit.admission';
 

@@ -21,6 +21,7 @@ export default function SiteFooter() {
         { label: 'Instagram', href: contact.instagram },
         { label: 'Facebook', href: contact.facebook },
         { label: 'YouTube', href: contact.youtube },
+        { label: 'TikTok', href: contact.tiktok },
     ].filter((item) => item.href);
 
     const phoneHref = contact.phone
@@ -162,7 +163,7 @@ export default function SiteFooter() {
                         </p>
                     )}
                     {socials.length > 0 && (
-                        <p className="flex gap-4 pt-1">
+                        <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
                             {socials.map((item) => (
                                 <a
                                     key={item.label}
