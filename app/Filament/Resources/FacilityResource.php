@@ -101,7 +101,7 @@ class FacilityResource extends Resource
                     ->label('Durasi satu blok (jam)')
                     ->numeric()->minValue(1)->maxValue(24)
                     ->placeholder((string) config('siwapas.block_rental.block_hours'))
-                    ->helperText('Kosong = bawaan. Half Day biasanya 7 jam.')
+                    ->helperText('Kosong = bawaan. Half Day Stage Area: 5 jam.')
                     ->visible(fn (Forms\Get $get): bool => $get('booking_unit') === BookingUnit::PerBlock->value),
                 Forms\Components\TextInput::make('max_blocks')
                     ->label('Maksimal blok per pesanan')

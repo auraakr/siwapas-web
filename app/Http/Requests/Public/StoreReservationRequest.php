@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Domain\Booking\Services\BlockSchedule;
 use App\Domain\Catalog\Enums\BookingUnit;
 use App\Domain\Catalog\Models\Facility;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreReservationRequest extends FormRequest
@@ -13,7 +15,7 @@ class StoreReservationRequest extends FormRequest
      * fixed window (date), per person or per day without an availability check (date and days), or per
      * day with an availability check (check-in and check-out).
      *
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
@@ -23,7 +25,7 @@ class StoreReservationRequest extends FormRequest
         $schedule = match (true) {
             $facility?->booking_unit === BookingUnit::PerBlock => [
                 'date' => ['required', 'date_format:Y-m-d'],
-                'start_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+                'start_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/', $this->startTimeInWindow($facility)],
                 'blocks' => ['required', 'integer', 'min:1', 'max:'.$facility->maxBlocks()],
             ],
             $facility?->booking_unit === BookingUnit::FixedWindow => [
@@ -51,6 +53,36 @@ class StoreReservationRequest extends FormRequest
     }
 
     /**
+     * The start must be on the step and leave room for the chosen blocks inside the facility's own
+     * booking hours, so the message can name them.
+     */
+    private function startTimeInWindow(Facility $facility): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($facility): void {
+            if (! is_string($value) || ! preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $value, $match)) {
+                return;
+            }
+
+            $schedule = app(BlockSchedule::class);
+            $blocks = max(1, min($facility->maxBlocks(), $this->integer('blocks', 1)));
+            $times = $schedule->startTimes($facility, $blocks);
+
+            if (in_array($value, $times, true)) {
+                return;
+            }
+
+            $first = $times[0] ?? sprintf('%02d:00', $facility->openHour());
+            $last = $times[count($times) - 1] ?? $first;
+            $close = sprintf('%02d:00', $facility->closeHour());
+            $step = $schedule->stepMinutes();
+
+            $fail(app()->getLocale() === 'en'
+                ? "Choose a start time from {$first} to {$last}, in {$step} minute steps. The rental must end by {$close} (WIB)."
+                : "Pilih jam mulai antara {$first} dan {$last} (kelipatan {$step} menit). Sewa harus selesai paling lambat pukul {$close} WIB.");
+        };
+    }
+
+    /**
      * Packages without an availability check and per-person rentals take a date and a number of days.
      */
     public function usesDays(Facility $facility): bool
@@ -66,7 +98,9 @@ class StoreReservationRequest extends FormRequest
     {
         return [
             'check_out.after' => 'Tanggal check-out harus setelah tanggal check-in.',
-            'start_time.regex' => 'Jam mulai tidak valid (contoh 09:00 atau 09:30).',
+            'start_time.regex' => app()->getLocale() === 'en'
+                ? 'The start time is not valid (for example 09:00 or 09:30).'
+                : 'Jam mulai tidak valid (contoh 09:00 atau 09:30).',
             'activity.required' => 'Jenis kegiatan/event wajib diisi.',
             'customer_phone.regex' => 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx.',
         ];
