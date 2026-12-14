@@ -4,5 +4,7 @@
     "The provided two factor recovery code was invalid.": "Kode pemulihan salah atau sudah pernah dipakai.",
     "Invalid credential format.": "Format passkey tidak dikenali.",
     "Passkey registration session expired. Please try again.": "Sesi pendaftaran passkey habis. Coba lagi.",
-    "Passkey verification session expired. Please try again.": "Sesi verifikasi passkey habis. Coba lagi."
+    "Passkey verification session expired. Please try again.": "Sesi verifikasi passkey habis. Coba lagi.",
+    "Password updated.": "Kata sandi berhasil diubah.",
+    "Profile updated.": "Profil berhasil diperbarui."
 }

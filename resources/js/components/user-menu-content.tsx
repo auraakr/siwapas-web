@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { useTranslation } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
@@ -20,6 +21,7 @@ type Props = {
 
 export function UserMenuContent({ user, extraItems }: Props) {
     const cleanup = useMobileNavigation();
+    const { t } = useTranslation();
 
     const handleLogout = () => {
         cleanup();
@@ -43,7 +45,7 @@ export function UserMenuContent({ user, extraItems }: Props) {
                         onClick={cleanup}
                     >
                         <Settings className="mr-2" />
-                        Pengaturan
+                        {t('panel.settings')}
                     </Link>
                 </DropdownMenuItem>
                 {extraItems}
@@ -58,7 +60,7 @@ export function UserMenuContent({ user, extraItems }: Props) {
                     data-test="logout-button"
                 >
                     <LogOut className="mr-2" />
-                    Keluar
+                    {t('auth.logout')}
                 </Link>
             </DropdownMenuItem>
         </>

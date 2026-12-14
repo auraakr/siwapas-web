@@ -64,7 +64,12 @@ class FacilityResource extends Resource
                     ->maxLength(120)
                     ->columnSpan(2),
                 Forms\Components\TextInput::make('base_price')
-                    ->label('Harga dasar per hari')
+                    ->label(fn (Forms\Get $get): string => match (BookingUnit::tryFrom((string) $get('booking_unit'))) {
+                        BookingUnit::PerBlock => 'Harga dasar per blok',
+                        BookingUnit::FixedWindow => 'Harga dasar per paket (satu hari)',
+                        BookingUnit::PerPerson => 'Harga dasar per orang',
+                        default => 'Harga dasar per hari',
+                    })
                     ->numeric()
                     ->prefix('Rp')
                     ->minValue(0)

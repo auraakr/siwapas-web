@@ -1,7 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { useTranslation } from '@/lib/i18n';
+import type { MessageKey } from '@/lib/i18n';
 import { confirm } from '@/routes/two-factor';
 
 function GridScanIcon() {
@@ -60,8 +62,10 @@ function TwoFactorSetupStep({
     manualSetupKey: string | null;
     buttonText: string;
     onNextStep: () => void;
-    errors: string[];
+    errors: MessageKey[];
 }) {
+    const { t } = useTranslation();
+
     const { resolvedAppearance } = useAppearance();
     const [copiedText, copy] = useClipboard();
     const IconComponent = copiedText === manualSetupKey ? Check : Copy;
@@ -69,7 +73,7 @@ function TwoFactorSetupStep({
     return (
         <>
             {errors?.length ? (
-                <AlertError errors={errors} />
+                <AlertError errors={errors.map((key) => t(key))} />
             ) : (
                 <>
                     <div className="mx-auto flex max-w-md overflow-hidden">
@@ -104,7 +108,7 @@ function TwoFactorSetupStep({
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
                         <span className="relative bg-card px-2 py-1">
-                            or, enter the code manually
+                            {t('security.setup.manual')}
                         </span>
                     </div>
 
@@ -147,6 +151,7 @@ function TwoFactorVerificationStep({
 }) {
     const [code, setCode] = useState<string>('');
     const pinInputContainerRef = useRef<HTMLDivElement>(null);
+    const { t } = useTranslation();
 
     useEffect(() => {
         setTimeout(() => {
@@ -210,7 +215,7 @@ function TwoFactorVerificationStep({
                                 onClick={onBack}
                                 disabled={processing}
                             >
-                                Back
+                                {t('security.setup.back')}
                             </Button>
                             <Button
                                 type="submit"
@@ -219,7 +224,7 @@ function TwoFactorVerificationStep({
                                     processing || code.length < OTP_MAX_LENGTH
                                 }
                             >
-                                Confirm
+                                {t('auth.confirm.submit')}
                             </Button>
                         </div>
                     </div>
@@ -238,7 +243,7 @@ type Props = {
     manualSetupKey: string | null;
     clearSetupData: () => void;
     fetchSetupData: () => Promise<void>;
-    errors: string[];
+    errors: MessageKey[];
 };
 
 export default function TwoFactorSetupModal({
@@ -252,39 +257,37 @@ export default function TwoFactorSetupModal({
     fetchSetupData,
     errors,
 }: Props) {
+    const { t } = useTranslation();
     const [showVerificationStep, setShowVerificationStep] =
         useState<boolean>(false);
 
-    const modalConfig = useMemo<{
+    const modalConfig = ((): {
         title: string;
         description: string;
         buttonText: string;
-    }>(() => {
+    } => {
         if (twoFactorEnabled) {
             return {
-                title: 'Two-factor authentication enabled',
-                description:
-                    'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-                buttonText: 'Close',
+                title: t('security.setup.enabledTitle'),
+                description: t('security.setup.enabledDescription'),
+                buttonText: t('security.setup.close'),
             };
         }
 
         if (showVerificationStep) {
             return {
-                title: 'Verify authentication code',
-                description:
-                    'Enter the 6-digit code from your authenticator app',
-                buttonText: 'Continue',
+                title: t('security.setup.verifyTitle'),
+                description: t('auth.otp.description'),
+                buttonText: t('auth.otp.submit'),
             };
         }
 
         return {
-            title: 'Enable two-factor authentication',
-            description:
-                'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-            buttonText: 'Continue',
+            title: t('security.setup.enableTitle'),
+            description: t('security.setup.enableDescription'),
+            buttonText: t('auth.otp.submit'),
         };
-    }, [twoFactorEnabled, showVerificationStep]);
+    })();
 
     const resetModalState = useCallback(() => {
         if (twoFactorEnabled) {

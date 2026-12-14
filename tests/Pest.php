@@ -60,3 +60,35 @@ function orderAwaitingVerification(): array
 
     return [$order, $payment, $proof];
 }
+
+/**
+ * Every "key => text" of one language in resources/js/lib/i18n.ts.
+ *
+ * @return array<string, string>
+ */
+function frontendMessages(string $locale): array
+{
+    $source = file_get_contents(resource_path('js/lib/i18n.ts'));
+    [$indonesian, $english] = preg_split('/^(?=const en\b)/m', $source);
+
+    preg_match_all(
+        "/^\\s*'([\\w.]+)':\\s*(?:'((?:\\\\.|[^'\\\\])*)'|\"((?:\\\\.|[^\"\\\\])*)\")/m",
+        $locale === 'id' ? $indonesian : $english,
+        $matches,
+        PREG_SET_ORDER,
+    );
+
+    return collect($matches)->mapWithKeys(fn (array $match): array => [$match[1] => $match[2].($match[3] ?? '')])->all();
+}
+
+/**
+ * @return list<string>
+ */
+function placeholdersIn(string $text): array
+{
+    preg_match_all('/\{\w+\}/', $text, $matches);
+    $found = array_values(array_unique($matches[0]));
+    sort($found);
+
+    return $found;
+}

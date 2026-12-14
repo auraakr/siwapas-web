@@ -4,45 +4,43 @@ import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useTranslation } from '@/lib/i18n';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
 
-const sidebarNavItems: NavItem[] = [
+const sidebarNavItems = [
     {
-        title: 'Profile',
+        titleKey: 'panel.profile',
         href: edit(),
-        icon: null,
     },
     {
-        title: 'Security',
+        titleKey: 'panel.security',
         href: editSecurity(),
-        icon: null,
     },
     {
-        title: 'Appearance',
+        titleKey: 'panel.appearance',
         href: editAppearance(),
-        icon: null,
     },
-];
+] as const;
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { t } = useTranslation();
 
     return (
         <div className="px-4 py-6">
             <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
+                title={t('panel.settings')}
+                description={t('panel.settingsDescription')}
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">
                     <nav
                         className="flex flex-col space-y-1 space-x-0"
-                        aria-label="Settings"
+                        aria-label={t('panel.settings')}
                     >
                         {sidebarNavItems.map((item, index) => (
                             <Button
@@ -54,12 +52,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                     'bg-muted': isCurrentOrParentUrl(item.href),
                                 })}
                             >
-                                <Link href={item.href}>
-                                    {item.icon && (
-                                        <item.icon className="h-4 w-4" />
-                                    )}
-                                    {item.title}
-                                </Link>
+                                <Link href={item.href}>{t(item.titleKey)}</Link>
                             </Button>
                         ))}
                     </nav>
