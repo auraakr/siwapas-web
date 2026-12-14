@@ -134,6 +134,8 @@ class GetLandingPageContent
                 'price_label' => $facility->price_label ?: null,
                 'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
                 'unit' => $facility->unit->value,
+                'booking_unit' => $facility->booking_unit->value,
+                'block_hours' => $facility->blockHours(),
             ])
             ->values()
             ->all();
