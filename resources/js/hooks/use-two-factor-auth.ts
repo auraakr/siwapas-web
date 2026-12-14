@@ -1,5 +1,6 @@
 import { useHttp } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
+import type { MessageKey } from '@/lib/i18n';
 import { qrCode, recoveryCodes, secretKey } from '@/routes/two-factor';
 
 export type UseTwoFactorAuthReturn = {
@@ -7,7 +8,7 @@ export type UseTwoFactorAuthReturn = {
     manualSetupKey: string | null;
     recoveryCodesList: string[];
     hasSetupData: boolean;
-    errors: string[];
+    errors: MessageKey[];
     clearErrors: () => void;
     clearSetupData: () => void;
     clearTwoFactorAuthData: () => void;
@@ -25,7 +26,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
     const [qrCodeSvg, setQrCodeSvg] = useState<string | null>(null);
     const [manualSetupKey, setManualSetupKey] = useState<string | null>(null);
     const [recoveryCodesList, setRecoveryCodesList] = useState<string[]>([]);
-    const [errors, setErrors] = useState<string[]>([]);
+    const [errors, setErrors] = useState<MessageKey[]>([]);
 
     const hasSetupData = qrCodeSvg !== null && manualSetupKey !== null;
 
@@ -55,7 +56,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             setQrCodeSvg(svg);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch QR code']);
+            setErrors((prev) => [...prev, 'security.error.qrCode']);
             setQrCodeSvg(null);
         }
     }, [submit]);
@@ -68,7 +69,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             setManualSetupKey(key);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch a setup key']);
+            setErrors((prev) => [...prev, 'security.error.setupKey']);
             setManualSetupKey(null);
         }
     }, [submit]);
@@ -79,7 +80,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const codes = (await submit(recoveryCodes())) as string[];
             setRecoveryCodesList(codes);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch recovery codes']);
+            setErrors((prev) => [...prev, 'security.error.recoveryCodes']);
             setRecoveryCodesList([]);
         }
     }, [submit]);

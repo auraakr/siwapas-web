@@ -1,8 +1,9 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
+import type { MessageKey } from '@/lib/i18n';
 
 export type BreadcrumbItem = {
-    title: string;
+    titleKey: MessageKey;
     href: NonNullable<InertiaLinkProps['href']>;
 };
 

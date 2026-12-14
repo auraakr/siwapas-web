@@ -60,6 +60,14 @@
                 >
                     Pengaturan akun
                 </x-filament::dropdown.list.item>
+
+                <x-filament::dropdown.list.item
+                    icon="heroicon-m-shield-check"
+                    tag="a"
+                    :href="route('security.edit')"
+                >
+                    Keamanan Akun
+                </x-filament::dropdown.list.item>
             </x-filament::dropdown.list>
 
             <x-filament::dropdown.list>
