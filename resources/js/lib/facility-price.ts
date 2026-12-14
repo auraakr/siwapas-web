@@ -5,9 +5,9 @@ export type PricedFacility = {
     base_price: number;
     price_label?: string | null;
     booking_mode?: string;
-    unit?: string;
-    booking_unit?: string;
-    block_hours?: number;
+    booking_unit: string;
+    /** The facility's own block length; the server falls back to the configured default. */
+    block_hours: number;
 };
 
 /**
@@ -67,15 +67,11 @@ export function facilityPrice(
 
 function unitLabel(facility: PricedFacility, t: Translate): string {
     if (facility.booking_unit === 'per_block') {
-        return t('facilities.perHours', { hours: facility.block_hours ?? 4 });
+        return t('facilities.perHours', { hours: facility.block_hours });
     }
 
     if (facility.booking_unit === 'per_person') {
         return t('facilities.perPerson');
-    }
-
-    if (!facility.booking_unit && facility.unit === 'block') {
-        return t('facilities.perBlock');
     }
 
     return t('facilities.perDay');

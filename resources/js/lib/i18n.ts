@@ -194,7 +194,6 @@ const id = {
     'facilities.capacity': 'Kapasitas {count} orang',
     'facilities.priceFrom': 'Mulai dari',
     'facilities.perDay': '/ hari',
-    'facilities.perBlock': '/ 4 jam',
     'facilities.perHours': '/ {hours} jam',
     'facilities.perPerson': '/ orang',
     'facilities.contactAdmin': 'Hubungi admin',
@@ -339,7 +338,8 @@ const id = {
     'booking.totalForHours': 'Harga lunas ({hours} jam)',
     'booking.slotsTitle': 'Jam yang sudah terisi',
     'booking.slotsNote':
-        'Sewa per 4 jam dan bisa diperpanjang berurutan. Jam yang terisi tidak bisa dipilih.',
+        'Sewa per {hours} jam dan bisa diperpanjang berurutan. Jam yang terisi tidak bisa dipilih.',
+    'booking.slotsNoteSingle': 'Jam yang terisi tidak bisa dipilih.',
     'booking.timeTaken':
         'Jam ini sudah terisi atau bentrok dengan pesanan lain. Silakan pilih jam lain.',
     'booking.tooSoonBlock':
@@ -810,7 +810,6 @@ const en: Record<MessageKey, string> = {
     'facilities.capacity': 'Capacity {count} people',
     'facilities.priceFrom': 'From',
     'facilities.perDay': '/ day',
-    'facilities.perBlock': '/ 4 hours',
     'facilities.perHours': '/ {hours} hours',
     'facilities.perPerson': '/ person',
     'facilities.contactAdmin': 'Contact the admin',
@@ -951,7 +950,8 @@ const en: Record<MessageKey, string> = {
     'booking.totalForHours': 'Full price ({hours} hours)',
     'booking.slotsTitle': 'Times already booked',
     'booking.slotsNote':
-        'Rented per 4 hours, and consecutive blocks can be combined. Booked times cannot be chosen.',
+        'Rented per {hours} hours, and consecutive blocks can be combined. Booked times cannot be chosen.',
+    'booking.slotsNoteSingle': 'Booked times cannot be chosen.',
     'booking.timeTaken':
         'This time is already booked or overlaps another booking. Please choose another time.',
     'booking.tooSoonBlock':
@@ -1241,7 +1241,7 @@ export function useTranslation(): { t: Translate; locale: Locale } {
         let text = messages[locale]?.[key] ?? id[key];
 
         for (const [name, value] of Object.entries(params ?? {})) {
-            text = text.replace(`{${name}}`, String(value));
+            text = text.replaceAll(`{${name}}`, String(value));
         }
 
         return text;

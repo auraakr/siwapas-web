@@ -16,6 +16,8 @@ export type FacilityCardData = {
     price_label: string | null;
     booking_mode: string;
     unit: string;
+    booking_unit: string;
+    block_hours: number;
 };
 
 const button =

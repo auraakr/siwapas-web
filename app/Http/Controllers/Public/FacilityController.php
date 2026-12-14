@@ -58,6 +58,7 @@ class FacilityController extends Controller
                 'booking_mode' => app(BookingChannel::class)->effective($facility)->value,
                 'unit' => $facility->unit->value,
                 'booking_unit' => $unit->value,
+                'block_hours' => $facility->blockHours(),
                 'checks_availability' => $facility->checks_availability,
                 'requires_activity' => $facility->requires_activity,
                 'rules' => $facility->rules,

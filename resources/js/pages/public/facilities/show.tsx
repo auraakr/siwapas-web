@@ -38,6 +38,7 @@ type Props = {
         images: string[];
         unit: string;
         booking_unit: string;
+        block_hours: number;
         checks_availability: boolean;
         requires_activity: boolean;
         rules: string[] | null;
@@ -397,7 +398,7 @@ export default function FacilityShow({
                     {facility.booking_mode === 'form' && (
                         <p className="text-xs text-muted-foreground">
                             {t(priceNoteKey(facility.booking_unit), {
-                                hours: block?.hours ?? 4,
+                                hours: facility.block_hours,
                             })}
                         </p>
                     )}
@@ -521,7 +522,11 @@ export default function FacilityShow({
                                     ))}
                                 </ul>
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                    {t('booking.slotsNote')}
+                                    {isBlock && block.max_blocks > 1
+                                        ? t('booking.slotsNote', {
+                                              hours: facility.block_hours,
+                                          })
+                                        : t('booking.slotsNoteSingle')}
                                 </p>
                             </div>
                         )}
@@ -617,8 +622,7 @@ export default function FacilityShow({
                                                                 {
                                                                     hours:
                                                                         count *
-                                                                        (block?.hours ??
-                                                                            4),
+                                                                        facility.block_hours,
                                                                 },
                                                             )}
                                                         </option>

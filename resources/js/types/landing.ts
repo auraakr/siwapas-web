@@ -31,6 +31,8 @@ export type FacilitySummary = {
     price_label: string | null;
     booking_mode: string;
     unit: string;
+    booking_unit: string;
+    block_hours: number;
 };
 
 export type Product = {
