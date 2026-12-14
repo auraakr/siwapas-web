@@ -8,10 +8,15 @@ import PublicLayout from '@/layouts/public-layout';
 import SiteLayout from '@/layouts/site-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // The site name comes from the server, not from a build-time variable.
+    title: (title, page) => {
+        const siteName = page.props.siteName as string;
+
+        return title && title !== siteName
+            ? `${title} - ${siteName}`
+            : siteName;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
