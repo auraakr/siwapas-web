@@ -184,10 +184,15 @@ export default function SiteFooter() {
             </div>
 
             <div className="border-t border-forest-800">
-                <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-forest-200 sm:px-6">
-                    © {new Date().getFullYear()} Desa Wisata Pasirnanjung
-                    Geulis. {t('footer.rights')}
-                </p>
+                <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-forest-200 sm:px-6 md:flex-row md:items-center md:justify-between">
+                    <p>
+                        © {new Date().getFullYear()} Desa Wisata Pasirnanjung
+                        Geulis. {t('footer.rights')}
+                    </p>
+                    <p className="md:max-w-md md:text-right">
+                        {t('footer.credit')}
+                    </p>
+                </div>
             </div>
         </footer>
     );

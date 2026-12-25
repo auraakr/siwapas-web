@@ -38,6 +38,8 @@ const id = {
     'footer.phone': 'Telepon',
     'footer.noContact': 'Informasi kontak akan segera tersedia.',
     'footer.rights': 'Seluruh hak cipta dilindungi.',
+    'footer.credit':
+        'Pengembangan dan pengelolaan website ini merupakan kerja sama BUMDes dan Mahasiswa Politeknik STIA LAN Bandung Angkatan 2024.',
 
     // Landing: meta and hero
     'meta.description':
@@ -754,6 +756,8 @@ const en: Record<MessageKey, string> = {
     'footer.phone': 'Phone',
     'footer.noContact': 'Contact information will be available soon.',
     'footer.rights': 'All rights reserved.',
+    'footer.credit':
+        'This website is developed and managed in cooperation between BUMDes and the 2024 cohort students of Politeknik STIA LAN Bandung.',
 
     'meta.description':
         'Pasirnanjung Geulis Tourism Village: explore natural and cultural destinations, join activities with the villagers, rent village facilities, and register for events online.',
