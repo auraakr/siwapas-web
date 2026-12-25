@@ -6,6 +6,7 @@ use App\Domain\Content\Models\Article;
 use App\Domain\Content\Models\Destination;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\LocalProduct;
+use App\Domain\Content\Models\Testimonial;
 use App\Domain\Event\Models\Event;
 use App\Domain\Payment\Models\BankAccount;
 use Database\Seeders\SampleDataSeeder;
@@ -124,6 +125,14 @@ class PurgeSampleDataCommand extends Command
             'FAQ',
             Faq::query()->orderBy('id')->get()->filter(fn (Faq $faq): bool => $this->isSampleFaq($faq)),
             fn (Faq $faq): string => $faq->question,
+        );
+
+        $add(
+            'Testimoni',
+            Testimonial::query()->orderBy('id')->get()->filter(
+                fn (Testimonial $testimonial): bool => str_contains($testimonial->name, 'Contoh'),
+            ),
+            fn (Testimonial $testimonial): string => $testimonial->name,
         );
 
         $add(
