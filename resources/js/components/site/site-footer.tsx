@@ -40,8 +40,8 @@ export default function SiteFooter() {
                         <img
                             src="/images/brand/logo.png"
                             alt=""
-                            width={1000}
-                            height={336}
+                            width={1200}
+                            height={405}
                             loading="lazy"
                             className="h-16 w-auto"
                         />

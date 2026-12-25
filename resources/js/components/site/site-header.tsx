@@ -240,8 +240,8 @@ export default function SiteHeader() {
                         <img
                             src="/images/brand/logo-navbar.png"
                             alt=""
-                            width={300}
-                            height={101}
+                            width={600}
+                            height={203}
                             className="h-11 w-auto md:h-12"
                         />
                     </Link>
