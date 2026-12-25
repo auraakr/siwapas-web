@@ -14,6 +14,7 @@ use App\Domain\Content\Models\Destination;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\LocalProduct;
 use App\Domain\Content\Models\Poster;
+use App\Domain\Content\Models\Testimonial;
 use App\Domain\Event\Models\Event;
 use App\Domain\Event\Models\EventRegistration;
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
@@ -38,6 +39,8 @@ use App\Filament\Resources\LocalProductResource\Pages\ListLocalProducts;
 use App\Filament\Resources\PosterResource\Pages\CreatePoster;
 use App\Filament\Resources\PosterResource\Pages\ListPosters;
 use App\Filament\Resources\PricingRuleResource\Pages\CreatePricingRule;
+use App\Filament\Resources\TestimonialResource\Pages\CreateTestimonial;
+use App\Filament\Resources\TestimonialResource\Pages\ListTestimonials;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -162,6 +165,38 @@ describe('unit usaha', function () {
         $second = BusinessUnit::factory()->create(['sort_order' => 2, 'is_published' => true]);
 
         Livewire::test(ListBusinessUnits::class)
+            ->call('updateTableColumnState', 'is_published', (string) $first->getKey(), false)
+            ->call('reorderTable', [(string) $second->getKey(), (string) $first->getKey()]);
+
+        expect($first->fresh()->is_published)->toBeFalse()
+            ->and($second->fresh()->sort_order)->toBeLessThan($first->fresh()->sort_order);
+    });
+});
+
+describe('testimoni pengunjung', function () {
+    it('creates a testimonial, requires the name and text and limits the rating', function () {
+        Livewire::test(CreateTestimonial::class)
+            ->fillForm(['name' => '', 'quote' => '', 'sort_order' => 0])
+            ->call('create')
+            ->assertHasFormErrors(['name' => 'required', 'quote' => 'required']);
+
+        Livewire::test(CreateTestimonial::class)
+            ->fillForm(['name' => 'Rina', 'origin' => 'Bandung', 'quote' => 'Tempatnya nyaman.', 'rating' => 5, 'sort_order' => 1, 'is_published' => true])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $testimonial = Testimonial::sole();
+
+        expect($testimonial->name)->toBe('Rina')
+            ->and($testimonial->getTranslation('quote', 'id'))->toBe('Tempatnya nyaman.')
+            ->and($testimonial->rating)->toBe(5);
+    });
+
+    it('hides a testimonial and reorders testimonials from the list', function () {
+        $first = Testimonial::factory()->create(['sort_order' => 1, 'is_published' => true]);
+        $second = Testimonial::factory()->create(['sort_order' => 2, 'is_published' => true]);
+
+        Livewire::test(ListTestimonials::class)
             ->call('updateTableColumnState', 'is_published', (string) $first->getKey(), false)
             ->call('reorderTable', [(string) $second->getKey(), (string) $first->getKey()]);
 

@@ -111,6 +111,10 @@ const id = {
     'visit.map': 'Buka di Peta',
     'visit.mapTitle': 'Peta lokasi Desa Wisata Pasirnanjung Geulis',
     'visit.whatsapp': 'Hubungi WhatsApp',
+    'testimonials.eyebrow': 'Kata pengunjung',
+    'testimonials.title': 'Cerita dari para tamu',
+    'testimonials.rating': '{rating} dari 5 bintang',
+    'testimonials.more': 'Baca ulasan lainnya di Google Maps',
     'cta.title': 'Ayo Berkunjung ke Pasirnanjung',
     'cta.description':
         'Rencanakan kunjunganmu, pesan fasilitas, atau tanyakan langsung kepada pengelola desa.',
@@ -839,6 +843,10 @@ const en: Record<MessageKey, string> = {
     'visit.map': 'Open in Maps',
     'visit.mapTitle': 'Map of Pasirnanjung Geulis Tourism Village',
     'visit.whatsapp': 'Contact via WhatsApp',
+    'testimonials.eyebrow': 'Visitor voices',
+    'testimonials.title': 'Stories from our guests',
+    'testimonials.rating': '{rating} out of 5 stars',
+    'testimonials.more': 'Read more reviews on Google Maps',
     'cta.title': 'Come Visit Pasirnanjung',
     'cta.description':
         'Plan your visit, book a facility, or ask the village managers directly.',

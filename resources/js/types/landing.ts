@@ -88,6 +88,15 @@ export type EventVenue = {
     name: string;
 };
 
+export type Testimonial = {
+    id: number;
+    name: string;
+    origin: string | null;
+    quote: string;
+    rating: number | null;
+    image: string | null;
+};
+
 export type LandingProps = {
     images: { hero: string | null; about: string | null };
     video_url: string | null;
@@ -101,4 +110,5 @@ export type LandingProps = {
     events: EventSummary[];
     articles: ArticleSummary[];
     faqs: Faq[];
+    testimonials: Testimonial[];
 };

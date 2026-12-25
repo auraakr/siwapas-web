@@ -9,6 +9,7 @@ use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\LocalProduct;
 use App\Domain\Content\Models\Poster;
 use App\Domain\Content\Models\SiteSetting;
+use App\Domain\Content\Models\Testimonial;
 use App\Domain\Content\Services\SiteSettings;
 use App\Domain\Event\Enums\EventStatus;
 use App\Domain\Event\Models\Event;
@@ -32,6 +33,7 @@ it('renders the landing page even when there is no content yet', function () {
             ->where('events', [])
             ->where('articles', [])
             ->where('faqs', [])
+            ->where('testimonials', [])
             ->where('video_url', null)
             ->where('images.hero', null));
 });
@@ -320,4 +322,21 @@ describe('landing photos', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('images.hero', fn (string $url): bool => str_contains($url, 'hero.jpg')));
     });
+});
+
+it('shows published testimonials in the order the manager set and hides the rest', function () {
+    Testimonial::factory()->create(['name' => 'Kedua', 'quote' => ['id' => 'Seru sekali.'], 'rating' => null, 'sort_order' => 2]);
+    Testimonial::factory()->create(['name' => 'Pertama', 'origin' => 'Bandung', 'quote' => ['id' => 'Pemandangannya indah.'], 'rating' => 5, 'sort_order' => 1]);
+    Testimonial::factory()->create(['name' => 'Disembunyikan', 'is_published' => false]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('testimonials', 2)
+            ->where('testimonials.0.name', 'Pertama')
+            ->where('testimonials.0.origin', 'Bandung')
+            ->where('testimonials.0.quote', 'Pemandangannya indah.')
+            ->where('testimonials.0.rating', 5)
+            ->where('testimonials.1.name', 'Kedua')
+            ->where('testimonials.1.rating', null)
+            ->where('testimonials.1.image', null));
 });
