@@ -18,7 +18,7 @@ class VillageController extends Controller
      * The profile pages, in the order they appear. Only published pages with text are shown;
      * nothing is filled in for the managers.
      */
-    private const KEYS = ['profile', 'history', 'vision', 'mission', 'management', 'potential'];
+    private const KEYS = ['profile', 'history', 'vision', 'mission', 'village_head', 'management', 'potential'];
 
     public function __invoke(SiteSettings $settings, MapLinks $mapLinks): Response
     {
@@ -36,6 +36,7 @@ class VillageController extends Controller
             'history' => $this->section($pages, 'history'),
             'vision' => $this->plainText($pages->get('vision')?->body),
             'mission' => $this->listItems($pages->get('mission')?->body),
+            'head' => $this->head($pages),
             'management' => $this->section($pages, 'management'),
             'team' => TeamMember::query()
                 ->with('media')
@@ -84,6 +85,24 @@ class VillageController extends Controller
             'body' => (string) $page->body,
             'image' => $page->getFirstMediaUrl('default') ?: null,
         ];
+    }
+
+    /**
+     * The village head: the page title holds the name, the body a short narrative and the photo is a
+     * cut-out portrait. Null when the page is missing, a draft or has no text.
+     *
+     * @param  Collection<string, Page>  $pages
+     * @return array{name: string, body: string, image: string|null}|null
+     */
+    private function head(Collection $pages): ?array
+    {
+        $section = $this->section($pages, 'village_head');
+
+        if ($section === null) {
+            return null;
+        }
+
+        return ['name' => (string) $pages->get('village_head')?->title, ...$section];
     }
 
     /**

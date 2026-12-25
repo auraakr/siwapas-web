@@ -40,6 +40,7 @@ class PageResource extends Resource
         'history' => 'Profil Desa: Sejarah',
         'vision' => 'Profil Desa: Visi',
         'mission' => 'Profil Desa: Misi',
+        'village_head' => 'Profil Desa: Kepala Desa (judul = nama kepala desa)',
         'management' => 'Profil Desa: Pengelola',
         'potential' => 'Profil Desa: Potensi Desa',
         'visit_info' => 'Kunjungan Kami: Informasi Reservasi',
@@ -47,13 +48,14 @@ class PageResource extends Resource
     ];
 
     /** Sections that show a photo beside the text. */
-    private const WITH_PHOTO = ['profile', 'history', 'management', 'potential'];
+    private const WITH_PHOTO = ['profile', 'history', 'village_head', 'management', 'potential'];
 
     private const SLUGS = [
         'profile' => 'profil-desa',
         'history' => 'sejarah',
         'vision' => 'visi-misi',
         'mission' => 'misi',
+        'village_head' => 'kepala-desa',
         'management' => 'pengelola',
         'potential' => 'potensi-desa',
         'visit_info' => 'informasi-reservasi',
