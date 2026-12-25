@@ -8,6 +8,7 @@ use App\Domain\Booking\Services\AvailabilityChecker;
 use App\Domain\Booking\Services\BlockSchedule;
 use App\Domain\Booking\Services\PaymentDeadline;
 use App\Domain\Booking\Services\PriceCalculator;
+use App\Domain\Catalog\Actions\ListBusinessUnits;
 use App\Domain\Catalog\Enums\BookingUnit;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Catalog\Services\BookingChannel;
@@ -22,9 +23,15 @@ use Inertia\Response;
 
 class FacilityController extends Controller
 {
-    public function index(FacilityPresenter $presenter): Response
+    /**
+     * Rentable facilities and the supporting business units share one page; `?tab=unit-usaha` opens
+     * the business units tab directly.
+     */
+    public function index(Request $request, FacilityPresenter $presenter, ListBusinessUnits $listBusinessUnits): Response
     {
         return Inertia::render('public/facilities/index', [
+            'tab' => $request->query('tab') === 'unit-usaha' ? 'unit-usaha' : 'fasilitas',
+            'business_units' => $listBusinessUnits->handle(),
             'facilities' => Facility::query()
                 ->with('media')
                 ->where('is_active', true)

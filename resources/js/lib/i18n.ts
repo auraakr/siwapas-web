@@ -208,6 +208,16 @@ const id = {
     'facilities.step3': 'Dikonfirmasi pengelola',
     'facilities.all': 'Lihat Semua Fasilitas',
     'facilities.none': 'Belum ada fasilitas yang tersedia.',
+    'units.tabFacilities': 'Fasilitas Sewa',
+    'units.tabUnits': 'Unit Usaha',
+    'units.eyebrow': 'Unit Usaha',
+    'units.title': 'Fasilitas Penunjang Desa Wisata',
+    'units.description':
+        'Fasilitas penunjang yang bisa dinikmati pengunjung dan tidak disewakan, seperti taman bermain anak, mushola, dan toilet.',
+    'units.emptyTitle': 'Unit usaha segera hadir',
+    'units.emptyText':
+        'Pengelola sedang menyiapkan daftar unit usaha. Silakan cek kembali nanti.',
+    'units.photos': '{count} foto',
     'visit.moreQuestions': 'Belum menemukan jawabannya?',
     'booking.formTitle': 'Reservasi',
     'booking.unavailableTitle': 'Tanggal yang sudah terisi',
@@ -921,6 +931,16 @@ const en: Record<MessageKey, string> = {
     'facilities.step3': 'Confirmed by the managers',
     'facilities.all': 'See All Facilities',
     'facilities.none': 'No facilities are available yet.',
+    'units.tabFacilities': 'Rentable Facilities',
+    'units.tabUnits': 'Business Units',
+    'units.eyebrow': 'Business Units',
+    'units.title': 'Supporting Facilities of the Village',
+    'units.description':
+        "Supporting facilities that visitors can enjoy and that are not for rent, such as the children's playground, the prayer room, and the toilets.",
+    'units.emptyTitle': 'Business units coming soon',
+    'units.emptyText':
+        'The managers are preparing the list of business units. Please check back soon.',
+    'units.photos': '{count} photos',
     'visit.moreQuestions': "Didn't find your answer?",
     'booking.formTitle': 'Reservation',
     'booking.unavailableTitle': 'Dates already booked',
