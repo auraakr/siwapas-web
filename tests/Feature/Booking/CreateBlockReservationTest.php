@@ -172,6 +172,8 @@ describe('on the public pages', function () {
             'guests' => 5,
             'customer_name' => 'Budi Santoso',
             'customer_phone' => '081234567890',
+            'payment_preference' => 'transfer',
+            'terms_accepted' => '1',
             'customer_email' => 'budi@example.com',
             ...$overrides,
         ];

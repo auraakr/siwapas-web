@@ -73,6 +73,8 @@ describe('down payment deadline', function () {
             'guests' => 2,
             'customer_name' => 'Budi',
             'customer_phone' => '081234567890',
+            'payment_preference' => 'transfer',
+            'terms_accepted' => '1',
         ])->assertSessionHasErrors(['check_in' => 'Tanggal check-in terlalu dekat sehingga waktu untuk membayar DP secara online tidak cukup. Silakan pilih tanggal lain, atau hubungi pengelola via WhatsApp 081211112222 untuk sewa mendadak.']);
 
         expect(Order::count())->toBe(0)->and(Reservation::count())->toBe(0);

@@ -31,10 +31,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $holds_slot
  * @property bool $is_all_day
  * @property string|null $activity
+ * @property string|null $other_facilities
+ * @property string|null $arrival_time
+ * @property string|null $departure_time
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['order_id', 'facility_id', 'check_in', 'check_out', 'starts_at', 'ends_at', 'guests', 'price_breakdown', 'is_active', 'resource_id', 'holds_slot', 'is_all_day', 'activity'])]
+#[Fillable(['order_id', 'facility_id', 'check_in', 'check_out', 'starts_at', 'ends_at', 'guests', 'price_breakdown', 'is_active', 'resource_id', 'holds_slot', 'is_all_day', 'activity', 'other_facilities', 'arrival_time', 'departure_time'])]
 #[UseFactory(ReservationFactory::class)]
 
 class Reservation extends Model

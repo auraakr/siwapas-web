@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Booking\Services\BookingDocuments;
+use App\Domain\Payment\Actions\RecordCashPayment;
 use App\Domain\Payment\Actions\RejectPayment;
 use App\Domain\Payment\Actions\VerifyPayment;
 use App\Domain\Payment\Enums\OrderStatus;
@@ -103,6 +105,34 @@ class PaymentResource extends Resource
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup')
                     ->modalContent(fn (Payment $record) => view('filament.payment-proofs', ['payment' => $record])),
+                Tables\Actions\Action::make('cash')
+                    ->label('Catat tunai')
+                    ->icon('heroicon-o-banknotes')
+                    ->color('success')
+                    ->visible(fn (Payment $record): bool => self::awaitingCash($record))
+                    ->requiresConfirmation()
+                    ->modalHeading('Catat pembayaran tunai')
+                    ->modalDescription('Uang tunai sudah diterima petugas di lokasi. Pembayaran ditandai terverifikasi dan booking terkonfirmasi.')
+                    ->action(function (Payment $record): void {
+                        try {
+                            app(RecordCashPayment::class)->handle($record, auth()->user());
+                        } catch (InvalidOrderTransition) {
+                            Notification::make()->title('Pembayaran ini sudah diproses atau batas waktunya lewat.')->danger()->send();
+
+                            return;
+                        }
+
+                        Notification::make()->title('Pembayaran tunai dicatat.')->success()->send();
+                    }),
+                Tables\Actions\Action::make('receipt')
+                    ->label('Cetak struk')
+                    ->icon('heroicon-o-printer')
+                    ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Verified)
+                    ->action(fn (Payment $record) => response()->streamDownload(
+                        fn () => print (app(BookingDocuments::class)->receipt($record)->output()),
+                        "tanda-terima-{$record->order->code}-{$record->id}.pdf",
+                        ['Content-Type' => 'application/pdf'],
+                    )),
                 Tables\Actions\Action::make('verify')
                     ->label('Verifikasi')
                     ->icon('heroicon-o-check-circle')
@@ -175,6 +205,20 @@ class PaymentResource extends Resource
             : OrderStatus::AwaitingVerification;
 
         return $payment->status === PaymentStatus::Pending && $payment->order->status === $expected;
+    }
+
+    /**
+     * A first payment the renter chose to hand over in cash: the officer records it once the money is
+     * received, as long as the payment deadline has not passed.
+     */
+    private static function awaitingCash(Payment $payment): bool
+    {
+        $order = $payment->order;
+
+        return $payment->status === PaymentStatus::Pending
+            && $payment->type !== PaymentType::Settlement
+            && $order->status === OrderStatus::PendingPayment
+            && ($order->expires_at === null || $order->expires_at->isFuture());
     }
 
     public static function getPages(): array

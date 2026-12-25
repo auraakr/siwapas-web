@@ -18,5 +18,8 @@ final readonly class BlockReservationData
         public int $guests,
         public CustomerData $customer,
         public ?string $activity = null,
+        public ?string $otherFacilities = null,
+        public ?string $arrivalTime = null,
+        public ?string $departureTime = null,
     ) {}
 }

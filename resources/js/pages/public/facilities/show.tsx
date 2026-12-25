@@ -13,6 +13,12 @@ import {
 import { useEffect, useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Public/ReservationController';
 import FacilityGallery from '@/components/site/facility-gallery';
+import {
+    AddressField,
+    BookingFormExtras,
+    GroupField,
+    type BookingFormSettings,
+} from '@/components/site/booking-form-extras';
 import FormField from '@/components/site/form-field';
 import PageTitle from '@/components/site/page-title';
 import ReservationTerms from '@/components/site/reservation-terms';
@@ -48,6 +54,7 @@ type Props = {
     unavailable: { from: string; to: string }[];
     unavailable_slots: { from: string; to: string }[];
     dp_percentage: number;
+    booking_form: BookingFormSettings;
     quote?: Quote | null;
 };
 
@@ -240,6 +247,7 @@ export default function FacilityShow({
     unavailable,
     unavailable_slots,
     dp_percentage,
+    booking_form,
     quote,
 }: Props) {
     const { t } = useTranslation();
@@ -905,9 +913,13 @@ export default function FacilityShow({
                                             />
                                         </FormField>
                                     )}
+                                    <GroupField
+                                        settings={booking_form}
+                                        errors={errors}
+                                    />
                                     <FormField
                                         id="customer_name"
-                                        label={t('booking.name')}
+                                        label={t('booking.responsible')}
                                         error={errors.customer_name}
                                     >
                                         <Input
@@ -945,6 +957,10 @@ export default function FacilityShow({
                                             }
                                         />
                                     </FormField>
+                                    <AddressField
+                                        settings={booking_form}
+                                        errors={errors}
+                                    />
                                     <FormField
                                         id="customer_email"
                                         label={t('booking.email')}
@@ -975,6 +991,11 @@ export default function FacilityShow({
                                             className="h-11"
                                         />
                                     </FormField>
+                                    <BookingFormExtras
+                                        settings={booking_form}
+                                        errors={errors}
+                                        isTimed={isTimed}
+                                    />
                                     <Button
                                         type="submit"
                                         disabled={processing}

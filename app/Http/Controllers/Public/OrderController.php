@@ -28,6 +28,18 @@ class OrderController extends Controller
                 'kind' => $order->kind->value,
                 'status' => $order->status->value,
                 'customer_name' => $order->customer_name,
+                'payment_preference' => $order->payment_preference,
+                'form_pdf_url' => $reservation ? route('orders.form-pdf', $order) : null,
+                'receipts' => $payments
+                    ->filter(fn (Payment $payment): bool => $payment->status === PaymentStatus::Verified)
+                    ->sortBy('id')
+                    ->map(fn (Payment $payment): array => [
+                        'type' => $payment->type->value,
+                        'amount' => $payment->expected_amount,
+                        'url' => route('orders.receipt-pdf', [$order, $payment]),
+                    ])
+                    ->values()
+                    ->all(),
                 'payment_plan' => $order->requiresDownPayment() ? 'down_payment' : 'full',
                 'subtotal' => $order->subtotal,
                 'unique_code' => $order->unique_code,

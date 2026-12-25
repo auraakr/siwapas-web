@@ -629,6 +629,30 @@ const id = {
     'booking.people': 'Jumlah orang',
     'booking.activity': 'Jenis kegiatan/event',
     'booking.activityHint': 'Contoh: konser, gathering, pensi.',
+    'booking.responsible': 'Nama penanggung jawab',
+    'booking.group': 'Nama group / komunitas',
+    'booking.address': 'Alamat',
+    'booking.otherFacilities': 'Fasilitas lainnya',
+    'booking.otherFacilitiesHint':
+        'Contoh: sound system, tikar, peralatan BBQ.',
+    'booking.arrivalTime': 'Masuk jam',
+    'booking.departureTime': 'Keluar jam',
+    'booking.paymentMethod': 'Pembayaran',
+    'booking.payCash': 'Tunai (cash)',
+    'booking.payTransfer': 'Transfer bank',
+    'booking.payHint':
+        'Tunai dibayarkan ke petugas di lokasi lalu dicatat pengelola. Transfer memakai kode unik dan unggah bukti pembayaran.',
+    'booking.termsTitle': 'Catatan & tata tertib',
+    'booking.agree':
+        'Saya telah membaca dan menyetujui catatan & tata tertib di atas.',
+    'booking.optionalSuffix': '(opsional)',
+    'order.formPdf': 'Unduh form booking (PDF)',
+    'order.receiptPdf': 'Unduh tanda terima (PDF)',
+    'order.paymentMethod': 'Cara bayar',
+    'order.payCash': 'Tunai (cash) ke petugas di lokasi',
+    'order.payTransfer': 'Transfer bank',
+    'order.cashHint':
+        'Bayar tunai ke petugas di lokasi sebelum batas waktu. Pengelola akan mencatat pembayaran dan memberi tanda terima.',
     'booking.windowInfo':
         'Full Day: pukul {open}–{close} WIB, satu pemesan selama jam tersebut.',
     'booking.startWindow':
@@ -1340,6 +1364,30 @@ const en: Record<MessageKey, string> = {
     'booking.people': 'Number of people',
     'booking.activity': 'Type of activity/event',
     'booking.activityHint': 'For example: concert, gathering, school show.',
+    'booking.responsible': 'Name of the person in charge',
+    'booking.group': 'Group / community name',
+    'booking.address': 'Address',
+    'booking.otherFacilities': 'Other facilities',
+    'booking.otherFacilitiesHint':
+        'For example: sound system, mats, BBQ equipment.',
+    'booking.arrivalTime': 'Arrival time',
+    'booking.departureTime': 'Departure time',
+    'booking.paymentMethod': 'Payment',
+    'booking.payCash': 'Cash',
+    'booking.payTransfer': 'Bank transfer',
+    'booking.payHint':
+        'Cash is paid to the officer on site and recorded by the managers. A transfer uses a unique code and a proof-of-payment upload.',
+    'booking.termsTitle': 'Notes & house rules',
+    'booking.agree':
+        'I have read and agree to the notes and house rules above.',
+    'booking.optionalSuffix': '(optional)',
+    'order.formPdf': 'Download booking form (PDF)',
+    'order.receiptPdf': 'Download receipt (PDF)',
+    'order.paymentMethod': 'Payment method',
+    'order.payCash': 'Cash to the officer on site',
+    'order.payTransfer': 'Bank transfer',
+    'order.cashHint':
+        'Pay cash to the officer on site before the deadline. The managers will record the payment and give you a receipt.',
     'booking.windowInfo':
         'Full Day: {open}–{close} (WIB), one booker during those hours.',
     'booking.startWindow':

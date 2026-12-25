@@ -35,6 +35,8 @@ function stagePayload(array $overrides = []): array
         'guests' => 10,
         'customer_name' => 'Budi',
         'customer_phone' => '081234567890',
+        'payment_preference' => 'transfer',
+        'terms_accepted' => '1',
         ...$overrides,
     ];
 }

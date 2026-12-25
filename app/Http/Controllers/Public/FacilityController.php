@@ -6,6 +6,7 @@ use App\Domain\Booking\Exceptions\BookingTooSoon;
 use App\Domain\Booking\Exceptions\FacilityUnavailable;
 use App\Domain\Booking\Services\AvailabilityChecker;
 use App\Domain\Booking\Services\BlockSchedule;
+use App\Domain\Booking\Services\BookingFormSettings;
 use App\Domain\Booking\Services\PaymentDeadline;
 use App\Domain\Booking\Services\PriceCalculator;
 use App\Domain\Catalog\Actions\ListBusinessUnits;
@@ -83,6 +84,10 @@ class FacilityController extends Controller
                 'close_hour' => $facility->closeHour(),
             ] : null,
             'dp_percentage' => $paymentSettings->downPaymentPercentage(),
+            'booking_form' => [
+                'fields' => app(BookingFormSettings::class)->fields(),
+                'terms' => app(BookingFormSettings::class)->terms(app()->getLocale()),
+            ],
             // Whole-day reservations as date ranges (check-out exclusive).
             'unavailable' => $taken
                 ->filter(fn ($reservation): bool => $reservation->is_all_day)

@@ -1,5 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { Check, Clock, Info, MessageCircle } from 'lucide-react';
+import { Check, Clock, Download, Info, MessageCircle } from 'lucide-react';
 import { useId, useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Public/PaymentProofController';
 import CopyButton from '@/components/site/copy-button';
@@ -23,6 +23,9 @@ type Order = {
     kind: string;
     status: string;
     customer_name: string;
+    payment_preference: 'cash' | 'transfer' | null;
+    form_pdf_url: string | null;
+    receipts: { type: string; amount: number; url: string }[];
     payment_plan: 'down_payment' | 'full';
     subtotal: number;
     unique_code: number;
@@ -381,6 +384,9 @@ export default function OrderShow({
     const endedKey = endedKeys[order.status];
     const isDownPayment = order.payment_plan === 'down_payment';
     const remaining = order.remaining_amount ?? 0;
+    // A renter who chose cash pays the officer on site: no bank details or proof upload for the first payment.
+    const payCash =
+        order.payment_preference === 'cash' && order.can_upload_proof;
     const managersWhatsapp = site.contact.whatsapp_url
         ? withWhatsappText(
               site.contact.whatsapp_url,
@@ -583,11 +589,13 @@ export default function OrderShow({
                                 })}
                                 value={formatRupiah(order.dp_amount ?? 0)}
                             />
-                            <UniqueCodeRow
-                                label={t('order.uniqueCodeOnDp')}
-                                value={`+${order.unique_code}`}
-                                help={t('order.uniqueCodeHelpDp')}
-                            />
+                            {order.unique_code > 0 && (
+                                <UniqueCodeRow
+                                    label={t('order.uniqueCodeOnDp')}
+                                    value={`+${order.unique_code}`}
+                                    help={t('order.uniqueCodeHelpDp')}
+                                />
+                            )}
                             <AmountRow
                                 label={t('order.remaining')}
                                 value={formatRupiah(remaining)}
@@ -599,11 +607,13 @@ export default function OrderShow({
                                 label={t('order.subtotal')}
                                 value={formatRupiah(order.subtotal)}
                             />
-                            <UniqueCodeRow
-                                label={t('order.uniqueCode')}
-                                value={`+${order.unique_code}`}
-                                help={t('order.uniqueCodeHelp')}
-                            />
+                            {order.unique_code > 0 && (
+                                <UniqueCodeRow
+                                    label={t('order.uniqueCode')}
+                                    value={`+${order.unique_code}`}
+                                    help={t('order.uniqueCodeHelp')}
+                                />
+                            )}
                         </dl>
                     )}
 
@@ -629,26 +639,31 @@ export default function OrderShow({
                                         )}
                                     </p>
                                 </div>
-                                <CopyButton
-                                    value={String(
-                                        order.can_upload_settlement
-                                            ? remaining
-                                            : order.first_payment_amount,
-                                    )}
-                                />
+                                {!payCash && (
+                                    <CopyButton
+                                        value={String(
+                                            order.can_upload_settlement
+                                                ? remaining
+                                                : order.first_payment_amount,
+                                        )}
+                                    />
+                                )}
                             </div>
                             <p className="mt-2 text-xs text-muted-foreground">
                                 {t(
                                     order.can_upload_settlement
                                         ? 'order.settlementExact'
-                                        : 'order.exactAmount',
+                                        : payCash
+                                          ? 'order.cashHint'
+                                          : 'order.exactAmount',
                                 )}
                             </p>
                         </div>
                     )}
                 </section>
 
-                {(order.can_upload_proof || order.can_upload_settlement) && (
+                {((order.can_upload_proof && !payCash) ||
+                    order.can_upload_settlement) && (
                     <section className="rounded-2xl border bg-white p-5 shadow-sm">
                         <h2 className="font-serif text-lg font-semibold text-forest-900">
                             {t('order.payVia')}
@@ -680,7 +695,27 @@ export default function OrderShow({
                     </section>
                 )}
 
-                {order.can_upload_proof && (
+                {payCash && order.expires_at && (
+                    <section className="rounded-2xl border bg-white p-5 shadow-sm">
+                        <h2 className="font-serif text-lg font-semibold text-forest-900">
+                            {t('order.payCash')}
+                        </h2>
+                        <p className="mt-2 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+                            <Clock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {t(
+                                isDownPayment
+                                    ? 'order.payDpBefore'
+                                    : 'order.payBefore',
+                                { time: formatDateTime(order.expires_at) },
+                            )}
+                        </p>
+                    </section>
+                )}
+
+                {order.can_upload_proof && !payCash && (
                     <UploadProof
                         token={order.access_token}
                         title={t(
@@ -696,6 +731,37 @@ export default function OrderShow({
                         token={order.access_token}
                         title={t('order.uploadSettlementTitle')}
                     />
+                )}
+
+                {(order.form_pdf_url || order.receipts.length > 0) && (
+                    <section className="rounded-2xl border bg-white p-5 shadow-sm">
+                        <h2 className="font-serif text-lg font-semibold text-forest-900">
+                            PDF
+                        </h2>
+                        <div className="mt-3 flex flex-wrap gap-3">
+                            {order.form_pdf_url && (
+                                <Button asChild variant="outline">
+                                    <a href={order.form_pdf_url}>
+                                        <Download aria-hidden="true" />
+                                        {t('order.formPdf')}
+                                    </a>
+                                </Button>
+                            )}
+                            {order.receipts.map((receipt) => (
+                                <Button
+                                    key={receipt.url}
+                                    asChild
+                                    variant="outline"
+                                >
+                                    <a href={receipt.url}>
+                                        <Download aria-hidden="true" />
+                                        {t('order.receiptPdf')} ·{' '}
+                                        {formatRupiah(receipt.amount)}
+                                    </a>
+                                </Button>
+                            ))}
+                        </div>
+                    </section>
                 )}
             </div>
         </>

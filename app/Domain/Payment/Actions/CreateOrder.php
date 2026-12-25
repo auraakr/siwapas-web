@@ -5,6 +5,7 @@ namespace App\Domain\Payment\Actions;
 use App\Domain\Payment\DTOs\CustomerData;
 use App\Domain\Payment\Enums\OrderKind;
 use App\Domain\Payment\Enums\OrderStatus;
+use App\Domain\Payment\Enums\PaymentPreference;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Domain\Payment\Exceptions\PaymentNotPossible;
@@ -48,10 +49,13 @@ class CreateOrder
             throw PaymentNotPossible::noPaymentMethod();
         }
 
-        $uniqueCode = random_int(
-            (int) config('siwapas.payment.unique_code_min'),
-            (int) config('siwapas.payment.unique_code_max'),
-        );
+        // The unique code tells transfers apart; a cash payment is handed over in person and has none.
+        $uniqueCode = $customer->paymentPreference === PaymentPreference::Cash->value
+            ? 0
+            : random_int(
+                (int) config('siwapas.payment.unique_code_min'),
+                (int) config('siwapas.payment.unique_code_max'),
+            );
 
         $split = $downPaymentPercentage !== null
             ? $this->downPayments->split($subtotal, $downPaymentPercentage)
@@ -70,9 +74,13 @@ class CreateOrder
                     'access_token' => Str::random(48),
                     'kind' => $kind,
                     'customer_name' => $customer->name,
+                    'customer_group' => $customer->group,
                     'customer_phone' => $customer->phone,
+                    'customer_address' => $customer->address,
                     'customer_email' => $customer->email,
                     'notes' => $customer->notes,
+                    'payment_preference' => $customer->paymentPreference,
+                    'terms_accepted_at' => $customer->acceptedTerms ? now() : null,
                     'status' => OrderStatus::PendingPayment,
                     'subtotal' => $subtotal,
                     'unique_code' => $uniqueCode,

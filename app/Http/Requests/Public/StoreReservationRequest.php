@@ -3,10 +3,13 @@
 namespace App\Http\Requests\Public;
 
 use App\Domain\Booking\Services\BlockSchedule;
+use App\Domain\Booking\Services\BookingFormSettings;
 use App\Domain\Catalog\Enums\BookingUnit;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Payment\Enums\PaymentPreference;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreReservationRequest extends FormRequest
 {
@@ -49,7 +52,50 @@ class StoreReservationRequest extends FormRequest
             'customer_phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'customer_email' => ['nullable', 'email', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            ...$this->formFieldRules($facility),
         ];
+    }
+
+    /**
+     * The optional fields of the paper booking form. The managers switch each one on or off, and make
+     * it mandatory, under Pengaturan > Formulir & Struk; a switched-off field is not accepted at all.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    private function formFieldRules(?Facility $facility): array
+    {
+        $settings = app(BookingFormSettings::class);
+        $presence = fn (string $field): string => $settings->required($field) ? 'required' : 'nullable';
+        $rules = [];
+
+        if ($settings->enabled('group')) {
+            $rules['group'] = [$presence('group'), 'string', 'max:255'];
+        }
+
+        if ($settings->enabled('address')) {
+            $rules['address'] = [$presence('address'), 'string', 'max:500'];
+        }
+
+        if ($settings->enabled('other_facilities')) {
+            $rules['other_facilities'] = [$presence('other_facilities'), 'string', 'max:255'];
+        }
+
+        // Timed rentals already carry their own start and end.
+        if ($settings->enabled('arrival_time') && $facility !== null && ! $facility->booking_unit->isTimed()) {
+            $time = ['regex:/^([01]\d|2[0-3]):[0-5]\d$/'];
+            $rules['arrival_time'] = [$presence('arrival_time'), ...$time];
+            $rules['departure_time'] = [$presence('arrival_time'), ...$time];
+        }
+
+        if ($settings->enabled('payment_preference')) {
+            $rules['payment_preference'] = [$presence('payment_preference'), Rule::enum(PaymentPreference::class)];
+        }
+
+        if ($settings->terms(app()->getLocale()) !== []) {
+            $rules['terms_accepted'] = ['accepted'];
+        }
+
+        return $rules;
     }
 
     /**
@@ -102,6 +148,11 @@ class StoreReservationRequest extends FormRequest
                 ? 'The start time is not valid (for example 09:00 or 09:30).'
                 : 'Jam mulai tidak valid (contoh 09:00 atau 09:30).',
             'activity.required' => 'Jenis kegiatan/event wajib diisi.',
+            'terms_accepted.accepted' => app()->getLocale() === 'en'
+                ? 'Please agree to the notes and house rules.'
+                : 'Anda harus menyetujui catatan & tata tertib.',
+            'arrival_time.regex' => app()->getLocale() === 'en' ? 'The time is not valid (for example 09:00).' : 'Jam tidak valid (contoh 09:00).',
+            'departure_time.regex' => app()->getLocale() === 'en' ? 'The time is not valid (for example 17:00).' : 'Jam tidak valid (contoh 17:00).',
             'customer_phone.regex' => 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx.',
         ];
     }

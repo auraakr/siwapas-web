@@ -112,5 +112,7 @@ it('names the WhatsApp number saved by the managers when a booking date is too c
         'guests' => 2,
         'customer_name' => 'Budi',
         'customer_phone' => '081234567890',
+        'payment_preference' => 'transfer',
+        'terms_accepted' => '1',
     ])->assertSessionHasErrors(['check_in' => 'Tanggal check-in terlalu dekat sehingga waktu untuk membayar DP secara online tidak cukup. Silakan pilih tanggal lain, atau hubungi pengelola via WhatsApp 085733334444 untuk sewa mendadak.']);
 });

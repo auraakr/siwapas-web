@@ -35,7 +35,14 @@ class ReservationController extends Controller
             phone: $request->string('customer_phone')->toString(),
             email: $request->filled('customer_email') ? $request->string('customer_email')->toString() : null,
             notes: $request->filled('notes') ? $request->string('notes')->toString() : null,
+            group: $request->validated('group'),
+            address: $request->validated('address'),
+            paymentPreference: $request->validated('payment_preference'),
+            acceptedTerms: $request->boolean('terms_accepted'),
         );
+        $otherFacilities = $request->validated('other_facilities');
+        $arrivalTime = $request->validated('arrival_time');
+        $departureTime = $request->validated('departure_time');
 
         try {
             if ($timed) {
@@ -47,6 +54,7 @@ class ReservationController extends Controller
                     guests: $request->integer('guests'),
                     customer: $customer,
                     activity: $activity,
+                    otherFacilities: $otherFacilities,
                 ));
             } else {
                 if ($request->usesDays($facility)) {
@@ -64,6 +72,9 @@ class ReservationController extends Controller
                     guests: $request->integer('guests'),
                     customer: $customer,
                     activity: $activity,
+                    otherFacilities: $otherFacilities,
+                    arrivalTime: $arrivalTime,
+                    departureTime: $departureTime,
                 ));
             }
         } catch (BookingTooSoon) {
