@@ -3,6 +3,7 @@
 namespace App\Domain\Payment\Actions;
 
 use App\Domain\Payment\Enums\OrderStatus;
+use App\Domain\Payment\Enums\PaymentEventType;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Domain\Payment\Exceptions\InvalidOrderTransition;
@@ -41,7 +42,7 @@ class RecordCashPayment
             $locked->update(['method' => Payment::METHOD_CASH]);
             $this->transition->handle($order, OrderStatus::AwaitingVerification, $admin, 'Cash received on site.');
 
-            $this->verify->handle($locked, $admin);
+            $this->verify->handle($locked, $admin, PaymentEventType::CashRecorded);
 
             $payment->setRawAttributes($locked->refresh()->getAttributes(), true);
 

@@ -3,6 +3,7 @@
 namespace App\Domain\Payment\Actions;
 
 use App\Domain\Payment\Enums\OrderStatus;
+use App\Domain\Payment\Enums\PaymentEventType;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Domain\Payment\Enums\SettlementMethod;
@@ -44,13 +45,20 @@ class MarkOrderPaidInFull
 
             if ($pending !== null) {
                 $pending->update($verified);
+                $settlement = $pending;
             } else {
-                $locked->payments()->create([
+                $settlement = $locked->payments()->create([
                     'type' => PaymentType::Settlement,
                     'expected_amount' => (int) $locked->remaining_amount,
                     ...$verified,
                 ]);
             }
+
+            $settlement->recordEvent(
+                $method === SettlementMethod::Cash ? PaymentEventType::CashRecorded : PaymentEventType::Verified,
+                $admin,
+                $note,
+            );
 
             $label = $method === SettlementMethod::Cash
                 ? 'Settled in cash on site.'

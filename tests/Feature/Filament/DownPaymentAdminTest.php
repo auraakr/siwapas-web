@@ -10,6 +10,7 @@ use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Services\PaymentSettings;
 use App\Filament\Pages\PaymentSettingsPage;
 use App\Filament\Resources\PaymentResource\Pages\ManagePayments;
+use App\Filament\Resources\PaymentResource\Pages\ViewPayment;
 use App\Filament\Resources\ReservationResource\Pages\ListReservations;
 use App\Filament\Resources\ReservationResource\Pages\ViewReservation;
 use App\Models\User;
@@ -84,15 +85,17 @@ it('requires a settlement note when the managers cancel', function () {
         ->and($reservation->order->fresh()->resolution_note)->toBe('DP dikembalikan');
 });
 
-it('lets the admin verify a settlement proof from the payments list', function () {
+it('lets the admin verify a settlement proof from the payment detail page', function () {
     $order = Order::factory()->withDownPayment()->create(['status' => OrderStatus::AwaitingSettlementVerification]);
     $settlement = Payment::factory()->settlement()->for($order)->create();
 
     Livewire::test(ManagePayments::class)
-        ->assertTableColumnFormattedStateSet('type', 'Pelunasan', $settlement)
-        ->assertTableActionVisible('verify', $settlement)
-        ->callTableAction('verify', $settlement)
-        ->assertHasNoTableActionErrors();
+        ->assertTableColumnFormattedStateSet('type', 'Pelunasan', $settlement);
+
+    Livewire::test(ViewPayment::class, ['record' => $settlement->getRouteKey()])
+        ->assertSee('Pelunasan')
+        ->callAction('verify', arguments: ['payment' => $settlement->id])
+        ->assertHasNoActionErrors();
 
     expect($settlement->fresh()->status)->toBe(PaymentStatus::Verified)
         ->and($order->fresh()->status)->toBe(OrderStatus::PaidInFull);

@@ -11,9 +11,11 @@ use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentProof;
 use App\Filament\Resources\BankAccountResource\Pages\ManageBankAccounts;
 use App\Filament\Resources\PaymentResource\Pages\ManagePayments;
+use App\Filament\Resources\PaymentResource\Pages\ViewPayment;
 use App\Filament\Resources\ReservationResource\Pages\EditReservation;
 use App\Filament\Resources\ReservationResource\Pages\ListReservations;
 use App\Models\User;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -106,6 +108,11 @@ describe('booking / reservasi', function () {
     });
 });
 
+function paymentPage(Payment $payment): Testable
+{
+    return Livewire::test(ViewPayment::class, ['record' => $payment->getRouteKey()]);
+}
+
 describe('pembayaran', function () {
     function paymentAwaitingDecision(): Payment
     {
@@ -116,9 +123,9 @@ describe('pembayaran', function () {
         $payment = paymentAwaitingDecision();
         $admin = auth()->user();
 
-        Livewire::test(ManagePayments::class)
-            ->callTableAction('verify', $payment)
-            ->assertHasNoTableActionErrors();
+        paymentPage($payment)
+            ->callAction('verify', arguments: ['payment' => $payment->id])
+            ->assertHasNoActionErrors();
 
         expect($payment->fresh()->status)->toBe(PaymentStatus::Verified)
             ->and($payment->fresh()->verified_by)->toBe($admin->id)
@@ -129,9 +136,9 @@ describe('pembayaran', function () {
         $payment = paymentAwaitingDecision();
         $reservation = Reservation::factory()->create(['order_id' => $payment->order_id]);
 
-        Livewire::test(ManagePayments::class)
-            ->callTableAction('reject', $payment, ['reason' => 'Nominal tidak sesuai'])
-            ->assertHasNoTableActionErrors();
+        paymentPage($payment)
+            ->callAction('reject', ['reason' => 'Nominal tidak sesuai'], ['payment' => $payment->id])
+            ->assertHasNoActionErrors();
 
         expect($payment->fresh()->status)->toBe(PaymentStatus::Rejected)
             ->and($payment->fresh()->rejection_reason)->toBe('Nominal tidak sesuai')
@@ -143,9 +150,9 @@ describe('pembayaran', function () {
         $payment = paymentAwaitingDecision();
         $reservation = Reservation::factory()->create(['order_id' => $payment->order_id]);
 
-        Livewire::test(ManagePayments::class)
-            ->callTableAction('reject', $payment, ['reason' => 'Bukti palsu', 'permanent' => true])
-            ->assertHasNoTableActionErrors();
+        paymentPage($payment)
+            ->callAction('reject', ['reason' => 'Bukti palsu', 'permanent' => true], ['payment' => $payment->id])
+            ->assertHasNoActionErrors();
 
         expect($payment->order->fresh()->status)->toBe(OrderStatus::Rejected)
             ->and($reservation->fresh()->is_active)->toBeFalse();
@@ -154,9 +161,9 @@ describe('pembayaran', function () {
     it('requires a reason to reject', function () {
         $payment = paymentAwaitingDecision();
 
-        Livewire::test(ManagePayments::class)
-            ->callTableAction('reject', $payment, ['reason' => ''])
-            ->assertHasTableActionErrors(['reason']);
+        paymentPage($payment)
+            ->callAction('reject', ['reason' => ''], ['payment' => $payment->id])
+            ->assertHasActionErrors(['reason']);
 
         expect($payment->fresh()->status)->toBe(PaymentStatus::Pending);
     });
@@ -166,20 +173,22 @@ describe('pembayaran', function () {
         $unpaid = Payment::factory()->for(Order::factory()->create())->create();
         $done = Payment::factory()->verified()->for(Order::factory()->confirmed()->create())->create();
 
-        Livewire::test(ManagePayments::class)
-            ->assertTableActionVisible('verify', $waiting)
-            ->assertTableActionVisible('reject', $waiting)
-            ->assertTableActionHidden('verify', $unpaid)
-            ->assertTableActionHidden('reject', $done)
-            ->assertTableActionDoesNotExist('delete');
+        Livewire::test(ManagePayments::class)->assertTableActionDoesNotExist('delete');
+
+        $page = fn (Payment $payment) => paymentPage($payment)->instance();
+
+        expect($page($waiting)->canDecide($waiting, $waiting->order))->toBeTrue()
+            ->and($page($unpaid)->canDecide($unpaid, $unpaid->order))->toBeFalse()
+            ->and($page($done)->canDecide($done, $done->order))->toBeFalse();
+
+        paymentPage($waiting)->assertSee('Verifikasi')->assertSee('Tolak');
+        paymentPage($done)->assertDontSee('Tolak');
     });
 
-    it('shows the proofs of a payment', function () {
+    it('shows the proofs of a payment on its detail page', function () {
         [, $payment, $proof] = orderAwaitingVerification();
 
-        Livewire::test(ManagePayments::class)
-            ->mountTableAction('proofs', $payment)
-            ->assertSee($proof->original_name);
+        paymentPage($payment)->assertSee($proof->original_name);
     });
 });
 

@@ -48,7 +48,7 @@ class PaymentsAwaitingVerification extends BaseWidget
                 Tables\Actions\Action::make('review')
                     ->label('Periksa')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (): string => PaymentResource::getUrl()),
+                    ->url(fn (Payment $record): string => PaymentResource::getUrl('view', ['record' => $record])),
             ])
             ->paginated([5])
             ->emptyStateHeading('Tidak ada pembayaran yang menunggu')

@@ -17,6 +17,14 @@ import { useTranslation, type MessageKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { withWhatsappText } from '@/lib/whatsapp';
 
+type PaymentHistoryItem = {
+    type: 'full' | 'dp' | 'settlement';
+    amount: number;
+    status: 'pending' | 'verified' | 'rejected';
+    method: 'cash' | 'transfer';
+    events: { type: string; note: string | null; at: string | null }[];
+};
+
 type Order = {
     code: string;
     access_token: string;
@@ -26,6 +34,7 @@ type Order = {
     payment_preference: 'cash' | 'transfer' | null;
     form_pdf_url: string | null;
     receipts: { type: string; amount: number; url: string }[];
+    payment_history: PaymentHistoryItem[];
     payment_plan: 'down_payment' | 'full';
     subtotal: number;
     unique_code: number;
@@ -737,6 +746,8 @@ export default function OrderShow({
                     />
                 )}
 
+                <PaymentHistory items={order.payment_history} />
+
                 {(order.form_pdf_url || order.receipts.length > 0) && (
                     <section className="rounded-2xl border bg-white p-5 shadow-sm">
                         <h2 className="font-serif text-lg font-semibold text-forest-900">
@@ -769,5 +780,100 @@ export default function OrderShow({
                 )}
             </div>
         </>
+    );
+}
+
+const historyStatusTones: Record<PaymentHistoryItem['status'], string> = {
+    pending: 'bg-amber-100 text-amber-900',
+    verified: 'bg-emerald-100 text-emerald-900',
+    rejected: 'bg-rose-100 text-rose-900',
+};
+
+function PaymentHistory({ items }: { items: PaymentHistoryItem[] }) {
+    const { t } = useTranslation();
+
+    if (items.length === 0) {
+        return null;
+    }
+
+    return (
+        <section className="rounded-2xl border bg-white p-5 shadow-sm">
+            <h2 className="font-serif text-lg font-semibold text-forest-900">
+                {t('history.title')}
+            </h2>
+            <div className="mt-4 space-y-4">
+                {items.map((item, index) => {
+                    const reopened = item.events.at(-1)?.type === 'reopened';
+                    const reopenedNote = item.events.at(-1)?.note;
+
+                    return (
+                        <div
+                            key={index}
+                            className="bg-cream-50/60 rounded-xl border p-4"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="font-semibold text-forest-900">
+                                    {t(
+                                        `history.type.${item.type}` as MessageKey,
+                                    )}{' '}
+                                    · {formatRupiah(item.amount)}
+                                    <span className="ml-2 text-sm font-normal text-muted-foreground">
+                                        {t(
+                                            `history.method.${item.method}` as MessageKey,
+                                        )}
+                                    </span>
+                                </p>
+                                <span
+                                    className={cn(
+                                        'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                        historyStatusTones[item.status],
+                                    )}
+                                >
+                                    {t(
+                                        `history.status.${item.status}` as MessageKey,
+                                    )}
+                                </span>
+                            </div>
+
+                            {reopened && (
+                                <p
+                                    role="status"
+                                    className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
+                                >
+                                    {t('history.reopenedNotice', {
+                                        reason: reopenedNote ?? '-',
+                                    })}
+                                </p>
+                            )}
+
+                            <ol className="mt-3 space-y-2 border-l-2 border-forest-100 pl-4">
+                                {item.events.map((event, eventIndex) => (
+                                    <li key={eventIndex} className="text-sm">
+                                        <p className="font-medium text-forest-900">
+                                            {t(
+                                                `history.event.${event.type}` as MessageKey,
+                                            )}
+                                        </p>
+                                        {event.at && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {formatDateTime(event.at)}
+                                            </p>
+                                        )}
+                                        {event.note && (
+                                            <p className="mt-1 text-muted-foreground">
+                                                <span className="font-medium">
+                                                    {t('history.note')}:
+                                                </span>{' '}
+                                                {event.note}
+                                            </p>
+                                        )}
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                    );
+                })}
+            </div>
+        </section>
     );
 }

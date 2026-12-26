@@ -17,6 +17,7 @@ use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Services\RupiahInWords;
 use App\Filament\Pages\BookingFormSettingsPage;
 use App\Filament\Resources\PaymentResource\Pages\ManagePayments;
+use App\Filament\Resources\PaymentResource\Pages\ViewPayment;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -275,13 +276,14 @@ describe('recording a cash payment', function () {
         $payment = Payment::factory()->downPayment()->create(['order_id' => $order->id]);
 
         Livewire::test(ManagePayments::class)
-            ->assertTableActionVisible('cash', $payment)
-            ->assertTableActionHidden('receipt', $payment)
-            ->callTableAction('cash', $payment)
-            ->assertHasNoTableActionErrors();
+            ->assertTableActionHidden('receipt', $payment);
+
+        Livewire::test(ViewPayment::class, ['record' => $payment->getRouteKey()])
+            ->assertSee('Catat tunai')
+            ->callAction('cash', arguments: ['payment' => $payment->id])
+            ->assertHasNoActionErrors();
 
         Livewire::test(ManagePayments::class)
-            ->assertTableActionHidden('cash', $payment->fresh())
             ->assertTableActionVisible('receipt', $payment->fresh())
             ->callTableAction('receipt', $payment->fresh())
             ->assertFileDownloaded("tanda-terima-{$order->code}-{$payment->id}.pdf");
