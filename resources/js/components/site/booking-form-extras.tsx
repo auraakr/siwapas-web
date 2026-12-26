@@ -1,4 +1,4 @@
-import FormField from '@/components/site/form-field';
+import FormField, { RequiredMark } from '@/components/site/form-field';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/lib/i18n';
 
@@ -87,7 +87,7 @@ export function AddressField({
     );
 }
 
-export function BookingFormExtras({
+export function ScheduleExtras({
     settings,
     errors,
     isTimed,
@@ -98,8 +98,7 @@ export function BookingFormExtras({
 }) {
     const { t } = useTranslation();
     const label = useLabel();
-    const { other_facilities, arrival_time, payment_preference } =
-        settings.fields;
+    const { other_facilities, arrival_time } = settings.fields;
 
     return (
         <>
@@ -162,7 +161,23 @@ export function BookingFormExtras({
                     </FormField>
                 </div>
             )}
+        </>
+    );
+}
 
+export function PaymentAndTerms({
+    settings,
+    errors,
+}: {
+    settings: BookingFormSettings;
+    errors: Errors;
+}) {
+    const { t } = useTranslation();
+    const label = useLabel();
+    const { payment_preference } = settings.fields;
+
+    return (
+        <>
             {payment_preference?.enabled && (
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm leading-none font-medium">
@@ -170,6 +185,7 @@ export function BookingFormExtras({
                             t('booking.paymentMethod'),
                             payment_preference.required,
                         )}
+                        {payment_preference.required && <RequiredMark />}
                     </legend>
                     <div className="grid grid-cols-2 gap-3">
                         {(
@@ -222,7 +238,10 @@ export function BookingFormExtras({
                             required
                             className="mt-1 accent-forest-700"
                         />
-                        {t('booking.agree')}
+                        <span>
+                            {t('booking.agree')}
+                            <RequiredMark />
+                        </span>
                     </label>
                     {errors.terms_accepted && (
                         <p className="text-sm text-destructive">

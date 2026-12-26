@@ -1,11 +1,15 @@
 <?php
 
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Booking\Services\BookingDocuments;
 use App\Domain\Booking\Services\BookingFormSettings;
 use App\Domain\Catalog\Models\Facility;
+use App\Domain\Payment\Actions\MarkOrderPaidInFull;
 use App\Domain\Payment\Actions\RecordCashPayment;
 use App\Domain\Payment\Enums\OrderStatus;
 use App\Domain\Payment\Enums\PaymentStatus;
+use App\Domain\Payment\Enums\PaymentType;
+use App\Domain\Payment\Enums\SettlementMethod;
 use App\Domain\Payment\Exceptions\InvalidOrderTransition;
 use App\Domain\Payment\Models\BankAccount;
 use App\Domain\Payment\Models\Order;
@@ -190,6 +194,26 @@ describe('PDF documents', function () {
 
         $this->get(route('orders.receipt-pdf', [$order, $pending]))->assertNotFound();
         $this->get(route('orders.receipt-pdf', [$order, $other]))->assertNotFound();
+    });
+
+    it('writes how each payment was made on its receipt, also for the settlement', function () {
+        $admin = User::factory()->admin()->create();
+        $order = Order::factory()->dpPaid()->create();
+        Reservation::factory()->create(['order_id' => $order->id]);
+
+        app(MarkOrderPaidInFull::class)->handle($order, $admin, SettlementMethod::Cash);
+        $cash = $order->payments()->where('type', PaymentType::Settlement)->firstOrFail();
+        $html = app(BookingDocuments::class)->receipt($cash)->getDomPDF()->outputHtml();
+
+        expect($cash->method)->toBe(Payment::METHOD_CASH)
+            ->and($html)->toContain('Pelunasan')
+            ->and($html)->toContain('Cara bayar')
+            ->and($html)->toContain('Tunai');
+
+        $transfer = Payment::factory()->downPayment()->verified()->create(['order_id' => $order->id]);
+        $html = app(BookingDocuments::class)->receipt($transfer)->getDomPDF()->outputHtml();
+
+        expect($html)->toContain('Transfer bank')->not->toContain('Tunai');
     });
 
     it('lists the booking form and the receipts on the order page', function () {

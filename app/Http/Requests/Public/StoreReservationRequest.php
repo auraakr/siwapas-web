@@ -137,6 +137,11 @@ class StoreReservationRequest extends FormRequest
             || ($facility->booking_unit === BookingUnit::PerDay && ! $facility->checks_availability);
     }
 
+    private function text(string $indonesian, string $english): string
+    {
+        return app()->getLocale() === 'en' ? $english : $indonesian;
+    }
+
     /**
      * @return array<string, string>
      */
@@ -147,7 +152,22 @@ class StoreReservationRequest extends FormRequest
             'start_time.regex' => app()->getLocale() === 'en'
                 ? 'The start time is not valid (for example 09:00 or 09:30).'
                 : 'Jam mulai tidak valid (contoh 09:00 atau 09:30).',
-            'activity.required' => 'Jenis kegiatan/event wajib diisi.',
+            'activity.required' => 'Jenis kegiatan/event wajib diisi untuk fasilitas ini, agar pengelola menyiapkan tempatnya.',
+            'customer_name.required' => $this->text('Nama penanggung jawab wajib diisi, agar pengelola tahu siapa yang dihubungi untuk booking ini.', 'The name of the person in charge is required, so the managers know who to contact.'),
+            'customer_phone.required' => $this->text('Nomor WhatsApp wajib diisi, karena pengelola mengonfirmasi booking lewat WhatsApp.', 'A WhatsApp number is required, because the managers confirm bookings on WhatsApp.'),
+            'guests.required' => $this->text('Jumlah tamu wajib diisi, minimal 1 orang.', 'The number of guests is required, at least 1.'),
+            'payment_preference.required' => $this->text('Pilih cara pembayaran dulu: tunai atau transfer bank.', 'Choose how you will pay first: cash or bank transfer.'),
+            'payment_preference.enum' => $this->text('Cara pembayaran tidak dikenali. Pilih tunai atau transfer bank.', 'Unknown payment method. Choose cash or bank transfer.'),
+            'group.required' => $this->text('Nama group / komunitas wajib diisi untuk booking ini.', 'The group / community name is required for this booking.'),
+            'address.required' => $this->text('Alamat wajib diisi, agar pengelola tahu asal rombongan.', 'The address is required, so the managers know where the group comes from.'),
+            'other_facilities.required' => $this->text('Fasilitas lainnya wajib diisi.', 'Other facilities is required.'),
+            'arrival_time.required' => $this->text('Jam masuk wajib diisi, agar petugas siap menyambut rombongan.', 'The arrival time is required, so the officer is ready to welcome the group.'),
+            'departure_time.required' => $this->text('Jam keluar wajib diisi, agar jadwal sewa tidak bentrok.', 'The departure time is required, so rental times do not overlap.'),
+            'date.required' => $this->text('Pilih tanggal sewa dulu. Ketersediaan dan harga dihitung dari tanggal ini.', 'Pick the rental date first. Availability and price are calculated from it.'),
+            'check_in.required' => $this->text('Pilih tanggal check-in dulu. Ketersediaan dan harga dihitung dari tanggal ini.', 'Pick the check-in date first. Availability and price are calculated from it.'),
+            'check_out.required' => $this->text('Pilih tanggal check-out dulu. Tanggalnya harus setelah check-in.', 'Pick the check-out date first. It must be after the check-in date.'),
+            'start_time.required' => $this->text('Pilih jam mulai dulu. Jam yang sudah terisi tidak bisa dipilih.', 'Pick a start time first. Times that are already booked cannot be chosen.'),
+            'customer_email.email' => $this->text('Format email tidak valid. Contoh yang benar: nama@email.com.', 'This email address is not valid. A correct example: name@email.com.'),
             'terms_accepted.accepted' => app()->getLocale() === 'en'
                 ? 'Please agree to the notes and house rules.'
                 : 'Anda harus menyetujui catatan & tata tertib.',

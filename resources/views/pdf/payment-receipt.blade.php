@@ -38,10 +38,11 @@
             <tr>
                 <td class="label">Untuk pembayaran</td><td class="colon">:</td>
                 <td>{{ $docs['receipt_purpose'] }}: <strong>{{ mb_strtoupper((string) $facility) }}</strong><br>
-                    {{ $kind }} · {{ $method }}<br>
+                    {{ $kind }}<br>
                     Total sewa {{ $total }}@if ($showBalance) · sisa pelunasan {{ $remaining }}@endif
                 </td>
             </tr>
+            <tr><td class="label">Cara bayar</td><td class="colon">:</td><td><strong>{{ $method }}</strong></td></tr>
         </table>
 
         <div style="margin-top: 12px;"><span class="amount">{{ $amount }}</span></div>

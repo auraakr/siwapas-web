@@ -626,9 +626,13 @@ export default function OrderShow({
                                         {t(
                                             order.can_upload_settlement
                                                 ? 'order.transferSettlement'
-                                                : isDownPayment
-                                                  ? 'order.transferDp'
-                                                  : 'order.total',
+                                                : payCash
+                                                  ? isDownPayment
+                                                      ? 'order.cashDp'
+                                                      : 'order.cashTotal'
+                                                  : isDownPayment
+                                                    ? 'order.transferDp'
+                                                    : 'order.total',
                                         )}
                                     </p>
                                     <p className="font-serif text-2xl font-semibold text-forest-900">
