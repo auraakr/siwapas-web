@@ -19,6 +19,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Security
+    |--------------------------------------------------------------------------
+    |
+    | Admins are signed out after this many minutes without activity (0 turns it off), and
+    | entries of the security log are kept for the given number of days.
+    |
+    */
+
+    'security' => [
+        'admin_idle_minutes' => (int) env('ADMIN_IDLE_MINUTES', 60),
+        'log_retention_days' => (int) env('SECURITY_LOG_RETENTION_DAYS', 180),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Public Contact Details
     |--------------------------------------------------------------------------
     |

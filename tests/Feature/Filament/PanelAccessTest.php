@@ -31,10 +31,10 @@ it('forbids registered visitors who are not admins', function (string $url) {
     $this->get($url)->assertForbidden();
 })->with($adminPages);
 
-it('lets admins open every admin page', function (string $url) {
-    $this->actingAs(User::factory()->admin()->create());
+it('lets the owner open every admin page', function (string $url) {
+    $this->actingAs(User::factory()->owner()->create());
 
-    $this->get($url)->assertOk();
+    $this->withSession(['auth.password_confirmed_at' => time()])->get($url)->assertOk();
 })->with($adminPages);
 
 it('signs admins out from the panel and returns them to the public site', function () {

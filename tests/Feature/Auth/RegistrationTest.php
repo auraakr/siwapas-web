@@ -1,25 +1,24 @@
 <?php
 
-use Laravel\Fortify\Features;
+use App\Models\User;
 
-beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::registration());
+test('there is no public registration page', function () {
+    $this->get('/register')->assertNotFound();
 });
 
-test('registration screen can be rendered', function () {
-    $response = $this->get(route('register'));
-
-    $response->assertOk();
-});
-
-test('new users can register', function () {
-    $response = $this->post(route('register.store'), [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
+test('nobody can register an account, whatever the request says', function () {
+    $this->post('/register', [
+        'name' => 'Nakal',
+        'email' => 'nakal@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-    ]);
+        'role' => 'owner',
+    ])->assertStatus(404);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertGuest();
+    expect(User::where('email', 'nakal@example.com')->exists())->toBeFalse();
+});
+
+test('the login page offers no sign-up link', function () {
+    $this->get(route('login'))->assertOk()->assertDontSee('Daftar');
 });

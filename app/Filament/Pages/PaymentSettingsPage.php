@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Payment\Services\PaymentSettings;
+use App\Filament\Support\OwnerOnlyPage;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -19,6 +20,7 @@ use Filament\Pages\Page;
 class PaymentSettingsPage extends Page implements HasForms
 {
     use InteractsWithForms;
+    use OwnerOnlyPage;
 
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
 

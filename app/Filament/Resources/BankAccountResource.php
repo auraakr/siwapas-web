@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Domain\Payment\Enums\PaymentMethodType;
 use App\Domain\Payment\Models\BankAccount;
 use App\Filament\Resources\BankAccountResource\Pages;
+use App\Filament\Support\OwnerOnlyResource;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -14,6 +15,8 @@ use Filament\Tables\Table;
 
 class BankAccountResource extends Resource
 {
+    use OwnerOnlyResource;
+
     protected static ?string $model = BankAccount::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-qr-code';

@@ -141,7 +141,7 @@ describe('settings of the form and documents', function () {
     });
 
     it('is editable on the admin page', function () {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->owner()->create());
 
         Livewire::test(BookingFormSettingsPage::class)
             ->fillForm([

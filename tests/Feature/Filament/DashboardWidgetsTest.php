@@ -12,7 +12,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->admin()->create());
+    $this->actingAs(User::factory()->owner()->create());
 });
 
 it('counts the work that is waiting for the admin', function () {

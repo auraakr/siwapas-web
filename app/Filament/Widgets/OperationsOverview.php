@@ -19,6 +19,8 @@ class OperationsOverview extends StatsOverviewWidget
 {
     protected static bool $isLazy = false;
 
+    protected static ?string $pollingInterval = null;
+
     protected static ?int $sort = 1;
 
     protected function getStats(): array

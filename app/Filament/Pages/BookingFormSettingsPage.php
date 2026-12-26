@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Booking\Services\BookingFormSettings;
+use App\Filament\Support\OwnerOnlyPage;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -19,6 +20,7 @@ use Filament\Pages\Page;
 class BookingFormSettingsPage extends Page implements HasForms
 {
     use InteractsWithForms;
+    use OwnerOnlyPage;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
 

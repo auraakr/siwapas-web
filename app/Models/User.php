@@ -22,6 +22,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property UserRole $role
+ * @property bool $is_active
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -49,6 +50,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'is_active' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
@@ -58,8 +60,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         return $this->isAdmin();
     }
 
+    /**
+     * Whether the account works in the admin panel: an owner or staff account that is switched on.
+     */
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin;
+        return $this->is_active && in_array($this->role, UserRole::panelRoles(), true);
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->is_active && $this->role === UserRole::Owner;
     }
 }

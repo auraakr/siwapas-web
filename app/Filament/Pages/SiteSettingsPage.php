@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Domain\Catalog\Models\Facility;
 use App\Domain\Content\Models\SiteSetting;
 use App\Domain\Content\Services\SiteSettings;
+use App\Filament\Support\OwnerOnlyPage;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -21,6 +22,7 @@ use Filament\Pages\Page;
 class SiteSettingsPage extends Page implements HasForms
 {
     use InteractsWithForms;
+    use OwnerOnlyPage;
 
     protected static ?string $navigationIcon = 'heroicon-o-adjustments-horizontal';
 

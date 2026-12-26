@@ -19,7 +19,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->admin()->create());
+    $this->actingAs(User::factory()->owner()->create());
 });
 
 function reservationFor(OrderStatus $status): Reservation

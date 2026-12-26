@@ -17,7 +17,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->admin()->create());
+    $this->actingAs(User::factory()->owner()->create());
 });
 
 function dpReservation(OrderStatus $status = OrderStatus::DpPaid): Reservation

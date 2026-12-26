@@ -67,7 +67,7 @@ describe('visual panel photo', function () {
         $this->get(route($route))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('authImage', fn (?string $url): bool => str_contains((string) $url, 'hero.jpg')));
-    })->with(['login', 'register', 'password.request']);
+    })->with(['login', 'password.request']);
 
     it('does not look it up on other pages', function () {
         $this->get(route('facilities.index'))

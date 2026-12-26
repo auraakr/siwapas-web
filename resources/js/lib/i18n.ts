@@ -543,7 +543,6 @@ const id = {
     'auth.remember': 'Ingat saya',
     'auth.forgotLink': 'Lupa password?',
     'auth.or': 'atau',
-    'auth.noAccount': 'Belum punya akun?',
     'auth.haveAccount': 'Sudah punya akun?',
     'auth.backToLogin': 'Kembali ke halaman masuk',
     'auth.logout': 'Keluar',
@@ -554,11 +553,6 @@ const id = {
     'auth.login.description':
         'Masukkan email dan kata sandi untuk melanjutkan.',
     'auth.login.submit': 'Masuk',
-    'auth.register.link': 'Daftar',
-    'auth.register.title': 'Buat akun baru',
-    'auth.register.description':
-        'Isi data di bawah ini. Memesan fasilitas tetap bisa tanpa akun.',
-    'auth.register.submit': 'Buat akun',
     'auth.forgot.title': 'Lupa password',
     'auth.forgot.description':
         'Tulis emailmu, kami kirim tautan untuk membuat kata sandi baru.',
@@ -1357,7 +1351,6 @@ const en: Record<MessageKey, string> = {
     'auth.remember': 'Remember me',
     'auth.forgotLink': 'Forgot password?',
     'auth.or': 'or',
-    'auth.noAccount': 'No account yet?',
     'auth.haveAccount': 'Already have an account?',
     'auth.backToLogin': 'Back to sign in',
     'auth.logout': 'Sign out',
@@ -1367,11 +1360,6 @@ const en: Record<MessageKey, string> = {
     'auth.login.title': 'Sign in to your account',
     'auth.login.description': 'Enter your email and password to continue.',
     'auth.login.submit': 'Sign in',
-    'auth.register.link': 'Register',
-    'auth.register.title': 'Create an account',
-    'auth.register.description':
-        'Fill in your details. Booking a facility never requires an account.',
-    'auth.register.submit': 'Create account',
     'auth.forgot.title': 'Forgot password',
     'auth.forgot.description':
         'Enter your email and we will send a link to set a new password.',

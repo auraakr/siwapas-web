@@ -29,7 +29,8 @@ class DatabaseSeeder extends Seeder
         $admin->forceFill([
             'name' => config('siwapas.admin.name'),
             'password' => $password,
-            'role' => UserRole::Admin,
+            'role' => UserRole::Owner,
+            'is_active' => true,
             'email_verified_at' => now(),
         ])->save();
     }

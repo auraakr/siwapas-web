@@ -83,7 +83,7 @@ describe('seeding sample data', function () {
 
         $this->seed(DatabaseSeeder::class);
 
-        expect(User::query()->where('email', 'admin@desa.test')->value('role')?->value)->toBe('admin')
+        expect(User::query()->where('email', 'admin@desa.test')->value('role')?->value)->toBe('owner')
             ->and(Destination::count())->toBe(0);
     });
 });
