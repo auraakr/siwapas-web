@@ -18,6 +18,7 @@ use App\Domain\Payment\Models\Order;
 use App\Filament\Resources\ReservationResource\Pages;
 use App\Filament\Support\OrderStatusPresenter;
 use App\Filament\Support\PaymentPresenter;
+use Carbon\CarbonImmutable;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -174,14 +175,26 @@ class ReservationResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['order', 'facility', 'resource']))
             ->columns([
+                Tables\Columns\TextColumn::make('arrival')
+                    ->label('Mulai')
+                    ->badge()
+                    ->state(fn (Reservation $record): string => self::arrivalLabel($record))
+                    ->color(fn (Reservation $record): string => self::arrivalColor($record)),
                 Tables\Columns\TextColumn::make('order.code')->label('Kode')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('order.customer_name')->label('Pemesan')->searchable(),
-                Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas'),
-                Tables\Columns\TextColumn::make('activity')->label('Kegiatan')->placeholder('-')->toggleable(),
+                Tables\Columns\TextColumn::make('order.customer_name')
+                    ->label('Pemesan')
+                    ->searchable()
+                    ->description(fn (Reservation $record): string => collect([$record->order->customer_group, $record->order->customer_phone])->filter()->implode(' · ')),
+                Tables\Columns\TextColumn::make('facility.name')
+                    ->label('Fasilitas')
+                    ->description(fn (Reservation $record): ?string => $record->activity),
                 Tables\Columns\TextColumn::make('check_in')->label('Jadwal')->state(fn (Reservation $record): string => $record->scheduleLabel())->sortable(),
-                Tables\Columns\TextColumn::make('order.subtotal')->label('Harga lunas')->money('IDR', locale: 'id'),
-                Tables\Columns\TextColumn::make('order.dp_amount')->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh'),
-                Tables\Columns\TextColumn::make('order.remaining_amount')->label('Sisa')->money('IDR', locale: 'id')->placeholder('-'),
+                Tables\Columns\TextColumn::make('guests')->label('Tamu')->suffix(' orang'),
+                Tables\Columns\TextColumn::make('other_facilities')
+                    ->label('Perlu disiapkan')
+                    ->placeholder('-')
+                    ->wrap()
+                    ->description(fn (Reservation $record): ?string => self::hoursLabel($record)),
                 Tables\Columns\TextColumn::make('order.status')
                     ->label('Status')
                     ->badge()
@@ -189,10 +202,20 @@ class ReservationResource extends Resource
                     ->color(fn (OrderStatus $state): string => OrderStatusPresenter::color($state)),
                 Tables\Columns\TextColumn::make('settlement')
                     ->label('Pelunasan')
-                    ->state(fn (Reservation $record): string => self::settlementLabel($record->order))
-                    ->toggleable(),
+                    ->state(fn (Reservation $record): string => self::settlementLabel($record->order)),
+                Tables\Columns\TextColumn::make('order.remaining_amount')->label('Sisa ditagih')->money('IDR', locale: 'id')->placeholder('-'),
+                Tables\Columns\TextColumn::make('order.subtotal')->label('Harga lunas')->money('IDR', locale: 'id')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('order.dp_amount')->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
+            ->groups([
+                Tables\Grouping\Group::make('check_in')
+                    ->label('Tanggal check-in')
+                    ->collapsible()
+                    ->titlePrefixedWithLabel(false)
+                    ->getTitleFromRecordUsing(fn (Reservation $record): string => self::dayTitle($record)),
+            ])
+            ->defaultGroup('check_in')
             ->filters([
                 Tables\Filters\SelectFilter::make('resource_id')
                     ->label('Tempat')
@@ -289,6 +312,68 @@ class ReservationResource extends Resource
                     ->modalDescription('Hanya reservasi yang sudah dibatalkan atau kedaluwarsa dan tanpa bukti transfer yang dapat dihapus. Pesanan dan pembayaran terkait ikut terhapus.')
                     ->using(fn (Reservation $record) => $record->order->delete()),
             ]);
+    }
+
+    /**
+     * "Hari ini", "Besok", "5 hari lagi", "Berlangsung" or "Selesai", counted in the display time zone.
+     */
+    public static function arrivalLabel(Reservation $reservation): string
+    {
+        $days = self::daysUntilCheckIn($reservation);
+
+        return match (true) {
+            $days === 0 => 'Hari ini',
+            $days === 1 => 'Besok',
+            $days > 1 => $days.' hari lagi',
+            $reservation->check_out->toDateString() > self::today()->toDateString() => 'Berlangsung',
+            default => 'Selesai',
+        };
+    }
+
+    private static function arrivalColor(Reservation $reservation): string
+    {
+        $days = self::daysUntilCheckIn($reservation);
+
+        return match (true) {
+            $days === 0 => 'danger',
+            $days >= 1 && $days <= 2 => 'warning',
+            $days > 2 => 'success',
+            $reservation->check_out->toDateString() > self::today()->toDateString() => 'info',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * The group heading: the weekday and date, with how far away it is.
+     */
+    public static function dayTitle(Reservation $reservation): string
+    {
+        $date = CarbonImmutable::parse($reservation->check_in->toDateString())->settings(['locale' => 'id'])->translatedFormat('l, d F Y');
+
+        return $date.' · '.self::arrivalLabel($reservation);
+    }
+
+    /**
+     * Arrival and departure hours the renter filled in, when any.
+     */
+    public static function hoursLabel(Reservation $reservation): ?string
+    {
+        $parts = array_filter([
+            $reservation->arrival_time ? 'Masuk jam '.$reservation->arrival_time : null,
+            $reservation->departure_time ? 'Keluar jam '.$reservation->departure_time : null,
+        ]);
+
+        return $parts === [] ? null : implode(' · ', $parts);
+    }
+
+    private static function daysUntilCheckIn(Reservation $reservation): int
+    {
+        return (int) self::today()->diffInDays(CarbonImmutable::parse($reservation->check_in->toDateString()), false);
+    }
+
+    private static function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now((string) config('siwapas.display_timezone'))->startOfDay();
     }
 
     /**

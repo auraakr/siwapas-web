@@ -102,6 +102,42 @@ class Reservation extends Model
     }
 
     /**
+     * Active reservations whose order is secured (down payment or full payment verified).
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeBooked(Builder $query): void
+    {
+        $statuses = array_map(
+            fn (OrderStatus $status): string => $status->value,
+            array_filter(OrderStatus::cases(), fn (OrderStatus $status): bool => $status->isBooked()),
+        );
+
+        $query->where('is_active', true)
+            ->whereHas('order', fn (Builder $order) => $order->whereIn('status', $statuses));
+    }
+
+    /**
+     * Reservations that start on the given day (Y-m-d, local) or later.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeStartingFrom(Builder $query, string $date): void
+    {
+        $query->whereDate('check_in', '>=', $date);
+    }
+
+    /**
+     * Reservations that began before the given day and end after it: the guests are on site.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeInProgressOn(Builder $query, string $date): void
+    {
+        $query->whereDate('check_in', '<', $date)->whereDate('check_out', '>', $date);
+    }
+
+    /**
      * Reservations of the same bookable place as the facility: its resource, or the facility alone
      * while it has no resource.
      *

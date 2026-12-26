@@ -34,6 +34,7 @@ it('shows the down payment, the rest and the settlement state of a reservation',
     $reservation = dpReservation();
 
     Livewire::test(ListReservations::class)
+        ->set('activeTab', 'all')
         ->assertCanSeeTableRecords([$reservation])
         ->assertTableColumnStateSet('order.dp_amount', 250000, $reservation)
         ->assertTableColumnStateSet('order.remaining_amount', 250000, $reservation)
@@ -50,6 +51,7 @@ it('marks a reservation paid in full in cash on site, also after the check-out d
     $reservation->update(['check_in' => '2026-11-10', 'check_out' => '2026-11-11']);
 
     Livewire::test(ListReservations::class)
+        ->set('activeTab', 'all')
         ->assertTableActionVisible('markPaidInFull', $reservation)
         ->callTableAction('markPaidInFull', $reservation, ['method' => 'cash', 'note' => 'Dibayar saat check-in'])
         ->assertHasNoTableActionErrors();
@@ -64,6 +66,7 @@ it('offers marking paid in full only once the down payment is verified', functio
     $paid = dpReservation(OrderStatus::PaidInFull);
 
     Livewire::test(ListReservations::class)
+        ->set('activeTab', 'all')
         ->assertTableActionHidden('markPaidInFull', $pending)
         ->assertTableActionHidden('markPaidInFull', $paid);
 });
@@ -72,12 +75,14 @@ it('requires a settlement note when the managers cancel', function () {
     $reservation = dpReservation();
 
     Livewire::test(ListReservations::class)
+        ->set('activeTab', 'all')
         ->callTableAction('cancel', $reservation, ['party' => 'manager', 'note' => ''])
         ->assertHasTableActionErrors(['note' => 'required']);
 
     expect($reservation->order->fresh()->status)->toBe(OrderStatus::DpPaid);
 
     Livewire::test(ListReservations::class)
+        ->set('activeTab', 'all')
         ->callTableAction('cancel', $reservation, ['party' => 'manager', 'note' => 'DP dikembalikan'])
         ->assertHasNoTableActionErrors();
 

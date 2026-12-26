@@ -33,6 +33,7 @@ describe('booking / reservasi', function () {
         $confirmed = reservationFor(OrderStatus::Confirmed);
 
         Livewire::test(ListReservations::class)
+            ->set('activeTab', 'all')
             ->assertCanSeeTableRecords([$pending, $confirmed])
             ->filterTable('status', 'confirmed')
             ->assertCanSeeTableRecords([$confirmed])
@@ -43,6 +44,7 @@ describe('booking / reservasi', function () {
         $reservation = Reservation::factory()->block()->create();
 
         Livewire::test(ListReservations::class)
+            ->set('activeTab', 'all')
             ->assertCanSeeTableRecords([$reservation])
             ->assertSee('09:00 – 13:00 WIB');
     });
@@ -76,6 +78,7 @@ describe('booking / reservasi', function () {
         $reservation = reservationFor(OrderStatus::Confirmed);
 
         Livewire::test(ListReservations::class)
+            ->set('activeTab', 'all')
             ->callTableAction('cancel', $reservation, ['party' => 'tenant', 'note' => 'Tamu membatalkan'])
             ->assertHasNoTableActionErrors();
 
@@ -88,7 +91,7 @@ describe('booking / reservasi', function () {
     it('does not offer cancelling a closed reservation', function () {
         $expired = reservationFor(OrderStatus::Expired);
 
-        Livewire::test(ListReservations::class)->assertTableActionHidden('cancel', $expired);
+        Livewire::test(ListReservations::class)->set('activeTab', 'all')->assertTableActionHidden('cancel', $expired);
     });
 
     it('deletes only closed reservations without any payment proof', function () {
@@ -98,6 +101,7 @@ describe('booking / reservasi', function () {
         PaymentProof::factory()->for(Payment::factory()->for($cancelledWithProof->order)->create())->create();
 
         Livewire::test(ListReservations::class)
+            ->set('activeTab', 'all')
             ->assertTableActionHidden('delete', $active)
             ->assertTableActionHidden('delete', $cancelledWithProof)
             ->assertTableActionVisible('delete', $cancelled)
