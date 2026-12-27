@@ -44,3 +44,12 @@ it('signs admins out from the panel and returns them to the public site', functi
 
     $this->assertGuest();
 });
+
+it('puts a menu search box in the admin sidebar', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('placeholder="Cari menu…"', false)
+        ->assertSee('Menu tidak ditemukan.');
+});

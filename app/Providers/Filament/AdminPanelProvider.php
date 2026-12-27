@@ -56,6 +56,7 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('16rem')
             ->collapsedSidebarWidth('3.5rem')
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->themeStyles())
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.sidebar-search'))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-user'))
             ->navigationGroups(['Pesanan & Pembayaran', 'Penyewaan', 'Konten Wisata', 'Profil Desa', 'Pengaturan', 'Lihat Situs'])
             ->navigationItems([
