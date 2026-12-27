@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Catalog\Models\PricingRule;
 use App\Filament\Resources\PricingRuleResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -71,9 +72,9 @@ class PricingRuleResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas')->searchable(),
-                Tables\Columns\TextColumn::make('name')->label('Aturan')->searchable(),
-                Tables\Columns\TextColumn::make('type')
+                Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('name')->sortable(query: Sorting::translated('name'))->label('Aturan')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('type')->sortable()
                     ->label('Jenis')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => match ($state->value) {
@@ -82,7 +83,7 @@ class PricingRuleResource extends Resource
                         'holiday' => 'Hari libur',
                         default => 'Musim',
                     }),
-                Tables\Columns\TextColumn::make('price')->label('Harga')->money('IDR', locale: 'id'),
+                Tables\Columns\TextColumn::make('price')->sortable()->label('Harga')->money('IDR', locale: 'id'),
                 Tables\Columns\TextColumn::make('priority')->label('Prioritas')->sortable(),
             ])
             ->defaultSort('priority', 'desc')

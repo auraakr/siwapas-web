@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\Page;
 use App\Filament\Resources\PageResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -112,11 +113,11 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('key')
+                Tables\Columns\TextColumn::make('key')->searchable(isIndividual: true)->sortable()
                     ->label('Bagian')
                     ->formatStateUsing(fn (string $state): string => self::KEYS[$state] ?? $state),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable()->limit(50),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('title')->sortable(query: Sorting::translated('title'))->label('Judul')->searchable(isIndividual: true)->limit(50),
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state->value === 'published' ? 'Terbit' : 'Draf')

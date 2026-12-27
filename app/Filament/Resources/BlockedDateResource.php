@@ -46,10 +46,10 @@ class BlockedDateResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas')->searchable(),
+                Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas')->searchable(isIndividual: true),
                 Tables\Columns\TextColumn::make('starts_on')->label('Mulai')->date('d M Y')->sortable(),
-                Tables\Columns\TextColumn::make('ends_on')->label('Sampai')->date('d M Y'),
-                Tables\Columns\TextColumn::make('reason')->label('Alasan'),
+                Tables\Columns\TextColumn::make('ends_on')->sortable()->label('Sampai')->date('d M Y'),
+                Tables\Columns\TextColumn::make('reason')->searchable(isIndividual: true)->sortable()->label('Alasan'),
             ])
             ->defaultSort('starts_on', 'desc')
             ->filters([

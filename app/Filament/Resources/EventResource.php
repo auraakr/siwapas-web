@@ -6,6 +6,7 @@ use App\Domain\Catalog\Enums\BookingMode;
 use App\Domain\Event\Models\Event;
 use App\Filament\Resources\EventResource\Pages;
 use App\Filament\Resources\EventResource\RelationManagers\RegistrationsRelationManager;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -89,11 +90,11 @@ class EventResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('images')->label('Foto')->collection('default')->limit(1)->circular(),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable(),
+                Tables\Columns\TextColumn::make('title')->sortable(query: Sorting::translated('title'))->label('Judul')->searchable(isIndividual: true),
                 Tables\Columns\TextColumn::make('starts_at')->label('Mulai')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->sortable(),
-                Tables\Columns\TextColumn::make('booking_mode')->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
-                Tables\Columns\TextColumn::make('fee')->label('Biaya')->formatStateUsing(fn (int $state): string => $state > 0 ? 'Rp '.number_format($state, 0, ',', '.') : 'Gratis'),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('booking_mode')->sortable()->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
+                Tables\Columns\TextColumn::make('fee')->sortable()->label('Biaya')->formatStateUsing(fn (int $state): string => $state > 0 ? 'Rp '.number_format($state, 0, ',', '.') : 'Gratis'),
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => match ($state->value) {

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Catalog\Models\BusinessUnit;
 use App\Filament\Resources\BusinessUnitResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -67,8 +68,8 @@ class BusinessUnitResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('images')->label('Foto')->collection('default')->limit(1)->circular(),
-                Tables\Columns\TextColumn::make('name')->label('Unit usaha')->searchable(),
-                Tables\Columns\ToggleColumn::make('is_published')->label('Tampil'),
+                Tables\Columns\TextColumn::make('name')->sortable(query: Sorting::translated('name'))->label('Unit usaha')->searchable(isIndividual: true),
+                Tables\Columns\ToggleColumn::make('is_published')->sortable()->label('Tampil'),
                 Tables\Columns\TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->defaultSort('sort_order')

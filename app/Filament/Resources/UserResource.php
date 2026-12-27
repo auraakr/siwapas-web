@@ -80,18 +80,18 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Nama')->searchable()->description(fn (User $record): string => $record->email),
-                Tables\Columns\TextColumn::make('role')
+                Tables\Columns\TextColumn::make('name')->sortable()->label('Nama')->searchable(isIndividual: true)->description(fn (User $record): string => $record->email),
+                Tables\Columns\TextColumn::make('role')->sortable()
                     ->label('Peran')
                     ->badge()
                     ->formatStateUsing(fn (UserRole $state): string => $state->label())
                     ->color(fn (UserRole $state): string => $state === UserRole::Owner ? 'primary' : 'gray'),
-                Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
-                Tables\Columns\IconColumn::make('two_factor_confirmed_at')
+                Tables\Columns\IconColumn::make('is_active')->sortable()->label('Aktif')->boolean(),
+                Tables\Columns\IconColumn::make('two_factor_confirmed_at')->sortable()
                     ->label('Verifikasi 2 langkah')
                     ->boolean()
                     ->state(fn (User $record): bool => $record->two_factor_confirmed_at !== null),
-                Tables\Columns\TextColumn::make('created_at')->label('Dibuat')->dateTime('d M Y', config('siwapas.display_timezone'))->toggleable(),
+                Tables\Columns\TextColumn::make('created_at')->sortable()->label('Dibuat')->dateTime('d M Y', config('siwapas.display_timezone'))->toggleable(),
             ])
             ->defaultSort('name')
             ->filters([

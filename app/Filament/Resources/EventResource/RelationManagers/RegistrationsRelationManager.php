@@ -27,12 +27,12 @@ class RegistrationsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('registration_code')
             ->columns([
-                Tables\Columns\TextColumn::make('registration_code')->label('Kode')->searchable(),
-                Tables\Columns\TextColumn::make('participants.name')->label('Peserta')->listWithLineBreaks(),
-                Tables\Columns\TextColumn::make('participant_count')->label('Jumlah'),
-                Tables\Columns\TextColumn::make('order.code')->label('Pesanan')->placeholder('Gratis'),
-                Tables\Columns\TextColumn::make('order.customer_phone')->label('Kontak'),
-                Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
+                Tables\Columns\TextColumn::make('registration_code')->sortable()->label('Kode')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('participants.name')->searchable(isIndividual: true)->label('Peserta')->listWithLineBreaks(),
+                Tables\Columns\TextColumn::make('participant_count')->sortable()->label('Jumlah'),
+                Tables\Columns\TextColumn::make('order.code')->searchable(isIndividual: true)->label('Pesanan')->placeholder('Gratis'),
+                Tables\Columns\TextColumn::make('order.customer_phone')->searchable(isIndividual: true)->label('Kontak'),
+                Tables\Columns\IconColumn::make('is_active')->sortable()->label('Aktif')->boolean(),
             ])
             ->actions([
                 Tables\Actions\Action::make('cancel')

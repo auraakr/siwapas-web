@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\TeamMember;
 use App\Filament\Resources\TeamMemberResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -52,8 +53,8 @@ class TeamMemberResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('photo')->label('Foto')->collection('default')->limit(1)->circular(),
-                Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
-                Tables\Columns\TextColumn::make('role')->label('Jabatan')->limit(40),
+                Tables\Columns\TextColumn::make('name')->sortable()->label('Nama')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('role')->searchable(isIndividual: true)->sortable(query: Sorting::translated('role'))->label('Jabatan')->limit(40),
             ])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')

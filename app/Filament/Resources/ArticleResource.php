@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\Article;
 use App\Filament\Resources\ArticleResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -72,8 +73,8 @@ class ArticleResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('images')->label('Foto')->collection('default')->limit(1)->circular(),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable()->limit(50),
-                Tables\Columns\TextColumn::make('category')
+                Tables\Columns\TextColumn::make('title')->sortable(query: Sorting::translated('title'))->label('Judul')->searchable(isIndividual: true)->limit(50),
+                Tables\Columns\TextColumn::make('category')->sortable()
                     ->label('Kategori')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => match ($state->value) {
@@ -82,7 +83,7 @@ class ArticleResource extends Resource
                         default => 'Masyarakat',
                     }),
                 Tables\Columns\TextColumn::make('published_at')->label('Terbit')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state->value === 'published' ? 'Terbit' : 'Draf')

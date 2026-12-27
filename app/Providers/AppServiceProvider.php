@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Filament\Actions\ExportSelectedBulkAction;
 use App\Http\Responses\AdminLogoutResponse;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Http\Responses\Auth\Contracts\LogoutResponse;
+use Filament\Resources\Pages\ListRecords;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -50,6 +54,22 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
         $this->configureTranslationFallback();
         $this->configureMediaUploads();
+        $this->configureAdminTables();
+    }
+
+    /**
+     * Every resource list and relation manager gets row checkboxes (Filament shows them once a table has a
+     * bulk action) with an export of the ticked rows. Dashboard widget tables stay as they are.
+     */
+    protected function configureAdminTables(): void
+    {
+        Table::configureUsing(function (Table $table): void {
+            $livewire = $table->getLivewire();
+
+            if ($livewire instanceof ListRecords || $livewire instanceof RelationManager) {
+                $table->bulkActions([ExportSelectedBulkAction::make()]);
+            }
+        });
     }
 
     /**

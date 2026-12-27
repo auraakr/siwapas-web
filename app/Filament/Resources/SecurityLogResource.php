@@ -54,16 +54,16 @@ class SecurityLogResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'actor']))
             ->columns([
                 Tables\Columns\TextColumn::make('created_at')->label('Waktu')->dateTime('d M Y H:i:s', config('siwapas.display_timezone'))->sortable(),
-                Tables\Columns\TextColumn::make('event')
+                Tables\Columns\TextColumn::make('event')->sortable()
                     ->label('Peristiwa')
                     ->badge()
                     ->formatStateUsing(fn (SecurityEvent $state): string => $state->label())
                     ->color(fn (SecurityEvent $state): string => $state->color()),
-                Tables\Columns\TextColumn::make('email')->label('Akun')->searchable()->placeholder('-'),
-                Tables\Columns\TextColumn::make('description')->label('Keterangan')->placeholder('-')->wrap(),
-                Tables\Columns\TextColumn::make('actor.name')->label('Dilakukan oleh')->placeholder('-'),
-                Tables\Columns\TextColumn::make('ip_address')->label('IP')->searchable()->placeholder('-'),
-                Tables\Columns\TextColumn::make('user_agent')->label('Browser')->limit(40)->tooltip(fn (SecurityLog $record): ?string => $record->user_agent)->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('email')->sortable()->label('Akun')->searchable(isIndividual: true)->placeholder('-'),
+                Tables\Columns\TextColumn::make('description')->searchable(isIndividual: true)->sortable()->label('Keterangan')->placeholder('-')->wrap(),
+                Tables\Columns\TextColumn::make('actor.name')->searchable(isIndividual: true)->label('Dilakukan oleh')->placeholder('-'),
+                Tables\Columns\TextColumn::make('ip_address')->sortable()->label('IP')->searchable(isIndividual: true)->placeholder('-'),
+                Tables\Columns\TextColumn::make('user_agent')->searchable(isIndividual: true)->label('Browser')->limit(40)->tooltip(fn (SecurityLog $record): ?string => $record->user_agent)->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([

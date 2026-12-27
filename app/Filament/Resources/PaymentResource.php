@@ -54,19 +54,19 @@ class PaymentResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['order', 'proofs']))
             ->columns([
-                Tables\Columns\TextColumn::make('order.code')->label('Pesanan')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('order.customer_name')->label('Pemesan')->searchable(),
-                Tables\Columns\TextColumn::make('type')
+                Tables\Columns\TextColumn::make('order.code')->label('Pesanan')->searchable(isIndividual: true)->sortable(),
+                Tables\Columns\TextColumn::make('order.customer_name')->sortable()->label('Pemesan')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('type')->sortable()
                     ->label('Jenis')
                     ->badge()
                     ->formatStateUsing(fn (PaymentType $state): string => PaymentPresenter::typeLabel($state))
                     ->color(fn (PaymentType $state): string => PaymentPresenter::typeColor($state)),
-                Tables\Columns\TextColumn::make('expected_amount')->label('Nominal')->money('IDR', locale: 'id'),
-                Tables\Columns\TextColumn::make('method')
+                Tables\Columns\TextColumn::make('expected_amount')->sortable()->label('Nominal')->money('IDR', locale: 'id'),
+                Tables\Columns\TextColumn::make('method')->sortable()
                     ->label('Metode')
                     ->formatStateUsing(fn (string $state): string => PaymentPresenter::methodLabel($state)),
-                Tables\Columns\TextColumn::make('proofs_count')->label('Bukti')->counts('proofs'),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('proofs_count')->sortable()->label('Bukti')->counts('proofs'),
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (PaymentStatus $state): string => match ($state) {
@@ -79,7 +79,7 @@ class PaymentResource extends Resource
                         PaymentStatus::Verified => 'success',
                         PaymentStatus::Rejected => 'danger',
                     }),
-                Tables\Columns\TextColumn::make('rejection_reason')->label('Alasan ditolak')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('rejection_reason')->searchable(isIndividual: true)->sortable()->label('Alasan ditolak')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('created_at')->label('Dibuat')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->sortable(),
             ])
             ->defaultSort('id', 'desc')

@@ -73,11 +73,11 @@ class TestimonialResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('photo')->label('Foto')->collection('default')->circular(),
-                Tables\Columns\TextColumn::make('name')->label('Pengunjung')->searchable(),
-                Tables\Columns\TextColumn::make('origin')->label('Asal')->placeholder('-'),
-                Tables\Columns\TextColumn::make('quote')->label('Testimoni')->limit(60),
-                Tables\Columns\TextColumn::make('rating')->label('Bintang')->placeholder('-'),
-                Tables\Columns\ToggleColumn::make('is_published')->label('Tampil'),
+                Tables\Columns\TextColumn::make('name')->sortable()->label('Pengunjung')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('origin')->searchable(isIndividual: true)->sortable()->label('Asal')->placeholder('-'),
+                Tables\Columns\TextColumn::make('quote')->searchable(isIndividual: true)->label('Testimoni')->limit(60),
+                Tables\Columns\TextColumn::make('rating')->sortable()->label('Bintang')->placeholder('-'),
+                Tables\Columns\ToggleColumn::make('is_published')->sortable()->label('Tampil'),
                 Tables\Columns\TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->defaultSort('sort_order')

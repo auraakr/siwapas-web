@@ -180,22 +180,22 @@ class ReservationResource extends Resource
                     ->badge()
                     ->state(fn (Reservation $record): string => self::arrivalLabel($record))
                     ->color(fn (Reservation $record): string => self::arrivalColor($record)),
-                Tables\Columns\TextColumn::make('order.code')->label('Kode')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('order.customer_name')
+                Tables\Columns\TextColumn::make('order.code')->label('Kode')->searchable(isIndividual: true)->sortable(),
+                Tables\Columns\TextColumn::make('order.customer_name')->sortable()
                     ->label('Pemesan')
-                    ->searchable()
+                    ->searchable(isIndividual: true)
                     ->description(fn (Reservation $record): string => collect([$record->order->customer_group, $record->order->customer_phone])->filter()->implode(' · ')),
-                Tables\Columns\TextColumn::make('facility.name')
+                Tables\Columns\TextColumn::make('facility.name')->searchable(isIndividual: true)
                     ->label('Fasilitas')
                     ->description(fn (Reservation $record): ?string => $record->activity),
                 Tables\Columns\TextColumn::make('check_in')->label('Jadwal')->state(fn (Reservation $record): string => $record->scheduleLabel())->sortable(),
-                Tables\Columns\TextColumn::make('guests')->label('Tamu')->suffix(' orang'),
+                Tables\Columns\TextColumn::make('guests')->sortable()->label('Tamu')->suffix(' orang'),
                 Tables\Columns\TextColumn::make('other_facilities')
                     ->label('Perlu disiapkan')
                     ->placeholder('-')
                     ->wrap()
                     ->description(fn (Reservation $record): ?string => self::hoursLabel($record)),
-                Tables\Columns\TextColumn::make('order.status')
+                Tables\Columns\TextColumn::make('order.status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => OrderStatusPresenter::label($state))
@@ -203,9 +203,9 @@ class ReservationResource extends Resource
                 Tables\Columns\TextColumn::make('settlement')
                     ->label('Pelunasan')
                     ->state(fn (Reservation $record): string => self::settlementLabel($record->order)),
-                Tables\Columns\TextColumn::make('order.remaining_amount')->label('Sisa ditagih')->money('IDR', locale: 'id')->placeholder('-'),
-                Tables\Columns\TextColumn::make('order.subtotal')->label('Harga lunas')->money('IDR', locale: 'id')->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('order.dp_amount')->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('order.remaining_amount')->sortable()->label('Sisa ditagih')->money('IDR', locale: 'id')->placeholder('-'),
+                Tables\Columns\TextColumn::make('order.subtotal')->sortable()->label('Harga lunas')->money('IDR', locale: 'id')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('order.dp_amount')->sortable()->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->groups([
