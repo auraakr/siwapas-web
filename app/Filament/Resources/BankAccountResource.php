@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Domain\Payment\Enums\PaymentMethodType;
 use App\Domain\Payment\Models\BankAccount;
 use App\Filament\Resources\BankAccountResource\Pages;
+use App\Filament\Support\OwnerOnlyResource;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -14,6 +15,8 @@ use Filament\Tables\Table;
 
 class BankAccountResource extends Resource
 {
+    use OwnerOnlyResource;
+
     protected static ?string $model = BankAccount::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-qr-code';
@@ -69,13 +72,13 @@ class BankAccountResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('qris')->label('QRIS')->collection(BankAccount::QRIS_COLLECTION),
-                Tables\Columns\TextColumn::make('bank_name')->label('Nama')->searchable(),
-                Tables\Columns\TextColumn::make('type')
+                Tables\Columns\TextColumn::make('bank_name')->sortable()->label('Nama')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('type')->sortable()
                     ->label('Jenis')
                     ->badge()
                     ->formatStateUsing(fn (PaymentMethodType $state): string => $state === PaymentMethodType::Qris ? 'QRIS' : 'Rekening'),
-                Tables\Columns\TextColumn::make('account_number')->label('Nomor')->placeholder('-'),
-                Tables\Columns\TextColumn::make('account_holder')->label('Atas nama')->placeholder('-'),
+                Tables\Columns\TextColumn::make('account_number')->searchable(isIndividual: true)->sortable()->label('Nomor')->placeholder('-'),
+                Tables\Columns\TextColumn::make('account_holder')->searchable(isIndividual: true)->sortable()->label('Atas nama')->placeholder('-'),
                 Tables\Columns\ToggleColumn::make('is_active')->label('Aktif'),
             ])
             ->defaultSort('sort_order')

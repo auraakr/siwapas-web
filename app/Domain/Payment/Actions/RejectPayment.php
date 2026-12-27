@@ -3,6 +3,7 @@
 namespace App\Domain\Payment\Actions;
 
 use App\Domain\Payment\Enums\OrderStatus;
+use App\Domain\Payment\Enums\PaymentEventType;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Domain\Payment\Exceptions\InvalidOrderTransition;
@@ -47,6 +48,8 @@ class RejectPayment
                 'verified_at' => now(),
                 'rejection_reason' => $reason,
             ]);
+
+            $locked->recordEvent(PaymentEventType::Rejected, $admin, $reason);
 
             if ($to === OrderStatus::PendingPayment) {
                 // A fresh payment of the same amount takes the next upload; the rejected one keeps its history.

@@ -4,6 +4,7 @@ use App\Domain\Content\Models\Article;
 use App\Domain\Content\Models\Destination;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\LocalProduct;
+use App\Domain\Content\Models\Testimonial;
 use App\Domain\Event\Models\Event;
 use App\Domain\Event\Models\EventRegistration;
 use App\Domain\Payment\Models\BankAccount;
@@ -82,7 +83,7 @@ describe('seeding sample data', function () {
 
         $this->seed(DatabaseSeeder::class);
 
-        expect(User::query()->where('email', 'admin@desa.test')->value('role')?->value)->toBe('admin')
+        expect(User::query()->where('email', 'admin@desa.test')->value('role')?->value)->toBe('owner')
             ->and(Destination::count())->toBe(0);
     });
 });
@@ -100,6 +101,7 @@ describe('siwapas:purge-sample-data', function () {
             'article' => Article::factory()->create(['slug' => 'panen-raya', 'title' => ['id' => 'Panen Raya']]),
             'faq' => Faq::factory()->create(['question' => ['id' => 'Di mana parkir?'], 'answer' => ['id' => 'Di balai desa.']]),
             'bank' => BankAccount::factory()->create(['bank_name' => 'BRI', 'account_number' => '0987654321']),
+            'testimonial' => Testimonial::factory()->create(['name' => 'Budi Santoso']),
         ];
     });
 
@@ -127,6 +129,7 @@ describe('siwapas:purge-sample-data', function () {
             ->and(Article::query()->pluck('id')->all())->toBe([$this->real['article']->id])
             ->and(Faq::query()->pluck('id')->all())->toBe([$this->real['faq']->id])
             ->and(BankAccount::query()->pluck('account_number')->all())->toBe(['0987654321'])
+            ->and(Testimonial::query()->pluck('id')->all())->toBe([$this->real['testimonial']->id])
             ->and($media->fresh())->toBeNull();
 
         Storage::disk('public')->assertMissing($media->getPathRelativeToRoot());

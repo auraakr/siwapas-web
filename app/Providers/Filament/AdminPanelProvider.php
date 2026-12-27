@@ -2,11 +2,13 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\BookingFormSettingsPage;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\PaymentSettingsPage;
 use App\Filament\Pages\SiteSettingsPage;
 use App\Filament\Support\Palette;
 use App\Http\Middleware\AuthenticateAdminPanel;
+use App\Http\Middleware\ExpireIdleAdminSession;
 use App\Http\Middleware\SetAdminLocale;
 use Filament\FontProviders\BunnyFontProvider;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -54,6 +56,8 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('16rem')
             ->collapsedSidebarWidth('3.5rem')
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->themeStyles())
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.sidebar-search'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.table-pin'))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-user'))
             ->navigationGroups(['Pesanan & Pembayaran', 'Penyewaan', 'Konten Wisata', 'Profil Desa', 'Pengaturan', 'Lihat Situs'])
             ->navigationItems([
@@ -77,6 +81,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->pages([
                 Dashboard::class,
+                BookingFormSettingsPage::class,
                 PaymentSettingsPage::class,
                 SiteSettingsPage::class,
             ])
@@ -92,7 +97,7 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            ->middleware([SetAdminLocale::class], isPersistent: true)
+            ->middleware([SetAdminLocale::class, ExpireIdleAdminSession::class], isPersistent: true)
             ->authMiddleware([
                 AuthenticateAdminPanel::class,
             ]);

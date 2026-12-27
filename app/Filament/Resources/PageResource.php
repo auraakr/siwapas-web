@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\Page;
 use App\Filament\Resources\PageResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -40,6 +41,7 @@ class PageResource extends Resource
         'history' => 'Profil Desa: Sejarah',
         'vision' => 'Profil Desa: Visi',
         'mission' => 'Profil Desa: Misi',
+        'village_head' => 'Profil Desa: Kepala Desa (judul = nama kepala desa)',
         'management' => 'Profil Desa: Pengelola',
         'potential' => 'Profil Desa: Potensi Desa',
         'visit_info' => 'Kunjungan Kami: Informasi Reservasi',
@@ -47,13 +49,14 @@ class PageResource extends Resource
     ];
 
     /** Sections that show a photo beside the text. */
-    private const WITH_PHOTO = ['profile', 'history', 'management', 'potential'];
+    private const WITH_PHOTO = ['profile', 'history', 'village_head', 'management', 'potential'];
 
     private const SLUGS = [
         'profile' => 'profil-desa',
         'history' => 'sejarah',
         'vision' => 'visi-misi',
         'mission' => 'misi',
+        'village_head' => 'kepala-desa',
         'management' => 'pengelola',
         'potential' => 'potensi-desa',
         'visit_info' => 'informasi-reservasi',
@@ -110,11 +113,11 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('key')
+                Tables\Columns\TextColumn::make('key')->searchable(isIndividual: true)->sortable()
                     ->label('Bagian')
                     ->formatStateUsing(fn (string $state): string => self::KEYS[$state] ?? $state),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable()->limit(50),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('title')->sortable(query: Sorting::translated('title'))->label('Judul')->searchable(isIndividual: true)->limit(50),
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state->value === 'published' ? 'Terbit' : 'Draf')

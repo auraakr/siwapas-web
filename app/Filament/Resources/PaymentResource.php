@@ -2,17 +2,13 @@
 
 namespace App\Filament\Resources;
 
-use App\Domain\Payment\Actions\RejectPayment;
-use App\Domain\Payment\Actions\VerifyPayment;
+use App\Domain\Booking\Services\BookingDocuments;
 use App\Domain\Payment\Enums\OrderStatus;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
-use App\Domain\Payment\Exceptions\InvalidOrderTransition;
 use App\Domain\Payment\Models\Payment;
 use App\Filament\Resources\PaymentResource\Pages;
 use App\Filament\Support\PaymentPresenter;
-use Filament\Forms;
-use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -58,19 +54,19 @@ class PaymentResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['order', 'proofs']))
             ->columns([
-                Tables\Columns\TextColumn::make('order.code')->label('Pesanan')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('order.customer_name')->label('Pemesan')->searchable(),
-                Tables\Columns\TextColumn::make('type')
+                Tables\Columns\TextColumn::make('order.code')->label('Pesanan')->searchable(isIndividual: true)->sortable(),
+                Tables\Columns\TextColumn::make('order.customer_name')->sortable()->label('Pemesan')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('type')->sortable()
                     ->label('Jenis')
                     ->badge()
                     ->formatStateUsing(fn (PaymentType $state): string => PaymentPresenter::typeLabel($state))
                     ->color(fn (PaymentType $state): string => PaymentPresenter::typeColor($state)),
-                Tables\Columns\TextColumn::make('expected_amount')->label('Nominal')->money('IDR', locale: 'id'),
-                Tables\Columns\TextColumn::make('method')
+                Tables\Columns\TextColumn::make('expected_amount')->sortable()->label('Nominal')->money('IDR', locale: 'id'),
+                Tables\Columns\TextColumn::make('method')->sortable()
                     ->label('Metode')
                     ->formatStateUsing(fn (string $state): string => PaymentPresenter::methodLabel($state)),
-                Tables\Columns\TextColumn::make('proofs_count')->label('Bukti')->counts('proofs'),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('proofs_count')->sortable()->label('Bukti')->counts('proofs'),
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (PaymentStatus $state): string => match ($state) {
@@ -83,7 +79,7 @@ class PaymentResource extends Resource
                         PaymentStatus::Verified => 'success',
                         PaymentStatus::Rejected => 'danger',
                     }),
-                Tables\Columns\TextColumn::make('rejection_reason')->label('Alasan ditolak')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('rejection_reason')->searchable(isIndividual: true)->sortable()->label('Alasan ditolak')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('created_at')->label('Dibuat')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -95,92 +91,26 @@ class PaymentResource extends Resource
                     ->label('Jenis')
                     ->options(PaymentPresenter::typeOptions()),
             ])
+            ->recordUrl(fn (Payment $record): string => static::getUrl('view', ['record' => $record]))
             ->actions([
-                Tables\Actions\Action::make('proofs')
-                    ->label('Lihat bukti')
-                    ->icon('heroicon-o-photo')
-                    ->modalHeading('Bukti transfer')
-                    ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Tutup')
-                    ->modalContent(fn (Payment $record) => view('filament.payment-proofs', ['payment' => $record])),
-                Tables\Actions\Action::make('verify')
-                    ->label('Verifikasi')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn (Payment $record): bool => self::awaitingDecision($record))
-                    ->requiresConfirmation()
-                    ->modalDescription(fn (Payment $record): string => match ($record->type) {
-                        PaymentType::DownPayment => 'DP diterima: booking terkonfirmasi dan slot tetap terkunci. Sisa pelunasan dibayar kemudian.',
-                        PaymentType::Settlement => 'Pelunasan diterima: reservasi ditandai lunas.',
-                        PaymentType::Full => 'Pesanan akan dikonfirmasi dan slot tetap terkunci.',
-                    })
-                    ->action(function (Payment $record): void {
-                        try {
-                            app(VerifyPayment::class)->handle($record, auth()->user());
-                        } catch (InvalidOrderTransition) {
-                            Notification::make()->title('Pembayaran ini sudah diproses.')->danger()->send();
-
-                            return;
-                        }
-
-                        Notification::make()->title('Pembayaran diverifikasi.')->success()->send();
-                    }),
-                Tables\Actions\Action::make('reject')
-                    ->label('Tolak')
-                    ->icon('heroicon-o-x-circle')
-                    ->color('danger')
-                    ->visible(fn (Payment $record): bool => self::awaitingDecision($record))
-                    ->modalDescription(fn (Payment $record): string => $record->type === PaymentType::Settlement
-                        ? 'Booking tetap berlaku. Pengunjung dapat mengunggah bukti pelunasan lagi.'
-                        : 'Pengunjung dapat mengunggah bukti baru selama batas waktu pembayaran belum lewat. Jika sudah lewat, pesanan kedaluwarsa dan slot dilepas.')
-                    ->form(fn (Payment $record): array => [
-                        Forms\Components\TextInput::make('reason')
-                            ->label('Alasan penolakan (ditampilkan ke pengunjung)')
-                            ->required()
-                            ->maxLength(500),
-                        Forms\Components\Toggle::make('permanent')
-                            ->label('Tolak permanen (misalnya bukti palsu): pesanan ditolak dan slot dilepas')
-                            ->default(false)
-                            ->visible($record->type !== PaymentType::Settlement),
-                    ])
-                    ->action(function (Payment $record, array $data): void {
-                        try {
-                            app(RejectPayment::class)->handle($record, auth()->user(), $data['reason'], (bool) ($data['permanent'] ?? false));
-                        } catch (InvalidOrderTransition) {
-                            Notification::make()->title('Pembayaran ini sudah diproses.')->danger()->send();
-
-                            return;
-                        }
-
-                        $message = match ($record->order->refresh()->status) {
-                            OrderStatus::PendingPayment => 'Bukti ditolak. Pengunjung dapat mengunggah ulang.',
-                            OrderStatus::DpPaid => 'Bukti pelunasan ditolak. Booking tetap berlaku.',
-                            OrderStatus::Expired => 'Bukti ditolak. Batas waktu sudah lewat, pesanan kedaluwarsa dan slot dilepas.',
-                            default => 'Pembayaran ditolak permanen dan slot dilepas.',
-                        };
-
-                        Notification::make()->title($message)->success()->send();
-                    }),
+                Tables\Actions\ViewAction::make()->label('Lihat detail'),
+                Tables\Actions\Action::make('receipt')
+                    ->label('Cetak struk')
+                    ->icon('heroicon-o-printer')
+                    ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Verified)
+                    ->action(fn (Payment $record) => response()->streamDownload(
+                        fn () => print (app(BookingDocuments::class)->receipt($record)->output()),
+                        "tanda-terima-{$record->order->code}-{$record->id}.pdf",
+                        ['Content-Type' => 'application/pdf'],
+                    )),
             ]);
-    }
-
-    /**
-     * A down payment or full payment is decided while the order awaits verification; a settlement
-     * while it awaits settlement verification.
-     */
-    private static function awaitingDecision(Payment $payment): bool
-    {
-        $expected = $payment->type === PaymentType::Settlement
-            ? OrderStatus::AwaitingSettlementVerification
-            : OrderStatus::AwaitingVerification;
-
-        return $payment->status === PaymentStatus::Pending && $payment->order->status === $expected;
     }
 
     public static function getPages(): array
     {
         return [
             'index' => Pages\ManagePayments::route('/'),
+            'view' => Pages\ViewPayment::route('/{record}'),
         ];
     }
 }

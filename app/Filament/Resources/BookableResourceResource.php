@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Catalog\Models\BookableResource;
 use App\Filament\Resources\BookableResourceResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -47,14 +48,14 @@ class BookableResourceResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('facilities'))
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
-                Tables\Columns\TextColumn::make('slug')->label('Slug'),
+                Tables\Columns\TextColumn::make('name')->sortable(query: Sorting::translated('name'))->label('Nama')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('slug')->searchable(isIndividual: true)->sortable()->label('Slug'),
                 Tables\Columns\TextColumn::make('facilities')
                     ->label('Fasilitas')
                     ->state(fn (BookableResource $record): string => $record->facilities
                         ->map(fn ($facility): string => (string) $facility->getTranslation('name', 'id', false))
                         ->implode(', ')),
-                Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
+                Tables\Columns\IconColumn::make('is_active')->sortable()->label('Aktif')->boolean(),
             ])
             ->defaultSort('slug')
             ->actions([

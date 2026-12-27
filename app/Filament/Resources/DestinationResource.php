@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\Destination;
 use App\Filament\Resources\DestinationResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -84,17 +85,17 @@ class DestinationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('images')->label('Foto')->collection('default')->limit(1)->circular(),
-                Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
-                Tables\Columns\TextColumn::make('type')
+                Tables\Columns\TextColumn::make('name')->sortable(query: Sorting::translated('name'))->label('Nama')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('type')->sortable()
                     ->label('Jenis')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state->value === 'activity' ? 'Aktivitas' : 'Destinasi'),
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state->value === 'published' ? 'Terbit' : 'Draf')
                     ->color(fn ($state): string => $state->value === 'published' ? 'success' : 'gray'),
-                Tables\Columns\IconColumn::make('is_featured')->label('Unggulan')->boolean(),
+                Tables\Columns\IconColumn::make('is_featured')->sortable()->label('Unggulan')->boolean(),
                 Tables\Columns\TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->defaultSort('sort_order')

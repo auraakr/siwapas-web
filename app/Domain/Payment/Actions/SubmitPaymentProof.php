@@ -3,6 +3,7 @@
 namespace App\Domain\Payment\Actions;
 
 use App\Domain\Payment\Enums\OrderStatus;
+use App\Domain\Payment\Enums\PaymentEventType;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Domain\Payment\Exceptions\PaymentNotPossible;
@@ -80,6 +81,7 @@ class SubmitPaymentProof
                     'uploaded_at' => now(),
                 ]);
 
+                $payment->recordEvent(PaymentEventType::ProofUploaded);
                 $this->transition->handle($order, $nextStatus, actorType: 'visitor', note: $note);
 
                 return $proof;

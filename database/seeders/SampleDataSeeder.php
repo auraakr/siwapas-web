@@ -48,6 +48,7 @@ class SampleDataSeeder extends Seeder
 
         $this->seedLandingContent();
         $this->call(SampleProductSeeder::class);
+        $this->call(SampleTestimonialSeeder::class);
 
         $this->call(FacilitySeeder::class);
 

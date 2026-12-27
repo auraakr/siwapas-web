@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\Poster;
 use App\Filament\Resources\PosterResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -61,9 +62,9 @@ class PosterResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('image')->label('Gambar')->collection('default')->limit(1),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable()->limit(50),
-                Tables\Columns\TextColumn::make('alt')->label('Alt')->limit(50)->placeholder('—'),
-                Tables\Columns\ToggleColumn::make('is_published')->label('Tampil'),
+                Tables\Columns\TextColumn::make('title')->sortable(query: Sorting::translated('title'))->label('Judul')->searchable(isIndividual: true)->limit(50),
+                Tables\Columns\TextColumn::make('alt')->searchable(isIndividual: true)->sortable(query: Sorting::translated('alt'))->label('Alt')->limit(50)->placeholder('—'),
+                Tables\Columns\ToggleColumn::make('is_published')->sortable()->label('Tampil'),
                 Tables\Columns\TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             // Same order as the carousel: manual order first, newest first among equals.

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Payment\Models;
 
+use App\Domain\Payment\Enums\PaymentEventType;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Models\User;
@@ -76,6 +77,22 @@ class Payment extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /**
+     * @return HasMany<PaymentEvent, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(PaymentEvent::class)->orderBy('id');
+    }
+
+    /**
+     * Write one entry of this payment's history; the note is shown to the renter too.
+     */
+    public function recordEvent(PaymentEventType $type, ?User $actor = null, ?string $note = null): PaymentEvent
+    {
+        return $this->events()->create(['type' => $type, 'actor_id' => $actor?->getKey(), 'note' => $note]);
     }
 
     /**

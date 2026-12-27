@@ -3,11 +3,13 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Booking\Services\BookingDocuments;
 use App\Domain\Catalog\Models\BookableResource;
 use App\Domain\Payment\Actions\CancelOrder;
 use App\Domain\Payment\Actions\MarkOrderPaidInFull;
 use App\Domain\Payment\Enums\CancellationParty;
 use App\Domain\Payment\Enums\OrderStatus;
+use App\Domain\Payment\Enums\PaymentPreference;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Enums\PaymentType;
 use App\Domain\Payment\Enums\SettlementMethod;
@@ -16,6 +18,7 @@ use App\Domain\Payment\Models\Order;
 use App\Filament\Resources\ReservationResource\Pages;
 use App\Filament\Support\OrderStatusPresenter;
 use App\Filament\Support\PaymentPresenter;
+use Carbon\CarbonImmutable;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -55,13 +58,15 @@ class ReservationResource extends Resource
                 ->relationship('order')
                 ->columns(2)
                 ->schema([
-                    Forms\Components\TextInput::make('customer_name')->label('Nama pemesan')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('customer_name')->label('Nama penanggung jawab')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('customer_group')->label('Nama group / komunitas')->maxLength(255),
                     Forms\Components\TextInput::make('customer_phone')
                         ->label('Nomor telepon')
                         ->required()
                         ->regex('/^(\+62|62|0)8[0-9]{7,12}$/')
                         ->validationMessages(['regex' => 'Gunakan format 08xxxxxxxxxx.']),
                     Forms\Components\TextInput::make('customer_email')->label('Email')->email()->maxLength(255),
+                    Forms\Components\Textarea::make('customer_address')->label('Alamat')->maxLength(500)->rows(2),
                     Forms\Components\Textarea::make('notes')->label('Catatan')->maxLength(1000)->columnSpanFull(),
                 ]),
         ]);
@@ -84,6 +89,9 @@ class ReservationResource extends Resource
                 Infolists\Components\TextEntry::make('resource.name')->label('Tempat (resource)')->placeholder('-'),
                 Infolists\Components\TextEntry::make('activity')->label('Jenis kegiatan/event')->placeholder('-'),
                 Infolists\Components\TextEntry::make('guests')->label('Jumlah tamu/orang'),
+                Infolists\Components\TextEntry::make('other_facilities')->label('Fasilitas lainnya')->placeholder('-'),
+                Infolists\Components\TextEntry::make('arrival_time')->label('Masuk jam')->placeholder('-')->visible(fn (Reservation $record): bool => ! $record->isBlock()),
+                Infolists\Components\TextEntry::make('departure_time')->label('Keluar jam')->placeholder('-')->visible(fn (Reservation $record): bool => ! $record->isBlock()),
                 Infolists\Components\TextEntry::make('order.confirmed_at')->label('Dikonfirmasi')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->placeholder('-'),
                 Infolists\Components\TextEntry::make('order.expires_at')->label('Batas bayar DP')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->placeholder('-'),
             ]),
@@ -112,9 +120,15 @@ class ReservationResource extends Resource
                     Infolists\Components\TextEntry::make('order.resolution_note')->label('Catatan penyelesaian')->placeholder('-'),
                 ]),
             Infolists\Components\Section::make('Pemesan')->columns(3)->schema([
-                Infolists\Components\TextEntry::make('order.customer_name')->label('Nama'),
+                Infolists\Components\TextEntry::make('order.customer_name')->label('Penanggung jawab'),
+                Infolists\Components\TextEntry::make('order.customer_group')->label('Group / komunitas')->placeholder('-'),
                 Infolists\Components\TextEntry::make('order.customer_phone')->label('No. WhatsApp'),
                 Infolists\Components\TextEntry::make('order.customer_email')->label('Email')->placeholder('-'),
+                Infolists\Components\TextEntry::make('order.customer_address')->label('Alamat')->placeholder('-'),
+                Infolists\Components\TextEntry::make('order.payment_preference')
+                    ->label('Pilihan pembayaran')
+                    ->formatStateUsing(fn (?string $state): string => $state !== null ? (PaymentPreference::tryFrom($state)?->label() ?? $state) : '-'),
+                Infolists\Components\TextEntry::make('order.terms_accepted_at')->label('Menyetujui tata tertib')->dateTime('d M Y H:i', config('siwapas.display_timezone'))->placeholder('-'),
                 Infolists\Components\TextEntry::make('order.notes')->label('Catatan')->placeholder('-')->columnSpanFull(),
             ]),
             Infolists\Components\Section::make('Rincian harga per malam')->schema([
@@ -161,25 +175,47 @@ class ReservationResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['order', 'facility', 'resource']))
             ->columns([
-                Tables\Columns\TextColumn::make('order.code')->label('Kode')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('order.customer_name')->label('Pemesan')->searchable(),
-                Tables\Columns\TextColumn::make('facility.name')->label('Fasilitas'),
-                Tables\Columns\TextColumn::make('activity')->label('Kegiatan')->placeholder('-')->toggleable(),
+                Tables\Columns\TextColumn::make('arrival')
+                    ->label('Mulai')
+                    ->badge()
+                    ->state(fn (Reservation $record): string => self::arrivalLabel($record))
+                    ->color(fn (Reservation $record): string => self::arrivalColor($record)),
+                Tables\Columns\TextColumn::make('order.code')->label('Kode')->searchable(isIndividual: true)->sortable(),
+                Tables\Columns\TextColumn::make('order.customer_name')->sortable()
+                    ->label('Pemesan')
+                    ->searchable(isIndividual: true)
+                    ->description(fn (Reservation $record): string => collect([$record->order->customer_group, $record->order->customer_phone])->filter()->implode(' · ')),
+                Tables\Columns\TextColumn::make('facility.name')->searchable(isIndividual: true)
+                    ->label('Fasilitas')
+                    ->description(fn (Reservation $record): ?string => $record->activity),
                 Tables\Columns\TextColumn::make('check_in')->label('Jadwal')->state(fn (Reservation $record): string => $record->scheduleLabel())->sortable(),
-                Tables\Columns\TextColumn::make('order.subtotal')->label('Harga lunas')->money('IDR', locale: 'id'),
-                Tables\Columns\TextColumn::make('order.dp_amount')->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh'),
-                Tables\Columns\TextColumn::make('order.remaining_amount')->label('Sisa')->money('IDR', locale: 'id')->placeholder('-'),
-                Tables\Columns\TextColumn::make('order.status')
+                Tables\Columns\TextColumn::make('guests')->sortable()->label('Tamu')->suffix(' orang'),
+                Tables\Columns\TextColumn::make('other_facilities')
+                    ->label('Perlu disiapkan')
+                    ->placeholder('-')
+                    ->wrap()
+                    ->description(fn (Reservation $record): ?string => self::hoursLabel($record)),
+                Tables\Columns\TextColumn::make('order.status')->sortable()
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => OrderStatusPresenter::label($state))
                     ->color(fn (OrderStatus $state): string => OrderStatusPresenter::color($state)),
                 Tables\Columns\TextColumn::make('settlement')
                     ->label('Pelunasan')
-                    ->state(fn (Reservation $record): string => self::settlementLabel($record->order))
-                    ->toggleable(),
+                    ->state(fn (Reservation $record): string => self::settlementLabel($record->order)),
+                Tables\Columns\TextColumn::make('order.remaining_amount')->sortable()->label('Sisa ditagih')->money('IDR', locale: 'id')->placeholder('-'),
+                Tables\Columns\TextColumn::make('order.subtotal')->sortable()->label('Harga lunas')->money('IDR', locale: 'id')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('order.dp_amount')->sortable()->label('DP')->money('IDR', locale: 'id')->placeholder('Penuh')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
+            ->groups([
+                Tables\Grouping\Group::make('check_in')
+                    ->label('Tanggal check-in')
+                    ->collapsible()
+                    ->titlePrefixedWithLabel(false)
+                    ->getTitleFromRecordUsing(fn (Reservation $record): string => self::dayTitle($record)),
+            ])
+            ->defaultGroup('check_in')
             ->filters([
                 Tables\Filters\SelectFilter::make('resource_id')
                     ->label('Tempat')
@@ -197,6 +233,7 @@ class ReservationResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make()->label('Ubah data pemesan'),
+                self::printFormAction(),
                 Tables\Actions\Action::make('markPaidInFull')
                     ->label('Tandai Lunas')
                     ->icon('heroicon-o-banknotes')
@@ -278,6 +315,68 @@ class ReservationResource extends Resource
     }
 
     /**
+     * "Hari ini", "Besok", "5 hari lagi", "Berlangsung" or "Selesai", counted in the display time zone.
+     */
+    public static function arrivalLabel(Reservation $reservation): string
+    {
+        $days = self::daysUntilCheckIn($reservation);
+
+        return match (true) {
+            $days === 0 => 'Hari ini',
+            $days === 1 => 'Besok',
+            $days > 1 => $days.' hari lagi',
+            $reservation->check_out->toDateString() > self::today()->toDateString() => 'Berlangsung',
+            default => 'Selesai',
+        };
+    }
+
+    private static function arrivalColor(Reservation $reservation): string
+    {
+        $days = self::daysUntilCheckIn($reservation);
+
+        return match (true) {
+            $days === 0 => 'danger',
+            $days >= 1 && $days <= 2 => 'warning',
+            $days > 2 => 'success',
+            $reservation->check_out->toDateString() > self::today()->toDateString() => 'info',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * The group heading: the weekday and date, with how far away it is.
+     */
+    public static function dayTitle(Reservation $reservation): string
+    {
+        $date = CarbonImmutable::parse($reservation->check_in->toDateString())->settings(['locale' => 'id'])->translatedFormat('l, d F Y');
+
+        return $date.' · '.self::arrivalLabel($reservation);
+    }
+
+    /**
+     * Arrival and departure hours the renter filled in, when any.
+     */
+    public static function hoursLabel(Reservation $reservation): ?string
+    {
+        $parts = array_filter([
+            $reservation->arrival_time ? 'Masuk jam '.$reservation->arrival_time : null,
+            $reservation->departure_time ? 'Keluar jam '.$reservation->departure_time : null,
+        ]);
+
+        return $parts === [] ? null : implode(' · ', $parts);
+    }
+
+    private static function daysUntilCheckIn(Reservation $reservation): int
+    {
+        return (int) self::today()->diffInDays(CarbonImmutable::parse($reservation->check_in->toDateString()), false);
+    }
+
+    private static function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now((string) config('siwapas.display_timezone'))->startOfDay();
+    }
+
+    /**
      * Plain-language settlement state for the admin tables.
      */
     public static function settlementLabel(Order $order): string
@@ -312,6 +411,21 @@ class ReservationResource extends Resource
 
         return in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Expired], true)
             && ! $order->payments()->whereHas('proofs')->exists();
+    }
+
+    /**
+     * The PDF "Form Booking Area Wisata" of the reservation, to print and sign by hand.
+     */
+    public static function printFormAction(): Tables\Actions\Action
+    {
+        return Tables\Actions\Action::make('printForm')
+            ->label('Cetak form booking')
+            ->icon('heroicon-o-printer')
+            ->action(fn (Reservation $record) => response()->streamDownload(
+                fn () => print (app(BookingDocuments::class)->bookingForm($record->order)->output()),
+                "form-booking-{$record->order->code}.pdf",
+                ['Content-Type' => 'application/pdf'],
+            ));
     }
 
     public static function getPages(): array

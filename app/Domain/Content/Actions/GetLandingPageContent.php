@@ -28,6 +28,7 @@ class GetLandingPageContent
     public function __construct(
         private ListPublishedProducts $listPublishedProducts,
         private ListEventVenues $listEventVenues,
+        private ListPublishedTestimonials $listPublishedTestimonials,
         private SiteSettings $settings,
     ) {}
 
@@ -55,6 +56,7 @@ class GetLandingPageContent
             'events' => $this->events(),
             'articles' => $this->articles(),
             'faqs' => $this->faqs(),
+            'testimonials' => $this->listPublishedTestimonials->handle(),
         ];
     }
 

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
 #[Signature('siwapas:create-admin {email? : Defaults to ADMIN_EMAIL} {--name= : Defaults to ADMIN_NAME}')]
-#[Description('Create the admin account (or promote an existing user to admin) without running any seeder')]
+#[Description('Create the owner account (or promote an existing user to owner) without running any seeder')]
 class CreateAdminCommand extends Command
 {
     /**
@@ -48,13 +48,14 @@ class CreateAdminCommand extends Command
         $user->forceFill([
             'name' => $name,
             'password' => $password,
-            'role' => UserRole::Admin,
+            'role' => UserRole::Owner,
+            'is_active' => true,
             'email_verified_at' => $user->email_verified_at ?? now(),
         ])->save();
 
         $this->info($existed
-            ? "Akun {$email} sudah ada; kini menjadi admin dengan password baru."
-            : "Akun admin {$email} dibuat. Masuk lewat /admin.");
+            ? "Akun {$email} sudah ada; kini menjadi pemilik dengan password baru."
+            : "Akun pemilik {$email} dibuat. Masuk lewat /admin.");
 
         return self::SUCCESS;
     }

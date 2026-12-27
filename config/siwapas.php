@@ -32,6 +32,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Security
+    |--------------------------------------------------------------------------
+    |
+    | Admins are signed out after this many minutes without activity (0 turns it off), and
+    | entries of the security log are kept for the given number of days.
+    |
+    */
+
+    'security' => [
+        'admin_idle_minutes' => (int) env('ADMIN_IDLE_MINUTES', 60),
+        'log_retention_days' => (int) env('SECURITY_LOG_RETENTION_DAYS', 180),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Public Contact Details
     |--------------------------------------------------------------------------
     |
@@ -141,4 +156,58 @@ return [
         'proof_mimes' => ['jpg', 'jpeg', 'png', 'pdf'],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Booking form and printed documents
+    |--------------------------------------------------------------------------
+    | Defaults for the reservation form (which optional fields are shown or required), the notes
+    | and house rules the renter agrees to, and the texts of the booking-form and receipt PDFs. The
+    | managers change all of them under Pengaturan > Formulir & Struk; what they leave empty falls
+    | back to these values.
+    */
+    'booking_form' => [
+        'fields' => [
+            'group' => ['enabled' => true, 'required' => false],
+            'address' => ['enabled' => true, 'required' => false],
+            'other_facilities' => ['enabled' => true, 'required' => false],
+            'arrival_time' => ['enabled' => true, 'required' => false],
+            'payment_preference' => ['enabled' => true, 'required' => true],
+        ],
+
+        'terms' => [
+            'id' => [
+                'Pengunjung wajib menjaga kebersihan, kenyamanan, keamanan dan keindahan kawasan wisata.',
+                'Penyewa wajib mengikuti media sosial kami.',
+                'Jika barang penyewa/pengunjung rusak atau hilang, di luar tanggung jawab pengelola.',
+                'Jika barang atau fasilitas pengelola yang disewa rusak atau hilang, maka menjadi tanggung jawab penyewa.',
+                'Dilarang membawa makanan/minuman keras yang melanggar norma agama dan sosial.',
+                'Dilarang melaksanakan kegiatan yang dapat mengganggu dan merugikan pihak lain.',
+                'Dilarang keras melakukan perilaku asusila dalam bentuk apa pun.',
+                'Petugas wajib menyerahkan kwitansi pembayaran.',
+                'Segala hal yang sudah ditentukan pengelola wajib ditaati oleh seluruh pengunjung/penyewa.',
+            ],
+            'en' => [
+                'Visitors must keep the tourist area clean, comfortable, safe and beautiful.',
+                'Renters must follow our social media accounts.',
+                'Belongings of the renter or visitors that are damaged or lost are not the managers\' responsibility.',
+                'If rented facilities or equipment of the managers are damaged or lost, the renter is responsible.',
+                'Bringing alcoholic drinks or food that violates religious and social norms is prohibited.',
+                'Activities that disturb or harm others are prohibited.',
+                'Indecent behaviour of any kind is strictly prohibited.',
+                'The officer must hand over a payment receipt.',
+                'Everything the managers have set must be obeyed by all visitors and renters.',
+            ],
+        ],
+
+        'documents' => [
+            'form_title' => 'FORM BOOKING AREA WISATA',
+            'form_subtitle' => 'PASIRNANJUNG GEULIS',
+            'receipt_title' => 'TANDA TERIMA PEMBAYARAN',
+            'receipt_purpose' => 'BOOKING AREA WISATA PASIRNANJUNG DENGAN JENIS',
+            'officer_title' => 'Petugas / Pengelola Wisata',
+            'renter_title' => 'Penyewa / Konsumen',
+            'receiver_title' => 'Yang Menerima',
+            'payer_title' => 'Yang Membayar',
+        ],
+    ],
 ];

@@ -65,7 +65,7 @@ class ContactMessageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\IconColumn::make('handled_at')
+                Tables\Columns\IconColumn::make('handled_at')->sortable()
                     ->label('Selesai')
                     ->boolean()
                     ->state(fn (ContactMessage $record): bool => $record->handled_at !== null),
@@ -74,10 +74,10 @@ class ContactMessageResource extends Resource
                     ->dateTime('d M Y, H:i')
                     ->timezone(config('siwapas.display_timezone'))
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
-                Tables\Columns\TextColumn::make('phone')->label('WhatsApp')->placeholder('—'),
-                Tables\Columns\TextColumn::make('email')->label('Email')->placeholder('—'),
-                Tables\Columns\TextColumn::make('subject')->label('Subjek')->limit(40)->placeholder('—'),
+                Tables\Columns\TextColumn::make('name')->sortable()->label('Nama')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('phone')->searchable(isIndividual: true)->sortable()->label('WhatsApp')->placeholder('—'),
+                Tables\Columns\TextColumn::make('email')->searchable(isIndividual: true)->sortable()->label('Email')->placeholder('—'),
+                Tables\Columns\TextColumn::make('subject')->searchable(isIndividual: true)->sortable()->label('Subjek')->limit(40)->placeholder('—'),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

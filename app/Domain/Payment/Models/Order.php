@@ -25,9 +25,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $access_token
  * @property OrderKind $kind
  * @property string $customer_name
+ * @property string|null $customer_group
  * @property string $customer_phone
+ * @property string|null $customer_address
  * @property string|null $customer_email
  * @property string|null $notes
+ * @property string|null $payment_preference
+ * @property CarbonImmutable|null $terms_accepted_at
  * @property OrderStatus $status
  * @property int $subtotal
  * @property int $unique_code
@@ -44,7 +48,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['code', 'access_token', 'kind', 'customer_name', 'customer_phone', 'customer_email', 'notes', 'status', 'subtotal', 'unique_code', 'total', 'dp_percentage', 'dp_amount', 'remaining_amount', 'settlement_method', 'settled_at', 'cancelled_by', 'resolution_note', 'expires_at', 'confirmed_at'])]
+#[Fillable(['code', 'access_token', 'kind', 'customer_name', 'customer_group', 'customer_phone', 'customer_address', 'customer_email', 'notes', 'payment_preference', 'terms_accepted_at', 'status', 'subtotal', 'unique_code', 'total', 'dp_percentage', 'dp_amount', 'remaining_amount', 'settlement_method', 'settled_at', 'cancelled_by', 'resolution_note', 'expires_at', 'confirmed_at'])]
 #[Hidden(['access_token'])]
 #[UseFactory(OrderFactory::class)]
 
@@ -63,6 +67,7 @@ class Order extends Model
             'status' => OrderStatus::class,
             'expires_at' => 'datetime',
             'confirmed_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'settlement_method' => SettlementMethod::class,
             'settled_at' => 'datetime',
             'cancelled_by' => CancellationParty::class,

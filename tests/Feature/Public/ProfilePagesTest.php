@@ -41,6 +41,7 @@ describe('village profile', function () {
                 ->where('history', null)
                 ->where('vision', null)
                 ->where('mission', [])
+                ->where('head', null)
                 ->where('management', null)
                 ->where('potential', null)
                 ->has('team', 0)
@@ -65,6 +66,31 @@ describe('village profile', function () {
                 ->where('mission', ['Menjaga alam', 'Menguatkan UMKM', 'Melestarikan budaya Sunda']));
     });
 
+    it('sends the village head with the name from the page title', function () {
+        Page::factory()->create([
+            'key' => 'village_head',
+            'slug' => 'kepala-desa',
+            'status' => 'published',
+            'title' => ['id' => 'Susi Herawati'],
+            'body' => ['id' => '<p>Kawasan wisata dikembangkan dari tanah carik.</p>'],
+        ]);
+
+        $this->get('/profil-desa')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('head.name', 'Susi Herawati')
+                ->where('head.body', '<p>Kawasan wisata dikembangkan dari tanah carik.</p>')
+                ->where('head.image', null));
+    });
+
+    it('hides the village head while the page is a draft or empty', function () {
+        profilePage('village_head', '<p>Narasi.</p>', status: 'draft');
+
+        $this->get('/profil-desa')->assertInertia(fn (Assert $page) => $page->where('head', null));
+
+        Page::query()->where('key', 'village_head')->update(['status' => 'published', 'body' => json_encode(['id' => '<p></p>'])]);
+
+        $this->get('/profil-desa')->assertInertia(fn (Assert $page) => $page->where('head', null));
+    });
     it('lists the team under the managers', function () {
         TeamMember::factory()->create(['name' => 'Kedua', 'sort_order' => 2]);
         TeamMember::factory()->create(['name' => 'Pertama', 'sort_order' => 1]);

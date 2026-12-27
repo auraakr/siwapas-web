@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Domain\Content\Models\Faq;
 use App\Filament\Resources\FaqResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -43,8 +44,8 @@ class FaqResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('question')->label('Pertanyaan')->searchable()->limit(70),
-                Tables\Columns\IconColumn::make('is_published')->label('Tampil')->boolean(),
+                Tables\Columns\TextColumn::make('question')->sortable(query: Sorting::translated('question'))->label('Pertanyaan')->searchable(isIndividual: true)->limit(70),
+                Tables\Columns\IconColumn::make('is_published')->sortable()->label('Tampil')->boolean(),
                 Tables\Columns\TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->defaultSort('sort_order')

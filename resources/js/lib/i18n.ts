@@ -38,6 +38,8 @@ const id = {
     'footer.phone': 'Telepon',
     'footer.noContact': 'Informasi kontak akan segera tersedia.',
     'footer.rights': 'Seluruh hak cipta dilindungi.',
+    'footer.credit':
+        'Pengembangan dan pengelolaan website ini merupakan kerja sama BUMDes dan Mahasiswa Politeknik STIA LAN Bandung Angkatan 2024.',
 
     // Landing: meta and hero
     'meta.description':
@@ -109,6 +111,10 @@ const id = {
     'visit.map': 'Buka di Peta',
     'visit.mapTitle': 'Peta lokasi Desa Wisata Pasirnanjung Geulis',
     'visit.whatsapp': 'Hubungi WhatsApp',
+    'testimonials.eyebrow': 'Kata pengunjung',
+    'testimonials.title': 'Cerita dari para tamu',
+    'testimonials.rating': '{rating} dari 5 bintang',
+    'testimonials.more': 'Baca ulasan lainnya di Google Maps',
     'cta.title': 'Ayo Berkunjung ke Pasirnanjung',
     'cta.description':
         'Rencanakan kunjunganmu, pesan fasilitas, atau tanyakan langsung kepada pengelola desa.',
@@ -206,6 +212,16 @@ const id = {
     'facilities.step3': 'Dikonfirmasi pengelola',
     'facilities.all': 'Lihat Semua Fasilitas',
     'facilities.none': 'Belum ada fasilitas yang tersedia.',
+    'units.tabFacilities': 'Fasilitas Sewa',
+    'units.tabUnits': 'Unit Usaha',
+    'units.eyebrow': 'Unit Usaha',
+    'units.title': 'Fasilitas Penunjang Desa Wisata',
+    'units.description':
+        'Fasilitas penunjang yang bisa dinikmati pengunjung dan tidak disewakan, seperti taman bermain anak, mushola, dan toilet.',
+    'units.emptyTitle': 'Unit usaha segera hadir',
+    'units.emptyText':
+        'Pengelola sedang menyiapkan daftar unit usaha. Silakan cek kembali nanti.',
+    'units.photos': '{count} foto',
     'visit.moreQuestions': 'Belum menemukan jawabannya?',
     'booking.formTitle': 'Reservasi',
     'booking.unavailableTitle': 'Tanggal yang sudah terisi',
@@ -455,12 +471,15 @@ const id = {
     'village.nav.about': 'Tentang Kami',
     'village.nav.history': 'Sejarah',
     'village.nav.vision': 'Visi & Misi',
+    'village.nav.head': 'Kepala Desa',
     'village.nav.management': 'Pengelola',
     'village.nav.potential': 'Potensi Desa',
     'village.nav.location': 'Lokasi',
     'village.heading.about': 'Tentang Kami',
     'village.heading.history': 'Perjalanan Menuju Pasirnanjung Geulis',
     'village.heading.vision': 'Visi & Misi',
+    'village.heading.head': 'Kepala Desa Pasirnanjung',
+    'village.head.photoAlt': 'Potret {name}, Kepala Desa Pasirnanjung',
     'village.heading.management': 'Pengelola Desa Wisata',
     'village.heading.potential': 'Pasirnanjung Geulis, Tumbuh Bersama Warganya',
     'village.heading.location': 'Lokasi',
@@ -524,7 +543,6 @@ const id = {
     'auth.remember': 'Ingat saya',
     'auth.forgotLink': 'Lupa password?',
     'auth.or': 'atau',
-    'auth.noAccount': 'Belum punya akun?',
     'auth.haveAccount': 'Sudah punya akun?',
     'auth.backToLogin': 'Kembali ke halaman masuk',
     'auth.logout': 'Keluar',
@@ -535,11 +553,6 @@ const id = {
     'auth.login.description':
         'Masukkan email dan kata sandi untuk melanjutkan.',
     'auth.login.submit': 'Masuk',
-    'auth.register.link': 'Daftar',
-    'auth.register.title': 'Buat akun baru',
-    'auth.register.description':
-        'Isi data di bawah ini. Memesan fasilitas tetap bisa tanpa akun.',
-    'auth.register.submit': 'Buat akun',
     'auth.forgot.title': 'Lupa password',
     'auth.forgot.description':
         'Tulis emailmu, kami kirim tautan untuk membuat kata sandi baru.',
@@ -610,6 +623,101 @@ const id = {
     'booking.people': 'Jumlah orang',
     'booking.activity': 'Jenis kegiatan/event',
     'booking.activityHint': 'Contoh: konser, gathering, pensi.',
+    'booking.responsible': 'Nama penanggung jawab',
+    'booking.cardIntro':
+        'Isi form dalam 3 langkah singkat: info pemesan, detail sewa, lalu pembayaran.',
+    'booking.open': 'Isi form reservasi',
+    'booking.close': 'Tutup',
+    'booking.next': 'Lanjut',
+    'booking.back': 'Kembali',
+    'booking.stepOf': 'Langkah {step} dari {total}',
+    'booking.step.customer': 'Info pemesan',
+    'booking.step.schedule': 'Detail sewa',
+    'booking.step.payment': 'Pembayaran',
+    'validation.generic':
+        'Isian ini belum benar. Periksa kembali sebelum melanjutkan.',
+    'validation.required': 'Bidang ini wajib diisi sebelum bisa melanjutkan.',
+    'validation.customer_name':
+        'Nama penanggung jawab wajib diisi, agar pengelola tahu siapa yang dihubungi untuk booking ini.',
+    'validation.customer_phone':
+        'Nomor WhatsApp wajib diisi, karena pengelola mengonfirmasi booking lewat WhatsApp.',
+    'validation.customer_phone.pattern':
+        'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx, tanpa spasi atau tanda hubung.',
+    'validation.customer_email.type':
+        'Format email tidak valid. Contoh yang benar: nama@email.com.',
+    'validation.group': 'Nama group / komunitas wajib diisi untuk booking ini.',
+    'validation.address':
+        'Alamat wajib diisi, agar pengelola tahu asal rombongan.',
+    'validation.date':
+        'Pilih tanggal sewa dulu. Ketersediaan dan harga dihitung dari tanggal ini.',
+    'validation.check_in':
+        'Pilih tanggal check-in dulu. Ketersediaan dan harga dihitung dari tanggal ini.',
+    'validation.check_out':
+        'Pilih tanggal check-out dulu. Tanggalnya harus setelah check-in.',
+    'validation.check_out.range':
+        'Tanggal check-out harus setelah tanggal check-in.',
+    'validation.start_time':
+        'Pilih jam mulai dulu. Jam yang sudah terisi tidak bisa dipilih.',
+    'validation.blocks': 'Pilih durasi sewa dulu.',
+    'validation.days': 'Jumlah hari wajib diisi, minimal 1 dan maksimal 30.',
+    'validation.guests': 'Jumlah tamu wajib diisi, minimal 1 orang.',
+    'validation.guests.max':
+        'Jumlah tamu melebihi kapasitas fasilitas ini (maksimal {max} orang).',
+    'validation.activity':
+        'Jenis kegiatan/event wajib diisi untuk fasilitas ini, agar pengelola menyiapkan tempatnya.',
+    'validation.other_facilities': 'Fasilitas lainnya wajib diisi.',
+    'validation.arrival_time':
+        'Jam masuk wajib diisi, agar petugas siap menyambut rombongan.',
+    'validation.departure_time':
+        'Jam keluar wajib diisi, agar jadwal sewa tidak bentrok.',
+    'validation.payment_preference':
+        'Pilih cara pembayaran dulu: tunai atau transfer bank.',
+    'validation.terms_accepted':
+        'Centang persetujuan catatan & tata tertib dulu. Booking tidak bisa dikirim tanpa persetujuan ini.',
+    'booking.group': 'Nama group / komunitas',
+    'booking.address': 'Alamat',
+    'booking.otherFacilities': 'Fasilitas lainnya',
+    'booking.otherFacilitiesHint':
+        'Contoh: sound system, tikar, peralatan BBQ.',
+    'booking.arrivalTime': 'Masuk jam',
+    'booking.departureTime': 'Keluar jam',
+    'booking.paymentMethod': 'Pembayaran',
+    'booking.payCash': 'Tunai (cash)',
+    'booking.payTransfer': 'Transfer bank',
+    'booking.payHint':
+        'Tunai dibayarkan ke petugas di lokasi lalu dicatat pengelola. Transfer memakai kode unik dan unggah bukti pembayaran.',
+    'booking.termsTitle': 'Catatan & tata tertib',
+    'booking.agree':
+        'Saya telah membaca dan menyetujui catatan & tata tertib di atas.',
+    'booking.optionalSuffix': '(opsional)',
+    'order.formPdf': 'Unduh form booking (PDF)',
+    'order.receiptPdf': 'Unduh tanda terima (PDF)',
+    'order.paymentMethod': 'Cara bayar',
+    'order.payCash': 'Tunai (cash) ke petugas di lokasi',
+    'order.cashDp': 'DP yang dibayar tunai',
+    'history.title': 'Riwayat pembayaran',
+    'history.type.dp': 'DP',
+    'history.type.settlement': 'Pelunasan',
+    'history.type.full': 'Pembayaran',
+    'history.status.pending': 'Menunggu',
+    'history.status.verified': 'Terverifikasi',
+    'history.status.rejected': 'Ditolak',
+    'history.method.cash': 'Tunai',
+    'history.method.transfer': 'Transfer',
+    'history.event.proof_uploaded': 'Bukti pembayaran diunggah',
+    'history.event.verified': 'Pembayaran diverifikasi pengelola',
+    'history.event.cash_recorded': 'Pembayaran tunai diterima petugas',
+    'history.event.rejected': 'Pembayaran ditolak',
+    'history.event.reopened':
+        'Verifikasi dibatalkan, pembayaran diperiksa ulang',
+    'history.event.reason_changed': 'Alasan penolakan diperbarui',
+    'history.reopenedNotice':
+        'Pengelola membatalkan verifikasi pembayaran ini dan sedang memeriksanya ulang. Alasan: {reason}',
+    'history.note': 'Catatan pengelola',
+    'order.cashTotal': 'Total yang dibayar tunai',
+    'order.payTransfer': 'Transfer bank',
+    'order.cashHint':
+        'Bayar tunai ke petugas di lokasi sebelum batas waktu. Pengelola akan mencatat pembayaran dan memberi tanda terima.',
     'booking.windowInfo':
         'Full Day: pukul {open}–{close} WIB, satu pemesan selama jam tersebut.',
     'booking.startWindow':
@@ -754,6 +862,8 @@ const en: Record<MessageKey, string> = {
     'footer.phone': 'Phone',
     'footer.noContact': 'Contact information will be available soon.',
     'footer.rights': 'All rights reserved.',
+    'footer.credit':
+        'This website is developed and managed in cooperation between BUMDes and the 2024 cohort students of Politeknik STIA LAN Bandung.',
 
     'meta.description':
         'Pasirnanjung Geulis Tourism Village: explore natural and cultural destinations, join activities with the villagers, rent village facilities, and register for events online.',
@@ -822,6 +932,10 @@ const en: Record<MessageKey, string> = {
     'visit.map': 'Open in Maps',
     'visit.mapTitle': 'Map of Pasirnanjung Geulis Tourism Village',
     'visit.whatsapp': 'Contact via WhatsApp',
+    'testimonials.eyebrow': 'Visitor voices',
+    'testimonials.title': 'Stories from our guests',
+    'testimonials.rating': '{rating} out of 5 stars',
+    'testimonials.more': 'Read more reviews on Google Maps',
     'cta.title': 'Come Visit Pasirnanjung',
     'cta.description':
         'Plan your visit, book a facility, or ask the village managers directly.',
@@ -914,6 +1028,16 @@ const en: Record<MessageKey, string> = {
     'facilities.step3': 'Confirmed by the managers',
     'facilities.all': 'See All Facilities',
     'facilities.none': 'No facilities are available yet.',
+    'units.tabFacilities': 'Rentable Facilities',
+    'units.tabUnits': 'Business Units',
+    'units.eyebrow': 'Business Units',
+    'units.title': 'Supporting Facilities of the Village',
+    'units.description':
+        "Supporting facilities that visitors can enjoy and that are not for rent, such as the children's playground, the prayer room, and the toilets.",
+    'units.emptyTitle': 'Business units coming soon',
+    'units.emptyText':
+        'The managers are preparing the list of business units. Please check back soon.',
+    'units.photos': '{count} photos',
     'visit.moreQuestions': "Didn't find your answer?",
     'booking.formTitle': 'Reservation',
     'booking.unavailableTitle': 'Dates already booked',
@@ -1156,12 +1280,15 @@ const en: Record<MessageKey, string> = {
     'village.nav.about': 'About Us',
     'village.nav.history': 'History',
     'village.nav.vision': 'Vision & Mission',
+    'village.nav.head': 'Village Head',
     'village.nav.management': 'Management',
     'village.nav.potential': 'Village Potential',
     'village.nav.location': 'Location',
     'village.heading.about': 'About Us',
     'village.heading.history': 'The Journey to Pasirnanjung Geulis',
     'village.heading.vision': 'Vision & Mission',
+    'village.heading.head': 'Head of Pasirnanjung Village',
+    'village.head.photoAlt': 'Portrait of {name}, Head of Pasirnanjung Village',
     'village.heading.management': 'Who Runs the Tourism Village',
     'village.heading.potential':
         'Pasirnanjung Geulis, Growing Together with Its People',
@@ -1224,7 +1351,6 @@ const en: Record<MessageKey, string> = {
     'auth.remember': 'Remember me',
     'auth.forgotLink': 'Forgot password?',
     'auth.or': 'or',
-    'auth.noAccount': 'No account yet?',
     'auth.haveAccount': 'Already have an account?',
     'auth.backToLogin': 'Back to sign in',
     'auth.logout': 'Sign out',
@@ -1234,11 +1360,6 @@ const en: Record<MessageKey, string> = {
     'auth.login.title': 'Sign in to your account',
     'auth.login.description': 'Enter your email and password to continue.',
     'auth.login.submit': 'Sign in',
-    'auth.register.link': 'Register',
-    'auth.register.title': 'Create an account',
-    'auth.register.description':
-        'Fill in your details. Booking a facility never requires an account.',
-    'auth.register.submit': 'Create account',
     'auth.forgot.title': 'Forgot password',
     'auth.forgot.description':
         'Enter your email and we will send a link to set a new password.',
@@ -1302,6 +1423,102 @@ const en: Record<MessageKey, string> = {
     'booking.people': 'Number of people',
     'booking.activity': 'Type of activity/event',
     'booking.activityHint': 'For example: concert, gathering, school show.',
+    'booking.responsible': 'Name of the person in charge',
+    'booking.cardIntro':
+        'Fill in the form in 3 short steps: your details, the rental details, then payment.',
+    'booking.open': 'Fill in the reservation form',
+    'booking.close': 'Close',
+    'booking.next': 'Next',
+    'booking.back': 'Back',
+    'booking.stepOf': 'Step {step} of {total}',
+    'booking.step.customer': 'Your details',
+    'booking.step.schedule': 'Rental details',
+    'booking.step.payment': 'Payment',
+    'validation.generic':
+        'This entry is not correct. Please check it before continuing.',
+    'validation.required': 'This field is required before you can continue.',
+    'validation.customer_name':
+        'The name of the person in charge is required, so the managers know who to contact about this booking.',
+    'validation.customer_phone':
+        'A WhatsApp number is required, because the managers confirm bookings on WhatsApp.',
+    'validation.customer_phone.pattern':
+        'This WhatsApp number is not valid. Use the format 08xxxxxxxxxx, without spaces or hyphens.',
+    'validation.customer_email.type':
+        'This email address is not valid. A correct example: name@email.com.',
+    'validation.group':
+        'The group / community name is required for this booking.',
+    'validation.address':
+        'The address is required, so the managers know where the group comes from.',
+    'validation.date':
+        'Pick the rental date first. Availability and price are calculated from it.',
+    'validation.check_in':
+        'Pick the check-in date first. Availability and price are calculated from it.',
+    'validation.check_out':
+        'Pick the check-out date first. It must be after the check-in date.',
+    'validation.check_out.range':
+        'The check-out date must be after the check-in date.',
+    'validation.start_time':
+        'Pick a start time first. Times that are already booked cannot be chosen.',
+    'validation.blocks': 'Pick the rental duration first.',
+    'validation.days': 'The number of days is required, from 1 to 30.',
+    'validation.guests': 'The number of guests is required, at least 1.',
+    'validation.guests.max':
+        'The number of guests exceeds the capacity of this facility (at most {max}).',
+    'validation.activity':
+        'The type of activity/event is required for this facility, so the managers can prepare the place.',
+    'validation.other_facilities': 'Other facilities is required.',
+    'validation.arrival_time':
+        'The arrival time is required, so the officer is ready to welcome the group.',
+    'validation.departure_time':
+        'The departure time is required, so rental times do not overlap.',
+    'validation.payment_preference':
+        'Choose how you will pay first: cash or bank transfer.',
+    'validation.terms_accepted':
+        'Tick the agreement to the notes & house rules first. The booking cannot be sent without it.',
+    'booking.group': 'Group / community name',
+    'booking.address': 'Address',
+    'booking.otherFacilities': 'Other facilities',
+    'booking.otherFacilitiesHint':
+        'For example: sound system, mats, BBQ equipment.',
+    'booking.arrivalTime': 'Arrival time',
+    'booking.departureTime': 'Departure time',
+    'booking.paymentMethod': 'Payment',
+    'booking.payCash': 'Cash',
+    'booking.payTransfer': 'Bank transfer',
+    'booking.payHint':
+        'Cash is paid to the officer on site and recorded by the managers. A transfer uses a unique code and a proof-of-payment upload.',
+    'booking.termsTitle': 'Notes & house rules',
+    'booking.agree':
+        'I have read and agree to the notes and house rules above.',
+    'booking.optionalSuffix': '(optional)',
+    'order.formPdf': 'Download booking form (PDF)',
+    'order.receiptPdf': 'Download receipt (PDF)',
+    'order.paymentMethod': 'Payment method',
+    'order.payCash': 'Cash to the officer on site',
+    'order.cashDp': 'Down payment paid in cash',
+    'history.title': 'Payment history',
+    'history.type.dp': 'Down payment',
+    'history.type.settlement': 'Settlement',
+    'history.type.full': 'Payment',
+    'history.status.pending': 'Pending',
+    'history.status.verified': 'Verified',
+    'history.status.rejected': 'Rejected',
+    'history.method.cash': 'Cash',
+    'history.method.transfer': 'Transfer',
+    'history.event.proof_uploaded': 'Proof of payment uploaded',
+    'history.event.verified': 'Payment verified by the managers',
+    'history.event.cash_recorded': 'Cash payment received by the officer',
+    'history.event.rejected': 'Payment rejected',
+    'history.event.reopened':
+        'Verification withdrawn, payment is being checked again',
+    'history.event.reason_changed': 'Rejection reason updated',
+    'history.reopenedNotice':
+        'The managers withdrew the verification of this payment and are checking it again. Reason: {reason}',
+    'history.note': 'Note from the managers',
+    'order.cashTotal': 'Total paid in cash',
+    'order.payTransfer': 'Bank transfer',
+    'order.cashHint':
+        'Pay cash to the officer on site before the deadline. The managers will record the payment and give you a receipt.',
     'booking.windowInfo':
         'Full Day: {open}–{close} (WIB), one booker during those hours.',
     'booking.startWindow':

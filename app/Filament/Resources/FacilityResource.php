@@ -7,6 +7,7 @@ use App\Domain\Catalog\Enums\BookingUnit;
 use App\Domain\Catalog\Models\BookableResource;
 use App\Domain\Catalog\Models\Facility;
 use App\Filament\Resources\FacilityResource\Pages;
+use App\Filament\Support\Sorting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Concerns\Translatable;
@@ -135,12 +136,12 @@ class FacilityResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('images')->label('Foto')->collection('default')->limit(1)->circular(),
-                Tables\Columns\TextColumn::make('name')->label('Nama')->searchable(),
-                Tables\Columns\TextColumn::make('capacity')->label('Kapasitas'),
-                Tables\Columns\TextColumn::make('base_price')->label('Harga dasar')->money('IDR', locale: 'id'),
-                Tables\Columns\TextColumn::make('booking_unit')->label('Satuan')->badge()->formatStateUsing(fn (BookingUnit $state): string => BookingUnit::options()[$state->value]),
-                Tables\Columns\TextColumn::make('booking_mode')->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
-                Tables\Columns\IconColumn::make('is_active')->label('Aktif')->boolean(),
+                Tables\Columns\TextColumn::make('name')->sortable(query: Sorting::translated('name'))->label('Nama')->searchable(isIndividual: true),
+                Tables\Columns\TextColumn::make('capacity')->sortable()->label('Kapasitas'),
+                Tables\Columns\TextColumn::make('base_price')->sortable()->label('Harga dasar')->money('IDR', locale: 'id'),
+                Tables\Columns\TextColumn::make('booking_unit')->sortable()->label('Satuan')->badge()->formatStateUsing(fn (BookingUnit $state): string => BookingUnit::options()[$state->value]),
+                Tables\Columns\TextColumn::make('booking_mode')->sortable()->label('Pemesanan')->badge()->formatStateUsing(fn (BookingMode $state): string => BookingMode::options()[$state->value]),
+                Tables\Columns\IconColumn::make('is_active')->sortable()->label('Aktif')->boolean(),
             ])
             ->defaultSort('sort_order')
             ->actions([

@@ -31,10 +31,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $holds_slot
  * @property bool $is_all_day
  * @property string|null $activity
+ * @property string|null $other_facilities
+ * @property string|null $arrival_time
+ * @property string|null $departure_time
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['order_id', 'facility_id', 'check_in', 'check_out', 'starts_at', 'ends_at', 'guests', 'price_breakdown', 'is_active', 'resource_id', 'holds_slot', 'is_all_day', 'activity'])]
+#[Fillable(['order_id', 'facility_id', 'check_in', 'check_out', 'starts_at', 'ends_at', 'guests', 'price_breakdown', 'is_active', 'resource_id', 'holds_slot', 'is_all_day', 'activity', 'other_facilities', 'arrival_time', 'departure_time'])]
 #[UseFactory(ReservationFactory::class)]
 
 class Reservation extends Model
@@ -96,6 +99,42 @@ class Reservation extends Model
                     ->orWhereNull('expires_at')
                     ->orWhere('expires_at', '>', now()),
             ));
+    }
+
+    /**
+     * Active reservations whose order is secured (down payment or full payment verified).
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeBooked(Builder $query): void
+    {
+        $statuses = array_map(
+            fn (OrderStatus $status): string => $status->value,
+            array_filter(OrderStatus::cases(), fn (OrderStatus $status): bool => $status->isBooked()),
+        );
+
+        $query->where('is_active', true)
+            ->whereHas('order', fn (Builder $order) => $order->whereIn('status', $statuses));
+    }
+
+    /**
+     * Reservations that start on the given day (Y-m-d, local) or later.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeStartingFrom(Builder $query, string $date): void
+    {
+        $query->whereDate('check_in', '>=', $date);
+    }
+
+    /**
+     * Reservations that began before the given day and end after it: the guests are on site.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    public function scopeInProgressOn(Builder $query, string $date): void
+    {
+        $query->whereDate('check_in', '<', $date)->whereDate('check_out', '>', $date);
     }
 
     /**

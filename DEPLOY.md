@@ -121,7 +121,7 @@ repo.
 | Variabel                                        | Nilai              | Wajib                                |
 | ----------------------------------------------- | ------------------ | ------------------------------------ |
 | `INERTIA_SSR_ENABLED`                           | `false`            | ya (bagian 5)                        |
-| `SIWAPAS_ALLOW_REGISTRATION`                    | `false`            | disarankan (bagian 8)                |
+| `ADMIN_IDLE_MINUTES`                            | `60`               | opsional (bagian 8)                  |
 | `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` | data admin pertama | hanya saat membuat admin, lalu hapus |
 | `SEED_SAMPLE_DATA`                              | jangan diisi       | **jangan** diisi                     |
 
@@ -279,10 +279,14 @@ _contract_ (menghapus kolom `unit`) bukan bagian dari rilis ini.
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` terisi (unik, tidak dari lokal orang lain).
 - [ ] `APP_URL` memakai `https`, `TRUSTED_PROXIES=*`, `SESSION_SECURE_COOKIE=true`. Tanpa
       `TRUSTED_PROXIES`, URL dan link bertanda tangan (bukti transfer) akan memakai `http`.
-- [ ] **Pendaftaran publik mati**: `SIWAPAS_ALLOW_REGISTRATION=false`. Pengunjung memesan tanpa akun;
-      rute `/register` hilang dan tautan "Daftar" di halaman login disembunyikan. Akun admin dibuat
-      dengan `siwapas:create-admin`.
-- [ ] Hanya role `admin` yang bisa masuk `/admin` (`User::canAccessPanel`).
+- [ ] **Tidak ada pendaftaran publik**: rute `/register` tidak ada dan halaman login tidak punya
+      tautan "Daftar". Pengunjung memesan tanpa akun. Akun pemilik pertama dibuat dengan
+      `siwapas:create-admin`; akun staf dibuat oleh pemilik di Pengaturan → Pengguna Admin.
+- [ ] Hanya akun aktif dengan peran Pemilik atau Staf yang bisa masuk `/admin`
+      (`User::canAccessPanel`). Pengaturan sensitif (rekening, pengaturan situs dan DP, pengguna,
+      log keamanan) hanya untuk Pemilik dan meminta kata sandi lagi.
+- [ ] Admin keluar otomatis setelah `ADMIN_IDLE_MINUTES` (bawaan 60) tanpa aktivitas. Login,
+      percobaan gagal, dan perubahan akun tercatat di Pengaturan → Log Keamanan.
 - [ ] Rate limit: endpoint publik yang menulis data (reservasi, pendaftaran acara, kontak, unggah
       bukti) 10 permintaan/menit/IP; login dan 2FA dibatasi Fortify. `TRUSTED_PROXIES` harus benar
       agar IP pengunjung asli yang dihitung.
@@ -347,7 +351,7 @@ Target: shared hosting Hostinger, PHP 8.4, **MySQL**, tanpa Node dan tanpa prose
     - `INERTIA_SSR_ENABLED=false`
     - `TRUSTED_PROXIES=` kosong (isi hanya jika memakai Cloudflare/proxy)
     - `QUEUE_VIA_SCHEDULER=true`, `SESSION_DRIVER=database`, `CACHE_STORE=database`
-    - `SIWAPAS_ALLOW_REGISTRATION=false`, plus semua variabel aplikasi di bagian 2.3
+    - semua variabel aplikasi di bagian 2.3
     - Lalu `php artisan key:generate` (jika `APP_KEY` baru) dan `php artisan storage:link`.
 4. **Skema database**: `php artisan migrate --force` di MySQL. Semua migrasi portabel. Constraint
    exclusion (000019) otomatis dilewati di MySQL; pencegahan double booking tetap berjalan di level

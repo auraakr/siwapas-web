@@ -21,6 +21,8 @@ function customerFields(array $overrides = []): array
         'guests' => 2,
         'customer_name' => 'Budi Santoso',
         'customer_phone' => '081234567890',
+        'payment_preference' => 'transfer',
+        'terms_accepted' => '1',
         ...$overrides,
     ];
 }

@@ -10,6 +10,7 @@ import Partners from '@/components/landing/partners';
 import Posters from '@/components/landing/posters';
 import Products from '@/components/landing/products';
 import Stories from '@/components/landing/stories';
+import Testimonials from '@/components/landing/testimonials';
 import VisitInfo from '@/components/landing/visit-info';
 import VisitStrip from '@/components/landing/visit-strip';
 import HostEvent from '@/components/site/host-event';
@@ -30,6 +31,7 @@ export default function Welcome({
     events,
     articles,
     faqs,
+    testimonials,
 }: LandingProps) {
     const { site } = usePage().props;
     useScrollReveal();
@@ -86,7 +88,7 @@ export default function Welcome({
             <Events items={events} />
             <HostEvent venues={event_venues} />
             <Stories articles={articles} />
-            {/* Testimonials stay hidden until there are real visitor reviews. */}
+            <Testimonials items={testimonials} reviewsUrl={contact.maps_url} />
             <VisitInfo visit={visit} contact={contact} faqs={faqs} />
             <FinalCta whatsappUrl={contact.whatsapp_url} />
         </>

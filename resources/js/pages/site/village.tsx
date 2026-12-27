@@ -20,6 +20,7 @@ type Props = {
     history: ProfileSection | null;
     vision: string | null;
     mission: string[];
+    head: { name: string; body: string; image: string | null } | null;
     management: ProfileSection | null;
     team: TeamMember[];
     potential: ProfileSection | null;
@@ -33,6 +34,8 @@ type Part = {
     heading: MessageKey;
     content: ReactNode;
     image?: string | null;
+    /** A cut-out portrait, shown on a dark panel instead of the usual photo frame. */
+    portrait?: boolean;
 };
 
 function RichText({ html }: { html: string }) {
@@ -259,8 +262,16 @@ function SectionNav({ parts }: { parts: Part[] }) {
 
 export default function Village(props: Props) {
     const { t } = useTranslation();
-    const { about, history, vision, mission, management, team, potential } =
-        props;
+    const {
+        about,
+        history,
+        vision,
+        mission,
+        head,
+        management,
+        team,
+        potential,
+    } = props;
 
     // Only sections with content appear, in the client's order; nothing is shown in their place.
     const candidates: (Part | null | false | '')[] = [
@@ -283,6 +294,21 @@ export default function Village(props: Props) {
             label: 'village.nav.vision',
             heading: 'village.heading.vision',
             content: <VisionMission vision={vision} mission={mission} />,
+        },
+        head && {
+            anchor: 'kepala-desa',
+            label: 'village.nav.head',
+            heading: 'village.heading.head',
+            content: (
+                <>
+                    <p className="mt-3 font-serif text-xl font-semibold text-clay-dark">
+                        {head.name}
+                    </p>
+                    <RichText html={head.body} />
+                </>
+            ),
+            image: head.image,
+            portrait: true,
         },
         (management || team.length > 0) && {
             anchor: 'pengelola',
@@ -367,7 +393,18 @@ export default function Village(props: Props) {
                                     </h2>
                                     {part.content}
                                 </div>
-                                {hasImage && part.image && (
+                                {hasImage && part.image && part.portrait && (
+                                    <div className="mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl bg-linear-to-b from-forest-700 to-forest-900 shadow-sm">
+                                        <Media
+                                            src={part.image}
+                                            alt={t('village.head.photoAlt', {
+                                                name: head?.name ?? '',
+                                            })}
+                                            className="object-contain object-bottom"
+                                        />
+                                    </div>
+                                )}
+                                {hasImage && part.image && !part.portrait && (
                                     <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-forest-100 shadow-sm">
                                         <Media
                                             src={part.image}

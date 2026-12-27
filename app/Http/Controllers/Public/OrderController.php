@@ -6,6 +6,7 @@ use App\Domain\Payment\Enums\OrderStatus;
 use App\Domain\Payment\Enums\PaymentStatus;
 use App\Domain\Payment\Models\Order;
 use App\Domain\Payment\Models\Payment;
+use App\Domain\Payment\Models\PaymentEvent;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -15,7 +16,7 @@ class OrderController extends Controller
 {
     public function show(Order $order): Response
     {
-        $order->load(['payments', 'reservation.facility', 'eventRegistration.event']);
+        $order->load(['payments.events', 'reservation.facility', 'eventRegistration.event']);
 
         $payments = $order->payments->sortByDesc('id')->values();
         $reservation = $order->reservation;
@@ -28,6 +29,34 @@ class OrderController extends Controller
                 'kind' => $order->kind->value,
                 'status' => $order->status->value,
                 'customer_name' => $order->customer_name,
+                'payment_preference' => $order->payment_preference,
+                'form_pdf_url' => $reservation ? route('orders.form-pdf', $order) : null,
+                'payment_history' => $order->payments
+                    ->sortBy('id')
+                    ->filter(fn (Payment $payment): bool => $payment->events->isNotEmpty())
+                    ->map(fn (Payment $payment): array => [
+                        'type' => $payment->type->value,
+                        'amount' => $payment->expected_amount,
+                        'status' => $payment->status->value,
+                        'method' => $payment->method === Payment::METHOD_CASH ? 'cash' : 'transfer',
+                        'events' => $payment->events->map(fn (PaymentEvent $event): array => [
+                            'type' => $event->type->value,
+                            'note' => $event->note,
+                            'at' => $event->created_at?->toIso8601String(),
+                        ])->all(),
+                    ])
+                    ->values()
+                    ->all(),
+                'receipts' => $payments
+                    ->filter(fn (Payment $payment): bool => $payment->status === PaymentStatus::Verified)
+                    ->sortBy('id')
+                    ->map(fn (Payment $payment): array => [
+                        'type' => $payment->type->value,
+                        'amount' => $payment->expected_amount,
+                        'url' => route('orders.receipt-pdf', [$order, $payment]),
+                    ])
+                    ->values()
+                    ->all(),
                 'payment_plan' => $order->requiresDownPayment() ? 'down_payment' : 'full',
                 'subtotal' => $order->subtotal,
                 'unique_code' => $order->unique_code,

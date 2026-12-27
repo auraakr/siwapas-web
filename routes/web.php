@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\OrderController;
+use App\Http\Controllers\Public\OrderDocumentController;
 use App\Http\Controllers\Public\PaymentProofController;
 use App\Http\Controllers\Public\ReservationController;
 use App\Http\Controllers\Public\VillageController;
@@ -41,6 +42,8 @@ Route::post('kontak', [ContactController::class, 'store'])
     ->name('contact.store');
 
 Route::get('pesanan/{order:access_token}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('pesanan/{order:access_token}/formulir.pdf', [OrderDocumentController::class, 'form'])->name('orders.form-pdf');
+Route::get('pesanan/{order:access_token}/struk/{payment}.pdf', [OrderDocumentController::class, 'receipt'])->name('orders.receipt-pdf');
 Route::post('pesanan/{order:access_token}/bukti', [PaymentProofController::class, 'store'])
     ->middleware('throttle:public-write')
     ->name('orders.proof.store');

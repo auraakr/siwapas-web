@@ -1,19 +1,19 @@
 import { Head, router } from '@inertiajs/react';
-import { Compass, ShoppingBag, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { Compass, ShoppingBag } from 'lucide-react';
+import { useEffect } from 'react';
 import SectionHeading from '@/components/landing/section-heading';
 import DestinationCard from '@/components/site/destination-card';
 import PageHeader from '@/components/site/page-header';
+import PageTabs, { type PageTab } from '@/components/site/page-tabs';
 import ProductGrid from '@/components/site/product-grid';
-import { useTranslation, type MessageKey } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/i18n';
 import destinationRoutes from '@/routes/destinations';
 import type { Product } from '@/types/landing';
 import type { DestinationCard as DestinationCardData } from '@/types/site';
 
 type Tab = 'destinasi' | 'umkm';
 
-const tabs: { id: Tab; label: MessageKey; icon: LucideIcon }[] = [
+const tabs: PageTab<Tab>[] = [
     { id: 'destinasi', label: 'umkm.tabDestinations', icon: Compass },
     { id: 'umkm', label: 'umkm.tabProducts', icon: ShoppingBag },
 ];
@@ -129,11 +129,6 @@ export default function DestinationsIndex({
     products: Product[];
 }) {
     const { t } = useTranslation();
-    const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({
-        destinasi: null,
-        umkm: null,
-    });
-
     const urlFor = (next: Tab): string =>
         destinationRoutes.index(
             next === 'umkm' ? { query: { tab: 'umkm' } } : undefined,
@@ -166,17 +161,6 @@ export default function DestinationsIndex({
         }
     });
 
-    const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-            return;
-        }
-
-        event.preventDefault();
-        const next: Tab = tab === 'destinasi' ? 'umkm' : 'destinasi';
-        selectTab(next);
-        tabRefs.current[next]?.focus();
-    };
-
     const title =
         tab === 'umkm' ? t('umkm.title') : t('destinations.indexTitle');
 
@@ -200,52 +184,19 @@ export default function DestinationsIndex({
             />
 
             <div className="border-b border-forest-100 bg-cream">
-                <div
-                    role="tablist"
-                    aria-label={title}
-                    className="mx-auto flex max-w-6xl gap-1 px-4 sm:px-6"
-                >
-                    {tabs.map(({ id, label, icon: Icon }) => {
-                        const isActive = tab === id;
-
-                        return (
-                            <button
-                                key={id}
-                                ref={(element) => {
-                                    tabRefs.current[id] = element;
-                                }}
-                                type="button"
-                                role="tab"
-                                id={`tab-${id}`}
-                                aria-selected={isActive}
-                                aria-controls={`panel-${id}`}
-                                tabIndex={isActive ? 0 : -1}
-                                onClick={() => selectTab(id)}
-                                onKeyDown={onTabKeyDown}
-                                className={cn(
-                                    '-mb-px flex flex-1 items-center justify-center gap-2 border-b-2 px-2 py-4 text-sm font-semibold whitespace-nowrap transition sm:flex-none sm:px-6',
-                                    isActive
-                                        ? 'border-clay text-forest-900'
-                                        : 'border-transparent text-forest-700/80 hover:text-forest-900',
-                                )}
-                            >
-                                <Icon className="size-4" aria-hidden="true" />
-                                {t(label)}
-                                {id === 'umkm' && products.length > 0 && (
-                                    <span
-                                        className={cn(
-                                            'rounded-full px-2 py-0.5 text-[11px]',
-                                            isActive
-                                                ? 'bg-clay text-cream'
-                                                : 'bg-forest-100 text-forest-800',
-                                        )}
-                                    >
-                                        {products.length}
-                                    </span>
-                                )}
-                            </button>
-                        );
-                    })}
+                <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                    <PageTabs
+                        tabs={tabs.map((item) => ({
+                            ...item,
+                            count:
+                                item.id === 'umkm'
+                                    ? products.length
+                                    : undefined,
+                        }))}
+                        active={tab}
+                        label={title}
+                        onSelect={selectTab}
+                    />
                 </div>
             </div>
 

@@ -12,18 +12,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
-use Laravel\Fortify\Features;
 
 describe('siwapas:create-admin', function () {
     it('creates the admin from the command line', function () {
         config(['siwapas.admin.password' => 'Rahasia-Desa-2026!']);
 
         $this->artisan('siwapas:create-admin', ['email' => 'pengelola@desa.test', '--name' => 'Pengelola'])
-            ->expectsOutputToContain('Akun admin pengelola@desa.test dibuat')
+            ->expectsOutputToContain('Akun pemilik pengelola@desa.test dibuat')
             ->assertSuccessful();
 
         $admin = User::query()->where('email', 'pengelola@desa.test')->sole();
-        expect($admin->role)->toBe(UserRole::Admin)
+        expect($admin->role)->toBe(UserRole::Owner)
             ->and($admin->name)->toBe('Pengelola')
             ->and($admin->email_verified_at)->not->toBeNull();
     });
@@ -34,10 +33,10 @@ describe('siwapas:create-admin', function () {
 
         $this->artisan('siwapas:create-admin', ['email' => 'warga@desa.test'])
             ->expectsQuestion('Password admin', 'Rahasia-Desa-2026!')
-            ->expectsOutputToContain('kini menjadi admin')
+            ->expectsOutputToContain('kini menjadi pemilik')
             ->assertSuccessful();
 
-        expect($visitor->fresh()->role)->toBe(UserRole::Admin)
+        expect($visitor->fresh()->role)->toBe(UserRole::Owner)
             ->and(User::count())->toBe(1);
     });
 
@@ -129,15 +128,8 @@ it('keeps payment proofs on the private Supabase disk and serves them through th
     $this->actingAs(User::factory()->admin()->create())->get($url)->assertOk();
 });
 
-it('hides the sign-up link when registration is switched off', function () {
-    $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('canRegister', true));
-
-    config(['fortify.features' => array_values(array_filter(
-        config('fortify.features'),
-        fn ($feature): bool => $feature !== Features::registration(),
-    ))]);
-
-    $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('canRegister', false));
+it('offers no sign-up on the login page', function () {
+    $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->missing('canRegister'));
 });
 
 it('renders default title, description and preview tags on the server for link previews when SSR is off', function () {

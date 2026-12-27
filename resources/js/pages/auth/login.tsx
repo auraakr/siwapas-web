@@ -8,21 +8,15 @@ import TextLink from '@/components/text-link';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/lib/i18n';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
-    canRegister: boolean;
 };
 
-export default function Login({
-    status,
-    canResetPassword,
-    canRegister,
-}: Props) {
+export default function Login({ status, canResetPassword }: Props) {
     const { t } = useTranslation();
 
     setLayoutProps({
@@ -109,18 +103,6 @@ export default function Login({
                             >
                                 {t('auth.login.submit')}
                             </AuthSubmit>
-
-                            {canRegister && (
-                                <p className="text-center text-sm text-muted-foreground">
-                                    {t('auth.noAccount')}{' '}
-                                    <TextLink
-                                        href={register()}
-                                        className="inline-flex min-h-11 items-center font-semibold text-clay-dark decoration-clay/40"
-                                    >
-                                        {t('auth.register.link')}
-                                    </TextLink>
-                                </p>
-                            )}
                         </>
                     );
                 }}

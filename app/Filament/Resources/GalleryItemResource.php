@@ -6,6 +6,7 @@ use App\Domain\Content\Enums\GalleryItemType;
 use App\Domain\Content\Models\GalleryItem;
 use App\Domain\Content\Services\YoutubeUrl;
 use App\Filament\Resources\GalleryItemResource\Pages;
+use App\Filament\Support\Sorting;
 use Closure;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -94,13 +95,13 @@ class GalleryItemResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('photo')->label('Foto')->collection('default')->limit(1)->square(),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable()->limit(40)->placeholder('—'),
-                Tables\Columns\TextColumn::make('category')->label('Kategori')->badge()->placeholder('—'),
+                Tables\Columns\TextColumn::make('title')->sortable(query: Sorting::translated('title'))->label('Judul')->searchable(isIndividual: true)->limit(40)->placeholder('—'),
+                Tables\Columns\TextColumn::make('category')->searchable(isIndividual: true)->sortable()->label('Kategori')->badge()->placeholder('—'),
                 Tables\Columns\IconColumn::make('youtube_url')
                     ->label('Video')
                     ->boolean()
                     ->state(fn (GalleryItem $record): bool => filled($record->youtube_url)),
-                Tables\Columns\ToggleColumn::make('is_published')->label('Tampil'),
+                Tables\Columns\ToggleColumn::make('is_published')->sortable()->label('Tampil'),
             ])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')

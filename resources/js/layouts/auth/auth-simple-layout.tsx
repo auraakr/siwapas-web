@@ -16,8 +16,8 @@ function Logo({ className }: { className: string }) {
             <img
                 src="/images/brand/logo-light-navbar.png"
                 alt=""
-                width={300}
-                height={101}
+                width={600}
+                height={203}
                 className={className}
             />
         </Link>
