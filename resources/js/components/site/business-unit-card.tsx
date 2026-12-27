@@ -24,7 +24,7 @@ export default function BusinessUnitCard({ unit }: { unit: BusinessUnitData }) {
 
     return (
         <li className="flex flex-col overflow-hidden rounded-2xl border border-forest-100 bg-white shadow-sm">
-            <div className="relative aspect-[4/3] bg-forest-50">
+            <div className="relative aspect-[4/3] overflow-hidden bg-forest-50">
                 {cover ? (
                     <button
                         ref={photoButton}
