@@ -4,6 +4,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Site Name
+    |--------------------------------------------------------------------------
+    |
+    | The public name in browser tab titles, link previews and the admin panel.
+    | Deliberately not an environment variable, so a deployment cannot end up
+    | showing a framework default.
+    |
+    */
+
+    'site_name' => 'Desa Wisata Pasirnanjung Geulis',
+
+    /*
+    |--------------------------------------------------------------------------
     | Seeded Admin
     |--------------------------------------------------------------------------
     |

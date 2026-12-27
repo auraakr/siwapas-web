@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->darkMode(false)
-            ->brandName('SIWAPAS · Desa Wisata Pasirnanjung Geulis')
+            ->brandName('SIWAPAS · '.config('siwapas.site_name'))
             ->brandLogo(fn (): string => asset('images/brand/logo-navbar.png'))
             ->brandLogoHeight('2.5rem')
             ->favicon(fn (): string => asset('favicon-32.png'))

@@ -46,7 +46,7 @@
                 the browser. With SSR on, the page's own tags are rendered here instead.
             --}}
             @php
-                $siteName = 'Desa Wisata Pasirnanjung Geulis';
+                $siteName = config('siwapas.site_name');
                 $siteDescription = app()->getLocale() === 'en'
                     ? 'Pasirnanjung Geulis Tourism Village: destinations, facility rental, events and local products made by villagers.'
                     : 'Desa Wisata Pasirnanjung Geulis: destinasi, sewa fasilitas, event, dan produk UMKM karya warga.';
